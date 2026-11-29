@@ -199,7 +199,7 @@ async function main() {
 
       for (const episode of missing) {
         const realNumber = episode.index + offset;
-        if (existingNumbers.has(realNumber)) {
+        if (existingNumbers.has(episode.index)) {
           totalSkipped += 1;
           continue;
         }
@@ -222,7 +222,9 @@ async function main() {
             [
               id,
               anime.id,
-              realNumber,
+              // `number` stays the provider's sequential index; the real
+              // episode number lives in the title and is shown by the UI.
+              episode.index,
               title,
               anime.poster,
               new Date().toISOString().split("T")[0],

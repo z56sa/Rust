@@ -48,5 +48,4 @@ next-env.d.ts
 *.dex
 *.mp4
 scripts/*
-!scripts/renumber-episodes.mjs
 !scripts/import-episodes.mjs

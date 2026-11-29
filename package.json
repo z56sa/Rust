@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "renumber-episodes": "node scripts/renumber-episodes.mjs",
     "import-episodes": "node scripts/import-episodes.mjs",
     "render-build": "npm install && npm run build",
     "render-start": "next start -p 10000 -H 0.0.0.0"
