@@ -90,7 +90,7 @@ export default function AdminDashboardPage() {
         }
       }
     } catch {
-      setMsg({ type: "error", text: "تعذر جلب الأنميات من قاعدة بيانات Turso" });
+      setMsg({ type: "error", text: "تعذر جلب الأنميات من قاعدة بيانات Neon" });
     } finally {
       setLoading(false);
     }
@@ -114,7 +114,7 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setMsg({ type: "success", text: "تمت إضافة الأنمي بنجاح إلى قاعدة بيانات Turso!" });
+        setMsg({ type: "success", text: "تمت إضافة الأنمي بنجاح إلى قاعدة بيانات Neon!" });
         fetchAnimes();
         setActiveTab("animes");
       } else {
@@ -141,7 +141,7 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setMsg({ type: "success", text: `تم رفع الحلقة ${episodeForm.number} وسيرفرات البث بنجاح إلى Turso!` });
+        setMsg({ type: "success", text: `تم رفع الحلقة ${episodeForm.number} وسيرفرات البث بنجاح إلى Neon!` });
         setEpisodeForm((prev) => ({
           ...prev,
           number: (parseInt(prev.number, 10) + 1).toString(),
@@ -194,7 +194,7 @@ export default function AdminDashboardPage() {
             لوحة تحكم راست أنمي (Rust Anime Admin Panel)
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            إدارة الأنميات، الحلقات، وسيرفرات البث مباشرة على قاعدة بيانات <span className="text-cyan-400 font-mono font-bold">Turso Cloud</span>
+            إدارة الأنميات، الحلقات، وسيرفرات البث مباشرة على قاعدة بيانات <span className="text-cyan-400 font-mono font-bold">Neon Cloud</span>
           </p>
         </div>
 
@@ -258,7 +258,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center justify-between border-b border-gray-800 pb-3">
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Film className="w-5 h-5 text-rose-500" />
-              الأنميات المحفوظة في Turso Cloud ({animesList.length})
+              الأنميات المحفوظة في Neon Cloud ({animesList.length})
             </h2>
             <button
               onClick={fetchAnimes}
@@ -423,7 +423,7 @@ export default function AdminDashboardPage() {
             disabled={loading}
             className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-rose-600/30 text-sm"
           >
-            {loading ? "جاري الحفظ في Turso..." : "حفظ الأنمي في قاعدة البيانات"}
+            {loading ? "جاري الحفظ في Neon..." : "حفظ الأنمي في قاعدة البيانات"}
           </button>
         </form>
       )}
@@ -522,7 +522,7 @@ export default function AdminDashboardPage() {
             disabled={loading}
             className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-rose-600/30 text-sm"
           >
-            {loading ? "جاري الإضافة إلى Turso..." : "إضافة الحلقة وسيرفرات البث"}
+            {loading ? "جاري الإضافة إلى Neon..." : "إضافة الحلقة وسيرفرات البث"}
           </button>
         </form>
       )}
@@ -537,7 +537,7 @@ export default function AdminDashboardPage() {
                 أداة جلب واستخراج الحلقات الحقيقية التلقائية (REA Auto-Extractor)
               </h2>
               <p className="text-xs text-neutral-400 mt-1">
-                ضع رابط صفحة الأنمي من موقع المشاهدة (مثل WitAnime أو Anime4up) وستقوم الأداة بفحص واستخراج كل الحلقات، وسيرفرات البث الحقيقية وروابط التحميل ورفعها مباشرة إلى قاعدة بيانات Turso بدون أي تدخل يدوي!
+                ضع رابط صفحة الأنمي من موقع المشاهدة (مثل WitAnime أو Anime4up) وستقوم الأداة بفحص واستخراج كل الحلقات، وسيرفرات البث الحقيقية وروابط التحميل ورفعها مباشرة إلى قاعدة بيانات Neon بدون أي تدخل يدوي!
               </p>
             </div>
           </div>
@@ -634,7 +634,7 @@ export default function AdminDashboardPage() {
               {scraping ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>جاري استخراج الحلقات والسيرفرات الحقيقية ورفعها إلى Turso...</span>
+                  <span>جاري استخراج الحلقات والسيرفرات الحقيقية ورفعها إلى Neon...</span>
                 </>
               ) : (
                 <>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ExternalLink, Check, Server, Eye, Calendar, Film, Bookmark, Heart, Star, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimeActionButtons } from '@/components/AnimeActionButtons';
+import { isEpisodeNumberOnly } from '@/lib/episodeNumber';
 
 interface ServerOption {
   name: string;
@@ -41,6 +42,7 @@ interface WatchPlayerProps {
   animeGenres?: string[];
   currentEpisode: number;
   totalEpisodes: number;
+  firstEpisodeNumber?: number;
   servers: ServerOption[];
   episodesList: EpisodeInfo[];
   recommendedAnimes?: RecommendedAnime[];
@@ -60,6 +62,7 @@ export default function WatchPlayer({
   animeGenres = [],
   currentEpisode,
   totalEpisodes,
+  firstEpisodeNumber = 1,
   servers,
   episodesList = [],
   recommendedAnimes = [],
@@ -68,8 +71,26 @@ export default function WatchPlayer({
   const [selectedServerIndex, setSelectedServerIndex] = useState(0);
   const activeServer = servers[selectedServerIndex] || servers[0];
 
-  const prevEpisode = currentEpisode > 1 ? currentEpisode - 1 : null;
-  const nextEpisode = currentEpisode < totalEpisodes ? currentEpisode + 1 : null;
+  // Navigate through the real list of episode numbers instead of ±1 so gaps
+  // (specials, merged episodes, missing imports) do not break navigation.
+  const sortedNumbers = Array.from(
+    new Set(episodesList.map((ep) => ep.number))
+  ).sort((a, b) => a - b);
+  const currentIndex = sortedNumbers.indexOf(currentEpisode);
+  const hasList = sortedNumbers.length > 0;
+
+  const prevEpisode =
+    currentIndex > 0
+      ? sortedNumbers[currentIndex - 1]
+      : !hasList && currentEpisode > 1
+        ? currentEpisode - 1
+        : null;
+  const nextEpisode =
+    currentIndex >= 0 && currentIndex < sortedNumbers.length - 1
+      ? sortedNumbers[currentIndex + 1]
+      : !hasList && currentEpisode < totalEpisodes
+        ? currentEpisode + 1
+        : null;
 
   return (
     <div className="space-y-10">
@@ -219,7 +240,9 @@ export default function WatchPlayer({
                       الحلقة {ep.number}
                     </p>
                     <p className="text-[10px] text-zinc-500 truncate mt-0.5">
-                      {ep.title && ep.title !== `الحلقة ${ep.number}` ? ep.title : animeTitle}
+                      {isEpisodeNumberOnly(ep.title, ep.number)
+                        ? animeTitle
+                        : ep.title}
                     </p>
                   </div>
 
@@ -308,7 +331,12 @@ export default function WatchPlayer({
 
             {/* Action Buttons */}
             <div className="pt-2 flex flex-wrap gap-3 items-center justify-end">
-              <AnimeActionButtons animeId={String(animeId)} slug={animeSlug} title={animeTitle} />
+              <AnimeActionButtons
+                animeId={String(animeId)}
+                slug={animeSlug}
+                title={animeTitle}
+                firstEpisodeNumber={firstEpisodeNumber}
+              />
               <Link
                 href={`/anime/${animeSlug}`}
                 className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition"

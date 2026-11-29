@@ -286,7 +286,7 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const hash = searchParams.get("hash");
   const slug = searchParams.get("slug") || "";
-  const ep = parseInt(searchParams.get("ep") || "1", 10);
+  const ep = Number.parseFloat(searchParams.get("ep") || "1") || 1;
   const rawMal = searchParams.get("mal");
   const srv = searchParams.get("srv");
 

@@ -10,7 +10,10 @@ export default async function WatchEpisodePage({
   params: Promise<{ slug: string; episodeNumber: string }>;
 }) {
   const { slug, episodeNumber } = await params;
-  const num = parseInt(episodeNumber, 10);
+  const num = Number.parseFloat(episodeNumber);
+  if (!Number.isFinite(num)) {
+    notFound();
+  }
 
   const data = await getEpisodeWithServers(slug, num);
 
@@ -37,6 +40,15 @@ export default async function WatchEpisodePage({
     thumbnail: e.thumbnail || data.anime.poster,
     duration: e.duration || "24 دقيقة",
   }));
+
+  const lowestEpisodeNumber = episodesList.reduce(
+    (min, episode) =>
+      episode.number >= 1 && episode.number < min ? episode.number : min,
+    Number.POSITIVE_INFINITY
+  );
+  const firstEpisodeNumber = Number.isFinite(lowestEpisodeNumber)
+    ? lowestEpisodeNumber
+    : 1;
 
   // Generate robust multi-server options for immediate reliability
   const servers = [
@@ -76,13 +88,8 @@ export default async function WatchEpisodePage({
         animeRating={data.anime.rating ? data.anime.rating.toString() : "8.5"}
         animeGenres={data.anime.genres || []}
         currentEpisode={data.episode.number}
-        totalEpisodes={
-          data.anime.totalEpisodes
-            ? typeof data.anime.totalEpisodes === "number"
-              ? data.anime.totalEpisodes
-              : parseInt(data.anime.totalEpisodes, 10) || episodesList.length
-            : episodesList.length
-        }
+        totalEpisodes={episodesList.length || 1}
+        firstEpisodeNumber={firstEpisodeNumber}
         servers={servers}
         episodesList={episodesList}
         recommendedAnimes={recommendedAnimes}

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getAnimeBySlug } from "@/lib/animeService";
+import { isEpisodeNumberOnly } from "@/lib/episodeNumber";
 import { Star, PlayCircle, Play } from "lucide-react";
 import { AnimeActionButtons } from "@/components/AnimeActionButtons";
 import { EpisodeThumbnail } from "@/components/EpisodeThumbnail";
@@ -19,6 +20,13 @@ export default async function AnimeDetailPage({
   if (!anime) {
     notFound();
   }
+
+  // Episodes are sorted newest-first; the first episode is the last regular
+  // (number >= 1) entry. This keeps "شاهد الآن" on episode 1 instead of the
+  // latest episode.
+  const firstEpisode = [...anime.episodes]
+    .reverse()
+    .find((episode) => episode.number >= 1);
 
   return (
     <div className="space-y-8">
@@ -88,7 +96,11 @@ export default async function AnimeDetailPage({
               </div>
               <div>
                 <span className="text-gray-500 block">عدد الحلقات</span>
-                <span className="text-gray-200 font-semibold">{anime.totalEpisodes}</span>
+                <span className="text-gray-200 font-semibold">
+                  {anime.episodes.length > 0
+                    ? anime.episodes.length
+                    : anime.totalEpisodes}
+                </span>
               </div>
               <div>
                 <span className="text-gray-500 block">المشاهدات</span>
@@ -113,7 +125,7 @@ export default async function AnimeDetailPage({
               animeId={anime.id}
               slug={anime.slug}
               title={anime.title}
-              firstEpisodeNumber={anime.episodes.length > 0 ? anime.episodes[0].number : 1}
+              firstEpisodeNumber={firstEpisode?.number ?? 1}
               trailerUrl={(anime as any).trailerUrl}
               hasEpisodes={anime.episodes.length > 0}
             />
@@ -153,7 +165,9 @@ export default async function AnimeDetailPage({
                     الحلقة {ep.number}
                   </span>
                   <h4 className="text-xs text-gray-200 truncate mt-0.5 group-hover:text-white">
-                    {ep.title}
+                    {isEpisodeNumberOnly(ep.title, ep.number)
+                      ? anime.title
+                      : ep.title}
                   </h4>
                   <span className="text-[10px] text-gray-500 block mt-1">
                     {ep.duration}

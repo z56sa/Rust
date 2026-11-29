@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@libsql/client";
-
-const client = createClient({
-  url: process.env.TURSO_DATABASE_URL || "file:local.db",
-  authToken: process.env.TURSO_AUTH_TOKEN || undefined,
-});
+import { db } from "@/db";
+import { animes, episodes, episodeServers } from "@/db/schema";
+import { eq, or } from "drizzle-orm";
 
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
@@ -89,16 +86,22 @@ export async function POST(req: Request) {
     }
 
     // 1. Get Anime Info from DB
-    const animeRes = await client.execute({
-      sql: "SELECT id, slug, title, poster FROM animes WHERE id = ? OR slug = ?",
-      args: [animeId, animeId],
-    });
+    const animeRows = await db
+      .select({
+        id: animes.id,
+        slug: animes.slug,
+        title: animes.title,
+        poster: animes.poster,
+      })
+      .from(animes)
+      .where(or(eq(animes.id, animeId), eq(animes.slug, animeId)))
+      .limit(1);
 
-    if (animeRes.rows.length === 0) {
+    if (animeRows.length === 0) {
       return NextResponse.json({ success: false, error: "الأنمي غير موجود في قاعدة البيانات" }, { status: 404 });
     }
 
-    const anime = animeRes.rows[0];
+    const anime = animeRows[0];
     const extractedList: any[] = [];
 
     // If sourceUrl provided (e.g. from WitAnime, Anime4up, etc)
@@ -123,29 +126,44 @@ export async function POST(req: Request) {
           const { servers, downloads } = await extractServersFromUrl(epUrl);
           const episodeId = `${anime.id}_ep_${epNum}`;
 
-          // Insert or Replace Episode
-          await client.execute({
-            sql: `INSERT OR REPLACE INTO episodes (id, anime_id, number, title, thumbnail, duration, release_date)
-                  VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            args: [
-              episodeId,
-              anime.id,
-              epNum,
-              `الحلقة ${epNum}`,
-              anime.poster,
-              "24 دقيقة",
-              new Date().toISOString().split("T")[0],
-            ],
-          });
+          // Insert or update Episode
+          const episodeValues = {
+            number: epNum,
+            title: `الحلقة ${epNum}`,
+            thumbnail: anime.poster,
+            duration: "24 دقيقة",
+            releaseDate: new Date().toISOString().split("T")[0],
+          };
+
+          await db
+            .insert(episodes)
+            .values({
+              id: episodeId,
+              animeId: anime.id,
+              ...episodeValues,
+            })
+            .onConflictDoUpdate({
+              target: episodes.id,
+              set: episodeValues,
+            });
 
           // Insert servers if any found
           for (let sIdx = 0; sIdx < servers.length; sIdx++) {
             const s = servers[sIdx];
-            await client.execute({
-              sql: `INSERT OR REPLACE INTO episode_servers (id, episode_id, name, url, quality)
-                    VALUES (?, ?, ?, ?, ?)`,
-              args: [`srv_${Date.now()}_${sIdx}`, episodeId, s.name, s.url, s.quality],
-            });
+            const serverId = `srv_${anime.id}_${epNum}_${sIdx}`;
+            await db
+              .insert(episodeServers)
+              .values({
+                id: serverId,
+                episodeId,
+                name: s.name,
+                url: s.url,
+                quality: s.quality,
+              })
+              .onConflictDoUpdate({
+                target: episodeServers.id,
+                set: { name: s.name, url: s.url, quality: s.quality },
+              });
           }
 
           extractedList.push({

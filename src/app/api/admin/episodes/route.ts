@@ -16,9 +16,17 @@ export async function POST(req: Request) {
       downloads, // array of { name, url, quality }
     } = body;
 
-    if (!animeId || number === undefined || !title) {
+    if (!animeId || number === undefined || number === null || !title) {
       return NextResponse.json(
         { success: false, error: "معرف الأنمي ورقم الحلقة وعنوانها مطلوب" },
+        { status: 400 }
+      );
+    }
+
+    const episodeNumber = Number.parseFloat(String(number));
+    if (!Number.isFinite(episodeNumber)) {
+      return NextResponse.json(
+        { success: false, error: "رقم الحلقة غير صالح" },
         { status: 400 }
       );
     }
@@ -29,7 +37,7 @@ export async function POST(req: Request) {
     await db.insert(episodes).values({
       id: episodeId,
       animeId,
-      number: parseInt(number, 10),
+      number: episodeNumber,
       title,
       thumbnail: thumbnail || null,
       duration: duration || "24 دقيقة",

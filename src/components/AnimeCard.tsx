@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Star, Play, PlayCircle } from "lucide-react";
 import { Anime, Episode } from "@/data/animeData";
 import { EpisodeThumbnail } from "@/components/EpisodeThumbnail";
+import { isEpisodeNumberOnly } from "@/lib/episodeNumber";
 
 export const AnimeCard = ({ anime }: { anime: Anime }) => {
   return (
@@ -93,7 +94,11 @@ export const EpisodeCard = ({ anime, episode }: { anime: Anime; episode: Episode
           {anime.title}
         </h4>
         <span className="text-[11px] text-gray-400 mt-1 flex items-center justify-between">
-          <span className="truncate">{episode.title}</span>
+          <span className="truncate">
+            {isEpisodeNumberOnly(episode.title, episode.number)
+              ? anime.title
+              : episode.title}
+          </span>
           {isFiller && <span className="text-white text-[10px] font-bold mr-1">فلر</span>}
         </span>
       </div>

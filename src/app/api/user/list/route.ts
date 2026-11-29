@@ -1,14 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createClient } from "@libsql/client";
-
-const url = process.env.TURSO_DATABASE_URL || "file:local.db";
-const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
-
-const client = createClient({
-  url,
-  authToken,
-});
+import { db } from "@/db";
+import { animes, userLists } from "@/db/schema";
+import { and, desc, eq, ne } from "drizzle-orm";
 
 async function getSessionUserId() {
   try {
@@ -21,7 +15,7 @@ async function getSessionUserId() {
       } catch (e) {}
     }
   } catch (e) {}
-  
+
   // Default to primary admin user
   return "admin_user_01";
 }
@@ -33,14 +27,15 @@ export async function GET(req: Request) {
     const userId = await getSessionUserId();
 
     if (animeId) {
-      const records = await client.execute({
-        sql: "SELECT * FROM user_lists WHERE user_id = ? AND anime_id = ?",
-        args: [userId, animeId],
-      });
+      const records = await db
+        .select()
+        .from(userLists)
+        .where(
+          and(eq(userLists.userId, userId), eq(userLists.animeId, animeId))
+        );
 
-      const rows = records.rows as any[];
-      const statusItem = rows.find((r) => r.status !== "favorite");
-      const isFav = rows.some((r) => r.status === "favorite");
+      const statusItem = records.find((row) => row.status !== "favorite");
+      const isFav = records.some((row) => row.status === "favorite");
 
       return NextResponse.json({
         status: statusItem?.status || null,
@@ -49,43 +44,40 @@ export async function GET(req: Request) {
     }
 
     // Join with animes to return full anime info for /profile/lists
-    const joined = await client.execute({
-      sql: `
-        SELECT 
-          ul.id as list_id,
-          ul.user_id,
-          ul.anime_id,
-          ul.status,
-          ul.created_at as list_created_at,
-          a.id as a_id,
-          a.slug as a_slug,
-          a.title as a_title,
-          a.poster as a_poster,
-          a.rating as a_rating,
-          a.release_year as a_release_year,
-          a.type as a_type
-        FROM user_lists ul
-        INNER JOIN animes a ON ul.anime_id = a.id
-        WHERE ul.user_id = ?
-        ORDER BY ul.created_at DESC
-      `,
-      args: [userId],
-    });
+    const rows = await db
+      .select({
+        listId: userLists.id,
+        userId: userLists.userId,
+        animeId: userLists.animeId,
+        status: userLists.status,
+        createdAt: userLists.createdAt,
+        aId: animes.id,
+        aSlug: animes.slug,
+        aTitle: animes.title,
+        aPoster: animes.poster,
+        aRating: animes.rating,
+        aReleaseYear: animes.releaseYear,
+        aType: animes.type,
+      })
+      .from(userLists)
+      .innerJoin(animes, eq(userLists.animeId, animes.id))
+      .where(eq(userLists.userId, userId))
+      .orderBy(desc(userLists.createdAt));
 
-    const listWithAnime = joined.rows.map((row: any) => ({
-      id: row.list_id,
-      userId: row.user_id,
-      animeId: row.anime_id,
+    const listWithAnime = rows.map((row) => ({
+      id: row.listId,
+      userId: row.userId,
+      animeId: row.animeId,
       status: row.status,
-      createdAt: row.list_created_at,
+      createdAt: row.createdAt,
       anime: {
-        id: row.a_id,
-        slug: row.a_slug,
-        title: row.a_title,
-        poster: row.a_poster,
-        rating: row.a_rating,
-        releaseYear: row.a_release_year,
-        type: row.a_type,
+        id: row.aId,
+        slug: row.aSlug,
+        title: row.aTitle,
+        poster: row.aPoster,
+        rating: row.aRating,
+        releaseYear: row.aReleaseYear,
+        type: row.aType,
       },
     }));
 
@@ -107,43 +99,67 @@ export async function POST(req: Request) {
     }
 
     if (isFavoriteToggle) {
-      const existingFav = await client.execute({
-        sql: "SELECT id FROM user_lists WHERE user_id = ? AND anime_id = ? AND status = 'favorite'",
-        args: [userId, animeId],
-      });
+      const existingFav = await db
+        .select({ id: userLists.id })
+        .from(userLists)
+        .where(
+          and(
+            eq(userLists.userId, userId),
+            eq(userLists.animeId, animeId),
+            eq(userLists.status, "favorite")
+          )
+        )
+        .limit(1);
 
-      if (existingFav.rows.length > 0) {
-        await client.execute({
-          sql: "DELETE FROM user_lists WHERE user_id = ? AND anime_id = ? AND status = 'favorite'",
-          args: [userId, animeId],
-        });
+      if (existingFav.length > 0) {
+        await db
+          .delete(userLists)
+          .where(
+            and(
+              eq(userLists.userId, userId),
+              eq(userLists.animeId, animeId),
+              eq(userLists.status, "favorite")
+            )
+          );
         return NextResponse.json({ success: true, isFavorite: false });
-      } else {
-        const id = `fav_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-        await client.execute({
-          sql: "INSERT INTO user_lists (id, user_id, anime_id, status) VALUES (?, ?, ?, 'favorite')",
-          args: [id, userId, animeId],
-        });
-        return NextResponse.json({ success: true, isFavorite: true });
       }
+
+      const id = `fav_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      await db.insert(userLists).values({
+        id,
+        userId,
+        animeId,
+        status: "favorite",
+      });
+      return NextResponse.json({ success: true, isFavorite: true });
     }
 
     if (status) {
       // Remove other watch statuses (watching, plan, completed) for this anime
-      await client.execute({
-        sql: "DELETE FROM user_lists WHERE user_id = ? AND anime_id = ? AND status != 'favorite'",
-        args: [userId, animeId],
-      });
+      await db
+        .delete(userLists)
+        .where(
+          and(
+            eq(userLists.userId, userId),
+            eq(userLists.animeId, animeId),
+            ne(userLists.status, "favorite")
+          )
+        );
 
       if (status !== "none" && status !== "remove") {
         const id = `list_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-        await client.execute({
-          sql: "INSERT INTO user_lists (id, user_id, anime_id, status) VALUES (?, ?, ?, ?)",
-          args: [id, userId, animeId, status],
+        await db.insert(userLists).values({
+          id,
+          userId,
+          animeId,
+          status,
         });
       }
 
-      return NextResponse.json({ success: true, status: status === "none" || status === "remove" ? null : status });
+      return NextResponse.json({
+        success: true,
+        status: status === "none" || status === "remove" ? null : status,
+      });
     }
 
     return NextResponse.json({ success: true });

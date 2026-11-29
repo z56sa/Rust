@@ -1,6 +1,10 @@
 import { db } from "@/db";
 import { animes, episodes, episodeServers, downloadLinks } from "@/db/schema";
 import { eq, desc, sql, and, or, ne } from "drizzle-orm";
+import {
+  applyRealEpisodeNumbers,
+  parseEpisodeNumber,
+} from "@/lib/episodeNumber";
 
 // Helper to ensure valid image URL without broken links
 export function sanitizeImageUrl(url: string | null | undefined, fallback = "/logo.png"): string {
@@ -262,6 +266,7 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
   }
 
   try {
+    // Fetch extra rows because duplicate/renumbered episodes are removed below.
     const episodeList = await db
       .select({
         episode: episodes,
@@ -270,24 +275,41 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
       .from(episodes)
       .innerJoin(animes, eq(episodes.animeId, animes.id))
       .orderBy(desc(episodes.createdAt), desc(episodes.number))
-      .limit(limitCount);
+      .limit(limitCount * 6);
 
     if (episodeList && episodeList.length > 0) {
-      const formatted = episodeList.map((row) => ({
-        anime: {
-          ...row.anime,
-          poster: sanitizeImageUrl(row.anime.poster),
-          banner: sanitizeImageUrl(row.anime.banner),
-          genres: JSON.parse(row.anime.genres || "[]") as string[],
-        },
-        episode: {
-          ...row.episode,
-          thumbnail: sanitizeImageUrl(row.episode.thumbnail, sanitizeImageUrl(row.anime.poster)),
-        },
-      }));
-      cachedLatestEpisodes = formatted;
-      lastLatestEpisodesFetch = Date.now();
-      return formatted;
+      const seen = new Set<string>();
+      const formatted: any[] = [];
+
+      for (const row of episodeList) {
+        const realNumber = parseEpisodeNumber(row.episode.title, row.episode.number);
+        const key = `${row.anime.id}:${realNumber}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        formatted.push({
+          anime: {
+            ...row.anime,
+            poster: sanitizeImageUrl(row.anime.poster),
+            banner: sanitizeImageUrl(row.anime.banner),
+            genres: JSON.parse(row.anime.genres || "[]") as string[],
+          },
+          episode: {
+            ...row.episode,
+            number: realNumber,
+            dbNumber: row.episode.number,
+            thumbnail: sanitizeImageUrl(row.episode.thumbnail, sanitizeImageUrl(row.anime.poster)),
+          },
+        });
+
+        if (formatted.length >= limitCount) break;
+      }
+
+      if (formatted.length > 0) {
+        cachedLatestEpisodes = formatted;
+        lastLatestEpisodesFetch = Date.now();
+        return formatted;
+      }
     }
   } catch (error) {
     console.error("Failed to fetch latest episodes (using cache fallback if available):", error);
@@ -336,12 +358,18 @@ export async function getAnimeBySlug(rawSlug: string) {
       .where(eq(episodes.animeId, animeItem.id))
       .orderBy(desc(episodes.number));
 
+    // Some imports stored a sequential index in `number` and the real episode
+    // number in the title (e.g. "الحلقة : 1218"). Normalize before returning.
+    const normalizedEpisodes = applyRealEpisodeNumbers(episodeList).sort(
+      (a, b) => b.number - a.number
+    );
+
     return {
       ...animeItem,
       poster: sanitizeImageUrl(animeItem.poster),
       banner: sanitizeImageUrl(animeItem.banner),
       genres: JSON.parse(animeItem.genres || "[]") as string[],
-      episodes: episodeList.map((e) => ({
+      episodes: normalizedEpisodes.map((e) => ({
         ...e,
         thumbnail: sanitizeImageUrl(e.thumbnail, sanitizeImageUrl(animeItem.poster)),
       })),
@@ -358,11 +386,38 @@ export async function getEpisodeWithServers(slug: string, episodeNumber: number)
     const animeData = await getAnimeBySlug(slug);
     if (!animeData) return null;
 
-    let episodeItem = animeData.episodes.find((ep) => ep.number === episodeNumber);
-    // If exact episodeNumber not found, fallback to first available episode so user NEVER gets 404
-    if (!episodeItem && animeData.episodes.length > 0) {
-      episodeItem = animeData.episodes[0];
+    // Match the real episode number first, then the legacy DB number so old
+    // links keep working. Never fall back to a random episode: showing the
+    // wrong episode is worse than a clean 404.
+    let episodeItem =
+      animeData.episodes.find((ep) => ep.number === episodeNumber) ||
+      animeData.episodes.find((ep) => ep.dbNumber === episodeNumber);
+
+    // Old links may point to a duplicate row that was removed during
+    // normalization. Look it up directly and use its real number.
+    if (!episodeItem) {
+      const legacyRows = await db
+        .select()
+        .from(episodes)
+        .where(
+          and(
+            eq(episodes.animeId, animeData.id),
+            eq(episodes.number, episodeNumber)
+          )
+        )
+        .limit(1);
+
+      if (legacyRows.length > 0) {
+        const legacy = legacyRows[0];
+        episodeItem = {
+          ...legacy,
+          thumbnail: sanitizeImageUrl(legacy.thumbnail, animeData.poster),
+          dbNumber: legacy.number,
+          number: parseEpisodeNumber(legacy.title, legacy.number),
+        };
+      }
     }
+
     if (!episodeItem) return null;
 
     const [servers, downloads] = await Promise.all([
