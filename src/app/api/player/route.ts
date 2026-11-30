@@ -376,24 +376,24 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // 3. Fallback: prefer the MAL-based 2embed player because it is tied to the
-  //    anime itself. The TMDB map contains wrong/non-numeric ids for some
-  //    entries (e.g. 74204 -> "Big Mouth"), so only use it when it is numeric.
+  // 3. Fallback: MultiEmbed with the TMDB id rebuilt from Fribb/anime-lists
+  //    (correct show and season). The 2embed anime endpoint is dead — it
+  //    redirects to a bogus movie id — so it is only used without a TMDB id.
   if (!streamUrl) {
+    const tmdbEntry = (animeTmdbMap as Record<string, { tmdb: number; season: number }>)[slug];
+    const tmdbId =
+      tmdbEntry && Number.isFinite(Number(tmdbEntry.tmdb)) ? Number(tmdbEntry.tmdb) : null;
+
     let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
     if (!malId && slug) {
       const mappedMal = (animeMalMap as Record<string, number>)[slug];
       if (mappedMal) malId = mappedMal;
     }
 
-    const tmdbEntry = (animeTmdbMap as Record<string, { tmdb: number; season: number }>)[slug];
-    const tmdbId =
-      tmdbEntry && Number.isFinite(Number(tmdbEntry.tmdb)) ? Number(tmdbEntry.tmdb) : null;
-
-    if (malId) {
-      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
-    } else if (tmdbId && tmdbEntry) {
+    if (tmdbId && tmdbEntry) {
       streamUrl = `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
+    } else if (malId) {
+      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
     } else {
       const cleanTitle = slug.replace(/-(?:19|20)\d{2}.*$/, "").replace(/-/g, " ");
       streamUrl = `https://multiembed.mov/?video_id=${encodeURIComponent(cleanTitle)}&tmdb=1&s=1&e=${ep}`;

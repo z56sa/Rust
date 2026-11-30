@@ -50,3 +50,4 @@ next-env.d.ts
 scripts/*
 !scripts/import-episodes.mjs
 !scripts/sync-slayer.mjs
+!scripts/build-id-maps.mjs
