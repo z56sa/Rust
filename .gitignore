@@ -49,3 +49,4 @@ next-env.d.ts
 *.mp4
 scripts/*
 !scripts/import-episodes.mjs
+!scripts/sync-slayer.mjs

@@ -1,0 +1,161 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { animes, episodes } from "@/db/schema";
+import { eq, sql } from "drizzle-orm";
+import { parseEpisodeNumber } from "@/lib/episodeNumber";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+// Same maintenance key used by /api/admin/fix-db. These endpoints are only
+// called by local maintenance scripts, never from the public UI.
+const SECRET_KEY = "rust-fix-2026";
+
+function isAuthorized(req: NextRequest) {
+  return req.nextUrl.searchParams.get("key") === SECRET_KEY;
+}
+
+type StoredRow = {
+  animeId: string;
+  maxNumber: number | null;
+};
+
+// GET /api/admin/import-episodes?key=...
+// Returns the highest stored episode per anime so the local script can skip
+// anime that are already up to date.
+export async function GET(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const rows = await db
+      .select({
+        animeId: episodes.animeId,
+        maxNumber: sql<number>`max(${episodes.number})::double precision`,
+      })
+      .from(episodes)
+      .groupBy(episodes.animeId);
+
+    const map: Record<string, { maxNumber: number }> = {};
+    for (const row of rows as StoredRow[]) {
+      if (row.maxNumber === null) continue;
+      map[row.animeId] = { maxNumber: Number(row.maxNumber) };
+    }
+
+    return NextResponse.json({ success: true, animes: map });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  }
+}
+
+// POST /api/admin/import-episodes?key=...
+// Body: { animeId: string, indexes: number[] }
+// Inserts the Anime Slayer episodes that are newer than the stored ones.
+export async function POST(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const animeId = String(body?.animeId || "");
+    const indexes: number[] = Array.isArray(body?.indexes)
+      ? body.indexes.map((value: unknown) => Number(value)).filter((value: number) => Number.isFinite(value) && value > 0)
+      : [];
+
+    if (!animeId || indexes.length === 0) {
+      return NextResponse.json(
+        { success: false, error: "animeId and indexes are required" },
+        { status: 400 }
+      );
+    }
+
+    if (indexes.length > 5000) {
+      return NextResponse.json(
+        { success: false, error: "Too many episodes in one request" },
+        { status: 400 }
+      );
+    }
+
+    const animeRows = await db
+      .select({ id: animes.id, slug: animes.slug, poster: animes.poster })
+      .from(animes)
+      .where(eq(animes.id, animeId))
+      .limit(1);
+
+    if (animeRows.length === 0) {
+      return NextResponse.json(
+        { success: false, error: "Anime not found" },
+        { status: 404 }
+      );
+    }
+
+    const anime = animeRows[0];
+
+    const stored = await db
+      .select({ number: episodes.number, title: episodes.title })
+      .from(episodes)
+      .where(eq(episodes.animeId, animeId))
+      .orderBy(sql`${episodes.number} desc`)
+      .limit(1);
+
+    const maxStored = stored.length ? Number(stored[0].number) : 0;
+    const maxReal = stored.length
+      ? parseEpisodeNumber(stored[0].title, maxStored)
+      : 0;
+    const offset = stored.length ? maxReal - maxStored : 0;
+
+    const newIndexes = [...new Set(indexes)]
+      .filter((index) => index > maxStored)
+      .sort((a, b) => a - b);
+
+    if (newIndexes.length === 0) {
+      return NextResponse.json({
+        success: true,
+        anime: anime.slug,
+        inserted: 0,
+        skipped: indexes.length,
+        maxStored,
+        offset,
+      });
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    let inserted = 0;
+
+    for (let start = 0; start < newIndexes.length; start += 500) {
+      const chunk = newIndexes.slice(start, start + 500);
+      const values = chunk.map((index) => ({
+        id: `${anime.id}_slayer_${index}`,
+        animeId: anime.id,
+        number: index,
+        title: `الحلقة ${index + offset}`,
+        thumbnail: anime.poster,
+        releaseDate: today,
+        duration: "24 دقيقة",
+      }));
+
+      const result = await db
+        .insert(episodes)
+        .values(values)
+        .onConflictDoNothing({ target: episodes.id })
+        .returning({ id: episodes.id });
+
+      inserted += result.length;
+    }
+
+    return NextResponse.json({
+      success: true,
+      anime: anime.slug,
+      inserted,
+      skipped: indexes.length - inserted,
+      maxStored,
+      offset,
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  }
+}
