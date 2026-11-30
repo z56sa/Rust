@@ -11,6 +11,11 @@
  *   node scripts/sync-slayer.mjs --slug=one-piece --apply
  *   node scripts/sync-slayer.mjs --all --apply --delay=400
  *   node scripts/sync-slayer.mjs --all --apply --limit=100
+ *   node scripts/sync-slayer.mjs --unmapped --apply --limit=100
+ *
+ *   --all       every anime that already has an Anime Slayer mapping
+ *   --unmapped  every anime without a mapping, resolved through Slayer search
+ *               (strict title matching)
  *
  * Options:
  *   --base=https://rust-anime.onrender.com   site base URL
@@ -40,6 +45,7 @@ const SLAYER_HEADERS = {
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const all = args.includes("--all");
+const unmapped = args.includes("--unmapped");
 const slugArg = args.find((arg) => arg.startsWith("--slug="))?.slice("--slug=".length);
 const base = args.find((arg) => arg.startsWith("--base="))?.slice("--base=".length) || "https://rust-anime.onrender.com";
 const delay = Number(args.find((arg) => arg.startsWith("--delay="))?.slice("--delay=".length) || 800);
@@ -64,8 +70,8 @@ function tokensOf(value) {
     .filter((token) => token.length >= 3 && !STOP_WORDS.has(token));
 }
 
-if (!slugArg && !all) {
-  console.error("Pass --slug=<slug> or --all.");
+if (!slugArg && !all && !unmapped) {
+  console.error("Pass --slug=<slug>, --all or --unmapped.");
   process.exit(1);
 }
 
@@ -133,6 +139,126 @@ async function fetchSlayerEpisodes(animeId) {
   return { name: json.response?.anime_name || "", indexes };
 }
 
+// Counts how many words the slug and the provider title share. Tokens are
+// compared loosely so romanisation variants ("shippuden"/"shippuuden") still
+// match.
+function tokenOverlap(slug, name) {
+  const slugTokens = tokensOf(slug);
+  const nameTokens = tokensOf(name);
+  let overlap = 0;
+  for (const a of slugTokens) {
+    const hit = nameTokens.some(
+      (b) => a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5))
+    );
+    if (hit) overlap += 1;
+  }
+  return overlap;
+}
+
+function searchCandidates(slug, title) {
+  const words = slug
+    .split("-")
+    .filter((word) => word.length > 1 && !/^\d+$/.test(word));
+  const list = [
+    title,
+    words.join(" "),
+    words.slice(0, 3).join(" "),
+    words.slice(0, 2).join(" "),
+  ];
+  return [...new Set(list.filter((candidate) => candidate && candidate.length >= 3))];
+}
+
+function normalizePhrase(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+// Strict matcher used for anime that have no stored mapping, where a wrong hit
+// would import another series' episodes.
+function isStrongMatch(slug, name) {
+  const slugPhrase = normalizePhrase(slug.replace(/-/g, " "));
+  const namePhrase = normalizePhrase(name);
+  if (!slugPhrase || !namePhrase) return false;
+  if (namePhrase === slugPhrase) return true;
+  if (namePhrase.startsWith(slugPhrase + " ") || slugPhrase.startsWith(namePhrase + " ")) {
+    return true;
+  }
+
+  const slugTokens = tokensOf(slug);
+  const nameTokens = new Set(tokensOf(name));
+  let overlap = 0;
+  for (const token of slugTokens) {
+    const hit = [...nameTokens].some(
+      (other) =>
+        token === other ||
+        (token.length >= 5 && other.length >= 5 && token.slice(0, 5) === other.slice(0, 5))
+    );
+    if (hit) overlap += 1;
+  }
+
+  return overlap >= 2 && overlap / slugTokens.length >= 0.5;
+}
+
+async function searchSlayer(name) {
+  const payload = JSON.stringify({ list_type: "anime_list", anime_name: name, limit: 10 });
+  const { ok, json } = await httpJson(
+    `${SLAYER_BASE_URL}animes/get-published-animes?json=${encodeURIComponent(payload)}`,
+    { headers: SLAYER_HEADERS }
+  );
+  return ok ? json.response?.data || [] : [];
+}
+
+// Returns { id, name, indexes, source } or null. The stored mapping is trusted
+// only when its title still matches the slug; otherwise the Slayer search is
+// used to find the right entry. `strict` is used for anime without a mapping,
+// where only near-exact title matches are accepted.
+async function resolveSlayer(anime, { strict = false } = {}) {
+  const mappedId = strict ? null : slayerMap[anime.slug];
+
+  if (mappedId) {
+    try {
+      const details = await fetchSlayerEpisodes(mappedId);
+      if (details.indexes.length > 0 && tokenOverlap(anime.slug, details.name) > 0) {
+        return { id: mappedId, ...details, source: "map" };
+      }
+    } catch {
+      // fall through to the search
+    }
+  }
+
+  for (const candidate of searchCandidates(anime.slug, anime.title)) {
+    const hits = await searchSlayer(candidate);
+    let best = null;
+    for (const hit of hits) {
+      const name = hit.anime_name || "";
+      const accepted = strict ? isStrongMatch(anime.slug, name) : tokenOverlap(anime.slug, name) > 0;
+      if (!accepted) continue;
+      const score = tokenOverlap(anime.slug, name);
+      if (!best || score > best.score) {
+        best = { id: hit.anime_id, name, score };
+      }
+    }
+
+    if (best) {
+      try {
+        const details = await fetchSlayerEpisodes(best.id);
+        if (details.indexes.length > 0) {
+          return { id: best.id, ...details, source: "search" };
+        }
+      } catch {
+        // try the next candidate
+      }
+    }
+
+    await sleep(400);
+  }
+
+  return null;
+}
+
 async function main() {
   console.log(`Site: ${base}`);
   console.log(`${apply ? "APPLY" : "DRY-RUN"} mode`);
@@ -152,7 +278,9 @@ async function main() {
 
   const storedMap = progressRes.json.animes || {};
 
-  let targets = animes.filter((anime) => slayerMap[anime.slug]);
+  let targets = animes.filter((anime) =>
+    unmapped ? !slayerMap[anime.slug] && anime.type !== "Movie" : slayerMap[anime.slug]
+  );
   if (slugArg) {
     targets = targets.filter((anime) => anime.slug === slugArg);
   }
@@ -163,7 +291,11 @@ async function main() {
     return;
   }
 
-  console.log(`Anime with an Anime Slayer mapping: ${targets.length}`);
+  console.log(
+    unmapped
+      ? `Anime without a stored mapping: ${targets.length}`
+      : `Anime with an Anime Slayer mapping: ${targets.length}`
+  );
 
   let checked = 0;
   let updatedAnime = 0;
@@ -174,11 +306,10 @@ async function main() {
   for (const anime of targets) {
     checked += 1;
     const stored = storedMap[anime.id];
-    const slayerId = slayerMap[anime.slug];
 
     let details;
     try {
-      details = await fetchSlayerEpisodes(slayerId);
+      details = await resolveSlayer(anime, { strict: unmapped });
     } catch (error) {
       failed += 1;
       console.log(`[${checked}/${targets.length}] ${anime.slug}: fetch failed — ${error.message}`);
@@ -186,12 +317,16 @@ async function main() {
       continue;
     }
 
-    const indexes = details.indexes;
-
-    if (indexes.length === 0) {
+    if (!details || details.indexes.length === 0) {
+      skipped += 1;
+      console.log(
+        `[${checked}/${targets.length}] ${anime.slug}: skipped — no matching Anime Slayer entry`
+      );
       await sleep(delay);
       continue;
     }
+
+    const indexes = details.indexes;
 
     // A movie can only have one episode. A longer list means the slug points at
     // the wrong Anime Slayer id.
@@ -199,20 +334,6 @@ async function main() {
       skipped += 1;
       console.log(
         `[${checked}/${targets.length}] ${anime.slug}: skipped — movie mapped to ${indexes.length} episodes (${details.name})`
-      );
-      await sleep(delay);
-      continue;
-    }
-
-    // Guard against stale mappings: the provider title must share at least one
-    // meaningful word with the slug.
-    const slugTokens = tokensOf(anime.slug);
-    const slayerTokens = new Set(tokensOf(details.name));
-    const overlap = slugTokens.filter((token) => slayerTokens.has(token)).length;
-    if (slugTokens.length > 0 && overlap === 0) {
-      skipped += 1;
-      console.log(
-        `[${checked}/${targets.length}] ${anime.slug}: skipped — Anime Slayer title "${details.name}" does not match`
       );
       await sleep(delay);
       continue;

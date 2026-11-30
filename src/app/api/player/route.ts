@@ -13,7 +13,10 @@ const SLAYER_CLIENT_ID = "android-app2";
 const SLAYER_CLIENT_SECRET = "7befba6263cc14c90d2f1d6da2c5cf9b251bfbbd";
 const SLAYER_APK_CERT = "44D8B79265DDBB9C887320F64521A76D72F6D7D4";
 const SLAYER_RNC_PASSWORD = Buffer.from("android-app9>E>VBa=X%;[5BX~=Q~K");
-const SLAYER_BASE_URL = "https://anslayer.com/anime/public/";
+// Anime Slayer blocks Render's datacenter IPs with a Cloudflare 403. When a
+// relay is configured (see cloudflare/slayer-proxy.js) every request goes
+// through it instead.
+const SLAYER_BASE_URL = `${(process.env.SLAYER_PROXY_URL || "https://anslayer.com/anime/public/").replace(/\/+$/, "")}/`;
 
 const SLAYER_HEADERS = {
   "Client-Id": SLAYER_CLIENT_ID,
@@ -314,8 +317,10 @@ export async function GET(req: NextRequest) {
   if (srv === "2") {
     // MultiEmbed (Fast, high-uptime multi-source player with Japanese/Arabic/English)
     const tmdbEntry = (animeTmdbMap as Record<string, { tmdb: number; season: number }>)[slug];
-    if (tmdbEntry) {
-      streamUrl = `https://multiembed.mov/?video_id=${tmdbEntry.tmdb}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
+    const tmdbId =
+      tmdbEntry && Number.isFinite(Number(tmdbEntry.tmdb)) ? Number(tmdbEntry.tmdb) : null;
+    if (tmdbId && tmdbEntry) {
+      streamUrl = `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
     } else {
       let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
       if (!malId && slug) malId = (animeMalMap as Record<string, number>)[slug];
@@ -331,15 +336,18 @@ export async function GET(req: NextRequest) {
       streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
     } else {
       const tmdbEntry = (animeTmdbMap as Record<string, { tmdb: number; season: number }>)[slug];
-      if (tmdbEntry) {
-        streamUrl = `https://multiembed.mov/?video_id=${tmdbEntry.tmdb}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
+      const tmdbId = tmdbEntry && Number.isFinite(Number(tmdbEntry.tmdb)) ? Number(tmdbEntry.tmdb) : null;
+      if (tmdbId && tmdbEntry) {
+        streamUrl = `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
       }
     }
   } else if (srv === "4") {
     // VidSrc.pm — reliable fallback with high uptime
     const tmdbEntry4 = (animeTmdbMap as Record<string, { tmdb: number; season: number }>)[slug];
-    if (tmdbEntry4) {
-      streamUrl = `https://vidsrc.pm/embed/tv/${tmdbEntry4.tmdb}/${tmdbEntry4.season}-${ep}`;
+    const tmdbId4 =
+      tmdbEntry4 && Number.isFinite(Number(tmdbEntry4.tmdb)) ? Number(tmdbEntry4.tmdb) : null;
+    if (tmdbId4 && tmdbEntry4) {
+      streamUrl = `https://vidsrc.pm/embed/tv/${tmdbId4}/${tmdbEntry4.season}-${ep}`;
     } else {
       let malId4: number | undefined = rawMal ? Number(rawMal) : undefined;
       if (!malId4 && slug) malId4 = (animeMalMap as Record<string, number>)[slug];
@@ -368,22 +376,27 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // 3. Fallback: MultiEmbed / VidSrc with Japanese audio + subtitles
+  // 3. Fallback: prefer the MAL-based 2embed player because it is tied to the
+  //    anime itself. The TMDB map contains wrong/non-numeric ids for some
+  //    entries (e.g. 74204 -> "Big Mouth"), so only use it when it is numeric.
   if (!streamUrl) {
+    let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
+    if (!malId && slug) {
+      const mappedMal = (animeMalMap as Record<string, number>)[slug];
+      if (mappedMal) malId = mappedMal;
+    }
+
     const tmdbEntry = (animeTmdbMap as Record<string, { tmdb: number; season: number }>)[slug];
-    if (tmdbEntry) {
-      streamUrl = `https://multiembed.mov/?video_id=${tmdbEntry.tmdb}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
+    const tmdbId =
+      tmdbEntry && Number.isFinite(Number(tmdbEntry.tmdb)) ? Number(tmdbEntry.tmdb) : null;
+
+    if (malId) {
+      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
+    } else if (tmdbId && tmdbEntry) {
+      streamUrl = `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${tmdbEntry.season}&e=${ep}`;
     } else {
-      let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
-      if (!malId && slug) {
-        malId = (animeMalMap as Record<string, number>)[slug];
-      }
-      if (malId) {
-        streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
-      } else {
-        const cleanTitle = slug.replace(/-(?:19|20)\d{2}.*$/, "").replace(/-/g, " ");
-        streamUrl = `https://multiembed.mov/?video_id=${encodeURIComponent(cleanTitle)}&tmdb=1&s=1&e=${ep}`;
-      }
+      const cleanTitle = slug.replace(/-(?:19|20)\d{2}.*$/, "").replace(/-/g, " ");
+      streamUrl = `https://multiembed.mov/?video_id=${encodeURIComponent(cleanTitle)}&tmdb=1&s=1&e=${ep}`;
     }
   }
 
