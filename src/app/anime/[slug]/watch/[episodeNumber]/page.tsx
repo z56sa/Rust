@@ -53,31 +53,33 @@ export default async function WatchEpisodePage({
     : 1;
 
   // The displayed/URL episode number is the real one parsed from the title,
-  // while the old `number` column is the source index used by the streaming
-  // providers (Anime Slayer/TMDB number episodes sequentially). Send the source
-  // index to the player so playback keeps matching the right episode.
+  // while the old `number` column is the source index used by Anime Slayer
+  // (it numbers episodes sequentially, skipping gaps). Send both: `ep` for the
+  // Slayer resolver and `real` for TMDB/IMDb players, which use real numbers.
   const playerEpisodeNumber = data.episode.dbNumber ?? data.episode.number;
+  const realEpisodeNumber = data.episode.number;
+  const playerQuery = `slug=${data.anime.slug}&ep=${playerEpisodeNumber}&real=${realEpisodeNumber}`;
 
   // Generate robust multi-server options for immediate reliability
   const servers = [
     {
       name: "سيرفر RUST 1 (FHD مباشر)",
-      url: `/api/player?slug=${data.anime.slug}&ep=${playerEpisodeNumber}`,
+      url: `/api/player?${playerQuery}`,
       quality: "1080p",
     },
     {
       name: "سيرفر RUST 2 (احتياطي)",
-      url: `/api/player?slug=${data.anime.slug}&ep=${playerEpisodeNumber}&srv=2`,
+      url: `/api/player?${playerQuery}&srv=2`,
       quality: "1080p",
     },
     {
       name: "سيرفر RUST 3 (سريع)",
-      url: `/api/player?slug=${data.anime.slug}&ep=${playerEpisodeNumber}&srv=3`,
+      url: `/api/player?${playerQuery}&srv=3`,
       quality: "720p",
     },
     {
       name: "سيرفر VidPrime (جودة عالية)",
-      url: `/api/player?slug=${data.anime.slug}&ep=${playerEpisodeNumber}&srv=4`,
+      url: `/api/player?${playerQuery}&srv=4`,
       quality: "1080p",
     },
   ];

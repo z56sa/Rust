@@ -321,6 +321,9 @@ export async function GET(req: NextRequest) {
   const hash = searchParams.get("hash");
   const slug = searchParams.get("slug") || "";
   const ep = Number.parseFloat(searchParams.get("ep") || "1") || 1;
+  // `real` is the episode number shown to the user; `ep` may be a provider
+  // index that skips gaps (Anime Slayer). TMDB/IMDb players need the real one.
+  const realEp = Number.parseFloat(searchParams.get("real") || "") || ep;
   const rawMal = searchParams.get("mal");
   const srv = searchParams.get("srv");
 
@@ -349,12 +352,12 @@ export async function GET(req: NextRequest) {
     // MultiEmbed (Fast, high-uptime multi-source player with Japanese/Arabic/English)
     const tmdbEntry = tmdbEntryFor(slug);
     if (tmdbEntry) {
-      streamUrl = multiEmbedUrl(tmdbEntry, ep);
+      streamUrl = multiEmbedUrl(tmdbEntry, realEp);
     } else {
       let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
       if (!malId && slug) malId = (animeMalMap as Record<string, number>)[slug];
       if (malId) {
-        streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
+        streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${realEp}`;
       }
     }
   } else if (srv === "3") {
@@ -362,15 +365,15 @@ export async function GET(req: NextRequest) {
     let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
     if (!malId && slug) malId = (animeMalMap as Record<string, number>)[slug];
     if (malId) {
-      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
+      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${realEp}`;
     } else {
       const tmdbEntry = tmdbEntryFor(slug);
-      if (tmdbEntry) streamUrl = multiEmbedUrl(tmdbEntry, ep);
+      if (tmdbEntry) streamUrl = multiEmbedUrl(tmdbEntry, realEp);
     }
   } else if (srv === "4") {
     // VidSrc.pm — reliable fallback with high uptime
     const tmdbEntry = tmdbEntryFor(slug);
-    const vidsrc = tmdbEntry ? vidSrcUrl(tmdbEntry, ep) : null;
+    const vidsrc = tmdbEntry ? vidSrcUrl(tmdbEntry, realEp) : null;
     if (vidsrc) {
       streamUrl = vidsrc;
     } else {
@@ -414,12 +417,12 @@ export async function GET(req: NextRequest) {
     }
 
     if (tmdbEntry) {
-      streamUrl = multiEmbedUrl(tmdbEntry, ep);
+      streamUrl = multiEmbedUrl(tmdbEntry, realEp);
     } else if (malId) {
-      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${ep}`;
+      streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${realEp}`;
     } else {
       const cleanTitle = slug.replace(/-(?:19|20)\d{2}.*$/, "").replace(/-/g, " ");
-      streamUrl = `https://multiembed.mov/?video_id=${encodeURIComponent(cleanTitle)}&tmdb=1&s=1&e=${ep}`;
+      streamUrl = `https://multiembed.mov/?video_id=${encodeURIComponent(cleanTitle)}&tmdb=1&s=1&e=${realEp}`;
     }
   }
 
