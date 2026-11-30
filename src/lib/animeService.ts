@@ -9,7 +9,7 @@ import episodeCountsData from "@/data/animeEpisodeCounts.json";
 
 const EPISODE_COUNTS = episodeCountsData as Record<
   string,
-  { count: number; kind?: "tv" | "movie" }
+  { count: number; kind?: "tv" | "movie"; status?: string | null }
 >;
 
 // Anime whose episode rows were never imported (or only one was) still need a
@@ -28,12 +28,25 @@ function synthesizeMissingEpisodes(animeItem: {
   const count = isMovie ? 1 : Math.min(Number(meta?.count) || 0, 2000);
   if (!count) return [];
 
-  // Only fill when the list is missing or almost empty. A partial list from a
-  // provider may use absolute numbering, and inventing the rest would create
-  // wrong episode numbers.
-  if (!isMovie && existing.length >= 2) return [];
+  const present = new Set(
+    existing.map((episode) => episode.number).filter((number) => number > 0)
+  );
 
-  const present = new Set(existing.map((episode) => episode.number));
+  // Airing or announced series with nothing stored yet: the metadata count is
+  // the planned length, not aired episodes, so do not invent them.
+  if (!isMovie && present.size === 0 && meta?.status && meta.status !== "FINISHED") {
+    return [];
+  }
+
+  // If the stored list is already longer than the metadata, trust the stored
+  // list (the metadata is stale).
+  const highest = present.size ? Math.max(...present) : 0;
+  if (!isMovie && highest > count) return [];
+
+  // Start at the lowest stored number so an absolutely-numbered cour is not
+  // padded with season-one episodes.
+  const lowest = present.size ? Math.max(1, Math.min(...present)) : 1;
+
   const missing: {
     id: string;
     animeId: string;
@@ -46,7 +59,7 @@ function synthesizeMissingEpisodes(animeItem: {
     synthetic: true;
   }[] = [];
 
-  for (let number = 1; number <= count; number += 1) {
+  for (let number = lowest; number <= count; number += 1) {
     if (present.has(number)) continue;
     missing.push({
       id: `${animeItem.id}_meta_${number}`,

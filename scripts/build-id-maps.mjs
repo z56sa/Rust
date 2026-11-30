@@ -99,6 +99,7 @@ for (const entry of manami.data) {
       type: entry.type,
       title: entry.title,
       episodes: Number(entry.episodes) || 0,
+      status: entry.status || null,
     });
   }
 }
@@ -164,7 +165,11 @@ for (const anime of animes) {
   // reported by the offline database (0 means "unknown / still airing").
   const count = anime.type === "Movie" ? 1 : best.episodes;
   if (count > 0) {
-    episodeCounts[anime.slug] = { count, kind: tmdb?.kind || (anime.type === "Movie" ? "movie" : "tv") };
+    episodeCounts[anime.slug] = {
+      count,
+      kind: tmdb?.kind || (anime.type === "Movie" ? "movie" : "tv"),
+      status: best.status || null,
+    };
     stats.counts += 1;
   }
 }
