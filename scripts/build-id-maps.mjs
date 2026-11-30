@@ -64,8 +64,12 @@ const fribb = await loadJson(fribbPath, FRIBB_URL);
 
 // MAL id -> TMDB id + season (or a movie id)
 const fribbByMal = new Map();
+const imdbByMal = new Map();
 for (const entry of fribb) {
   if (!entry.mal_id) continue;
+  const imdb = Array.isArray(entry.imdb_id) ? entry.imdb_id[0] : entry.imdb_id;
+  if (imdb) imdbByMal.set(Number(entry.mal_id), imdb);
+
   const tv = entry.themoviedb_id?.tv;
   const movie = entry.themoviedb_id?.movie;
   const movieId = Array.isArray(movie) ? movie[0] : movie;
@@ -144,10 +148,16 @@ for (const anime of animes) {
   malMap[anime.slug] = best.malId;
 
   const tmdb = fribbByMal.get(best.malId);
-  if (!tmdb) {
-    stats.noTmdb += 1;
-  } else {
+  const imdb = imdbByMal.get(best.malId);
+
+  if (anime.type === "Movie" && imdb && (!tmdb || tmdb.kind !== "movie")) {
+    // Fribb often points anime films at the parent TV series, which would play
+    // the series pilot instead of the film. The IMDb id is unambiguous.
+    tmdbMap[anime.slug] = { kind: "imdb", imdb };
+  } else if (tmdb) {
     tmdbMap[anime.slug] = { tmdb: tmdb.tmdb, season: tmdb.season, kind: tmdb.kind };
+  } else {
+    stats.noTmdb += 1;
   }
 
   // Movies always have exactly one entry. For everything else keep the count

@@ -30,24 +30,31 @@ const SLAYER_ANIME_MAP: Record<string, string> = {
   ...(animeSlayerMap as Record<string, string>),
 };
 
-type TmdbEntry = { tmdb: number; season: number; kind?: string };
+type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string };
 
 function tmdbEntryFor(slug: string): TmdbEntry | null {
   const entry = (animeTmdbMap as Record<string, TmdbEntry>)[slug];
-  if (!entry || !Number.isFinite(Number(entry.tmdb))) return null;
+  if (!entry) return null;
+  if (entry.kind === "imdb") return entry.imdb ? entry : null;
+  if (!Number.isFinite(Number(entry.tmdb))) return null;
   return { ...entry, tmdb: Number(entry.tmdb) };
 }
 
 // Movies have a single TMDB id and no season/episode parameters; TV entries
-// are addressed as season + episode.
+// are addressed as season + episode. Films whose TMDB mapping pointed at the
+// parent series use their IMDb id instead.
 function multiEmbedUrl(entry: TmdbEntry, ep: number): string {
+  if (entry.kind === "imdb") {
+    return `https://multiembed.mov/?video_id=${entry.imdb}`;
+  }
   if (entry.kind === "movie") {
     return `https://multiembed.mov/?video_id=${entry.tmdb}&tmdb=1`;
   }
   return `https://multiembed.mov/?video_id=${entry.tmdb}&tmdb=1&s=${entry.season}&e=${ep}`;
 }
 
-function vidSrcUrl(entry: TmdbEntry, ep: number): string {
+function vidSrcUrl(entry: TmdbEntry, ep: number): string | null {
+  if (entry.kind === "imdb") return null;
   if (entry.kind === "movie") {
     return `https://vidsrc.pm/embed/movie/${entry.tmdb}`;
   }
@@ -363,8 +370,9 @@ export async function GET(req: NextRequest) {
   } else if (srv === "4") {
     // VidSrc.pm — reliable fallback with high uptime
     const tmdbEntry = tmdbEntryFor(slug);
-    if (tmdbEntry) {
-      streamUrl = vidSrcUrl(tmdbEntry, ep);
+    const vidsrc = tmdbEntry ? vidSrcUrl(tmdbEntry, ep) : null;
+    if (vidsrc) {
+      streamUrl = vidsrc;
     } else {
       let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
       if (!malId && slug) malId = (animeMalMap as Record<string, number>)[slug];
