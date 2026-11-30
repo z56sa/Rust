@@ -62,16 +62,23 @@ const animes = (JSON.parse(fs.readFileSync(animesPath, "utf8")).animes || []);
 const manami = await loadJson(manamiPath, MANAMI_URL);
 const fribb = await loadJson(fribbPath, FRIBB_URL);
 
-// MAL id -> TMDB tv id + season
+// MAL id -> TMDB id + season (or a movie id)
 const fribbByMal = new Map();
 for (const entry of fribb) {
-  const tmdb = entry.themoviedb_id?.tv;
-  if (!entry.mal_id || !tmdb) continue;
-  fribbByMal.set(Number(entry.mal_id), {
-    tmdb: Number(tmdb),
-    season: Number(entry.season?.tmdb) || 1,
-    episodes: Number(entry.episodes) || null,
-  });
+  if (!entry.mal_id) continue;
+  const tv = entry.themoviedb_id?.tv;
+  const movie = entry.themoviedb_id?.movie;
+  const movieId = Array.isArray(movie) ? movie[0] : movie;
+
+  if (tv) {
+    fribbByMal.set(Number(entry.mal_id), {
+      kind: "tv",
+      tmdb: Number(tv),
+      season: Number(entry.season?.tmdb) || 1,
+    });
+  } else if (movieId) {
+    fribbByMal.set(Number(entry.mal_id), { kind: "movie", tmdb: Number(movieId), season: 0 });
+  }
 }
 
 // normalized title -> manami entries
@@ -82,13 +89,22 @@ for (const entry of manami.data) {
   const keys = new Set([entry.title, ...(entry.synonyms || [])].map(normalize).filter(Boolean));
   for (const key of keys) {
     if (!byTitle.has(key)) byTitle.set(key, []);
-    byTitle.get(key).push({ malId, year: entry.animeSeason?.year || null, type: entry.type, title: entry.title });
+    byTitle.get(key).push({
+      malId,
+      year: entry.animeSeason?.year || null,
+      type: entry.type,
+      title: entry.title,
+      episodes: Number(entry.episodes) || 0,
+    });
   }
 }
 
 const tmdbMap = {};
 const malMap = {};
-const stats = { total: animes.length, exact: 0, fuzzy: 0, noMal: 0, noTmdb: 0 };
+// slug -> known episode count, used to fill in episode lists for anime whose
+// episode rows are missing (the player then numbers them through TMDB).
+const episodeCounts = {};
+const stats = { total: animes.length, exact: 0, fuzzy: 0, noMal: 0, noTmdb: 0, counts: 0 };
 const missing = [];
 
 for (const anime of animes) {
@@ -130,14 +146,23 @@ for (const anime of animes) {
   const tmdb = fribbByMal.get(best.malId);
   if (!tmdb) {
     stats.noTmdb += 1;
-    continue;
+  } else {
+    tmdbMap[anime.slug] = { tmdb: tmdb.tmdb, season: tmdb.season, kind: tmdb.kind };
   }
-  tmdbMap[anime.slug] = { tmdb: tmdb.tmdb, season: tmdb.season };
+
+  // Movies always have exactly one entry. For everything else keep the count
+  // reported by the offline database (0 means "unknown / still airing").
+  const count = anime.type === "Movie" ? 1 : best.episodes;
+  if (count > 0) {
+    episodeCounts[anime.slug] = { count, kind: tmdb?.kind || (anime.type === "Movie" ? "movie" : "tv") };
+    stats.counts += 1;
+  }
 }
 
 console.log(JSON.stringify(stats, null, 1));
 console.log(`tmdb entries: ${Object.keys(tmdbMap).length}`);
 console.log(`mal entries:  ${Object.keys(malMap).length}`);
+console.log(`episode-count entries: ${Object.keys(episodeCounts).length}`);
 console.log("sample:", ["black-clover", "naruto", "one-piece", "detective-conan", "attack-on-titan"].map(
   (slug) => `${slug} => ${JSON.stringify(tmdbMap[slug])}`
 ).join("\n"));
@@ -145,6 +170,10 @@ console.log("sample:", ["black-clover", "naruto", "one-piece", "detective-conan"
 if (write) {
   fs.writeFileSync(path.join(process.cwd(), "src/data/animeTmdbMap.json"), JSON.stringify(tmdbMap, null, 1));
   fs.writeFileSync(path.join(process.cwd(), "src/data/animeMalMap.json"), JSON.stringify(malMap, null, 1));
+  fs.writeFileSync(
+    path.join(process.cwd(), "src/data/animeEpisodeCounts.json"),
+    JSON.stringify(episodeCounts, null, 1)
+  );
   fs.writeFileSync(
     path.join(process.env.TEMP || ".", "tmdb-missing.txt"),
     missing.join("\n")

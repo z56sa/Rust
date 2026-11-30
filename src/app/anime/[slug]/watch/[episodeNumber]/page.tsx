@@ -34,11 +34,13 @@ export default async function WatchEpisodePage({
       type: a.type || "TV",
     }));
 
+  const isMovie = data.anime.type === "Movie";
+
   const episodesList = (data.anime.episodes || []).map((e) => ({
     number: e.number,
-    title: e.title || `الحلقة ${e.number}`,
+    title: isMovie ? "الفيلم" : e.title || `الحلقة ${e.number}`,
     thumbnail: e.thumbnail || data.anime.poster,
-    duration: e.duration || "24 دقيقة",
+    duration: e.duration || (isMovie ? "فيلم" : "24 دقيقة"),
   }));
 
   const lowestEpisodeNumber = episodesList.reduce(

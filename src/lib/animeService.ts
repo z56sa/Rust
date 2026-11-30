@@ -5,6 +5,64 @@ import {
   applyRealEpisodeNumbers,
   parseEpisodeNumber,
 } from "@/lib/episodeNumber";
+import episodeCountsData from "@/data/animeEpisodeCounts.json";
+
+const EPISODE_COUNTS = episodeCountsData as Record<
+  string,
+  { count: number; kind?: "tv" | "movie" }
+>;
+
+// Anime whose episode rows were never imported (or only one was) still need a
+// complete episode list. The offline database knows how many episodes each
+// series has, so fill the gaps with numbered placeholders. Playback goes
+// through the TMDB mapping, which numbers episodes the same way.
+function synthesizeMissingEpisodes(animeItem: {
+  id: string;
+  slug: string;
+  type: string | null;
+  poster: string | null;
+  createdAt: string | null;
+}, existing: { number: number }[]) {
+  const isMovie = animeItem.type === "Movie";
+  const meta = EPISODE_COUNTS[animeItem.slug];
+  const count = isMovie ? 1 : Math.min(Number(meta?.count) || 0, 2000);
+  if (!count) return [];
+
+  // Only fill when the list is missing or almost empty. A partial list from a
+  // provider may use absolute numbering, and inventing the rest would create
+  // wrong episode numbers.
+  if (!isMovie && existing.length >= 2) return [];
+
+  const present = new Set(existing.map((episode) => episode.number));
+  const missing: {
+    id: string;
+    animeId: string;
+    number: number;
+    dbNumber: number;
+    title: string;
+    thumbnail: string | null;
+    duration: string;
+    createdAt: string;
+    synthetic: true;
+  }[] = [];
+
+  for (let number = 1; number <= count; number += 1) {
+    if (present.has(number)) continue;
+    missing.push({
+      id: `${animeItem.id}_meta_${number}`,
+      animeId: animeItem.id,
+      number,
+      dbNumber: number,
+      title: isMovie ? "الفيلم" : `الحلقة ${number}`,
+      thumbnail: animeItem.poster,
+      duration: isMovie ? "فيلم" : "24 دقيقة",
+      createdAt: animeItem.createdAt || new Date(0).toISOString(),
+      synthetic: true,
+    });
+  }
+
+  return missing;
+}
 
 // Helper to ensure valid image URL without broken links
 export function sanitizeImageUrl(url: string | null | undefined, fallback = "/logo.png"): string {
@@ -325,10 +383,8 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
 
 // SLUG ALIASES: map newly released/cour-specific or seasonal slugs directly to canonical DB anime
 const SLUG_ALIASES: Record<string, string> = {
-  "black-clover-2nd-season": "black-clover",
   "bleach-sennen-kessen-hen-kashin-tan": "bleach-sennen-kessen-hen-soukoku-tan-48015",
   "bleach-sennen-kessen-hen-soukoku-tan": "bleach-sennen-kessen-hen-soukoku-tan-48015",
-  "meitantei-conan-movie-29-highway-no-datenshi": "detective-conan",
 };
 
 // Fetch single anime by slug
@@ -364,12 +420,19 @@ export async function getAnimeBySlug(rawSlug: string) {
       (a, b) => b.number - a.number
     );
 
+    // Fill in episodes the importer never stored (e.g. movies, or series whose
+    // provider entry only had a single episode).
+    const syntheticEpisodes = synthesizeMissingEpisodes(animeItem, normalizedEpisodes);
+    const allEpisodes = [...normalizedEpisodes, ...syntheticEpisodes].sort(
+      (a, b) => b.number - a.number
+    );
+
     return {
       ...animeItem,
       poster: sanitizeImageUrl(animeItem.poster),
       banner: sanitizeImageUrl(animeItem.banner),
       genres: JSON.parse(animeItem.genres || "[]") as string[],
-      episodes: normalizedEpisodes.map((e) => ({
+      episodes: allEpisodes.map((e) => ({
         ...e,
         thumbnail: sanitizeImageUrl(e.thumbnail, sanitizeImageUrl(animeItem.poster)),
       })),

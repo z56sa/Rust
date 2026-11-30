@@ -176,12 +176,34 @@ function normalizePhrase(value) {
     .trim();
 }
 
+// Season/cour/part markers, used to reject a base series when the slug asks for
+// a specific season (e.g. "…-3rd-season" must not match the plain series).
+function qualifiersOf(value) {
+  const tokens = normalizePhrase(value).split(" ").filter(Boolean);
+  const out = new Set();
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (/^(season|cour|part)$/.test(token) && tokens[i + 1]) {
+      out.add(`${token} ${tokens[i + 1]}`);
+    }
+    if (/^\d+(st|nd|rd|th)$/.test(token)) out.add(token);
+    if (/^(final|movie|special|ova|ona)$/.test(token)) out.add(token);
+  }
+  return out;
+}
+
 // Strict matcher used for anime that have no stored mapping, where a wrong hit
 // would import another series' episodes.
 function isStrongMatch(slug, name) {
   const slugPhrase = normalizePhrase(slug.replace(/-/g, " "));
   const namePhrase = normalizePhrase(name);
   if (!slugPhrase || !namePhrase) return false;
+
+  const nameQualifiers = qualifiersOf(name);
+  for (const qualifier of qualifiersOf(slug)) {
+    if (!nameQualifiers.has(qualifier)) return false;
+  }
+
   if (namePhrase === slugPhrase) return true;
   if (namePhrase.startsWith(slugPhrase + " ") || slugPhrase.startsWith(namePhrase + " ")) {
     return true;

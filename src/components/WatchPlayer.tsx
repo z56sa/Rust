@@ -70,6 +70,7 @@ export default function WatchPlayer({
 }: WatchPlayerProps) {
   const [selectedServerIndex, setSelectedServerIndex] = useState(0);
   const activeServer = servers[selectedServerIndex] || servers[0];
+  const isMovie = animeType === 'Movie';
 
   // Navigate through the real list of episode numbers instead of ±1 so gaps
   // (specials, merged episodes, missing imports) do not break navigation.
@@ -103,7 +104,7 @@ export default function WatchPlayer({
           <div className="flex items-center justify-between bg-zinc-900/80 border border-zinc-800/80 px-4 py-2.5 rounded-xl text-sm">
             <div className="flex items-center gap-2">
               <span className="text-zinc-400 text-xs">تشاهد الآن:</span>
-              <span className="font-bold text-white text-xs sm:text-sm">{animeTitle} - الحلقة {currentEpisode}</span>
+              <span className="font-bold text-white text-xs sm:text-sm">{animeTitle}{isMovie ? '' : ` - الحلقة ${currentEpisode}`}</span>
             </div>
             
             <div className="flex items-center gap-1.5">
@@ -136,7 +137,7 @@ export default function WatchPlayer({
                 className="w-full h-full border-0"
                 allowFullScreen
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                title={`الحلقة ${currentEpisode}`}
+                title={isMovie ? animeTitle : `الحلقة ${currentEpisode}`}
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-zinc-500 gap-3">
@@ -190,17 +191,17 @@ export default function WatchPlayer({
           <div className="p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/60">
             <div className="flex items-center gap-2">
               <Film className="w-4 h-4 text-white" />
-              <span className="font-bold text-white text-sm">قائمة الحلقات</span>
+              <span className="font-bold text-white text-sm">{isMovie ? 'الفيلم' : 'قائمة الحلقات'}</span>
             </div>
             <span className="text-xs text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-md font-mono">
-              {episodesList.length || totalEpisodes} حلقة
+              {isMovie ? 'فيلم' : `${episodesList.length || totalEpisodes} حلقة`}
             </span>
           </div>
 
           <div className="overflow-y-auto flex-1 p-2 space-y-1.5 custom-scrollbar">
             {(episodesList.length > 0 ? episodesList : Array.from({ length: totalEpisodes }, (_, i) => ({
               number: i + 1,
-              title: `الحلقة ${i + 1}`,
+              title: isMovie ? 'الفيلم' : `الحلقة ${i + 1}`,
               thumbnail: animePoster
             }))).map((ep) => {
               const isActive = ep.number === currentEpisode;
@@ -220,7 +221,7 @@ export default function WatchPlayer({
                   <div className="relative w-20 h-12 rounded-lg overflow-hidden shrink-0 bg-zinc-950 border border-zinc-800">
                     <img
                       src={epThumb}
-                      alt={`الحلقة ${ep.number}`}
+                      alt={isMovie ? animeTitle : `الحلقة ${ep.number}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                       loading="lazy"
                     />
@@ -237,7 +238,7 @@ export default function WatchPlayer({
                   {/* Title & Info */}
                   <div className="flex-1 min-w-0 text-right">
                     <p className={`text-xs font-bold truncate ${isActive ? 'text-white' : 'text-zinc-200 group-hover:text-white'}`}>
-                      الحلقة {ep.number}
+                      {isMovie ? 'مشاهدة الفيلم' : `الحلقة ${ep.number}`}
                     </p>
                     <p className="text-[10px] text-zinc-500 truncate mt-0.5">
                       {isEpisodeNumberOnly(ep.title, ep.number)

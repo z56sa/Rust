@@ -24,6 +24,7 @@ export default async function AnimeDetailPage({
   // Episodes are sorted newest-first; the first episode is the last regular
   // (number >= 1) entry. This keeps "شاهد الآن" on episode 1 instead of the
   // latest episode.
+  const isMovie = anime.type === "Movie";
   const firstEpisode = [...anime.episodes]
     .reverse()
     .find((episode) => episode.number >= 1);
@@ -137,7 +138,9 @@ export default async function AnimeDetailPage({
       <section className="space-y-4">
         <div className="flex items-center gap-2 border-b border-gray-800 pb-3">
           <span className="w-2.5 h-6 bg-rose-600 rounded-full" />
-          <h2 className="text-lg font-bold text-white">قائمة الحلقات المتوفرة ({anime.episodes.length})</h2>
+          <h2 className="text-lg font-bold text-white">
+            {isMovie ? "الفيلم" : `قائمة الحلقات المتوفرة (${anime.episodes.length})`}
+          </h2>
         </div>
 
         {anime.episodes.length === 0 ? (
@@ -162,7 +165,7 @@ export default async function AnimeDetailPage({
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="text-xs font-bold text-rose-400 block">
-                    الحلقة {ep.number}
+                    {isMovie ? "مشاهدة الفيلم" : `الحلقة ${ep.number}`}
                   </span>
                   <h4 className="text-xs text-gray-200 truncate mt-0.5 group-hover:text-white">
                     {isEpisodeNumberOnly(ep.title, ep.number)
