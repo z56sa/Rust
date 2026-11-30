@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { animes, episodes } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 import { parseEpisodeNumber } from "@/lib/episodeNumber";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +44,39 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, animes: map });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  }
+}
+
+// DELETE /api/admin/import-episodes?key=...&animeId=...
+// Removes every episode added by this importer for the given anime.
+export async function DELETE(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const animeId = req.nextUrl.searchParams.get("animeId") || "";
+  if (!animeId) {
+    return NextResponse.json(
+      { success: false, error: "animeId is required" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const deleted = await db
+      .delete(episodes)
+      .where(
+        and(
+          eq(episodes.animeId, animeId),
+          like(episodes.id, `${animeId}_slayer_%`)
+        )
+      )
+      .returning({ id: episodes.id });
+
+    return NextResponse.json({ success: true, deleted: deleted.length });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     return NextResponse.json({ success: false, error: message }, { status: 500 });

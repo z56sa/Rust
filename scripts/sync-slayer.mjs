@@ -15,10 +15,16 @@
  * Options:
  *   --base=https://rust-anime.onrender.com   site base URL
  *   --delay=400                              ms between Anime Slayer requests
+ *   --max-new=150                            skip an anime when more episodes than
+ *                                            this would be added in one run
  */
 
 import fs from "node:fs";
 import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const SLAYER_CLIENT_ID = "android-app2";
 const SLAYER_CLIENT_SECRET = "7befba6263cc14c90d2f1d6da2c5cf9b251bfbbd";
@@ -36,9 +42,27 @@ const apply = args.includes("--apply");
 const all = args.includes("--all");
 const slugArg = args.find((arg) => arg.startsWith("--slug="))?.slice("--slug=".length);
 const base = args.find((arg) => arg.startsWith("--base="))?.slice("--base=".length) || "https://rust-anime.onrender.com";
-const delay = Number(args.find((arg) => arg.startsWith("--delay="))?.slice("--delay=".length) || 400);
+const delay = Number(args.find((arg) => arg.startsWith("--delay="))?.slice("--delay=".length) || 800);
 const limit = Number(args.find((arg) => arg.startsWith("--limit="))?.slice("--limit=".length) || 0);
+const maxNew = Number(args.find((arg) => arg.startsWith("--max-new="))?.slice("--max-new=".length) || 150);
 const KEY = "rust-fix-2026";
+
+// Words that carry no identifying weight when matching an Anime Slayer title
+// against a slug.
+const STOP_WORDS = new Set([
+  "the", "a", "an", "of", "no", "to", "in", "on", "wa", "ga", "wo", "ni",
+  "de", "mo", "vs", "and", "or", "movie", "special", "ova", "ona", "season",
+  "part", "arc", "tv", "hen", "series", "2nd", "3rd", "4th", "final",
+]);
+
+function tokensOf(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter((token) => token.length >= 3 && !STOP_WORDS.has(token));
+}
 
 if (!slugArg && !all) {
   console.error("Pass --slug=<slug> or --all.");
@@ -53,26 +77,46 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchJson(url, options = {}, retries = 2) {
+async function httpJson(url, { method = "GET", headers = {}, body = null } = {}, retries = 3) {
+  const args = ["-s", "--max-time", "60", "-w", "\n__STATUS__%{http_code}"];
+  for (const [name, value] of Object.entries(headers)) {
+    args.push("-H", `${name}: ${value}`);
+  }
+  if (method !== "GET") args.push("-X", method);
+  if (body) args.push("--data-binary", body, "-H", "Content-Type: application/json");
+  args.push(url);
+
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      const res = await fetch(url, { ...options, signal: AbortSignal.timeout(45000) });
-      if (res.status === 429 || res.status >= 500) {
-        await sleep(2000 * (attempt + 1));
+      const { stdout } = await execFileAsync("curl", args, { maxBuffer: 64 * 1024 * 1024 });
+      const marker = "\n__STATUS__";
+      const index = stdout.lastIndexOf(marker);
+      const status = index === -1 ? 0 : Number(stdout.slice(index + marker.length));
+      const text = index === -1 ? "" : stdout.slice(0, index);
+
+      if (status === 403 || status === 429 || status >= 500 || status === 0) {
+        await sleep(status === 403 ? 8000 * (attempt + 1) : 2500 * (attempt + 1));
         continue;
       }
-      return { ok: res.ok, status: res.status, json: res.ok ? await res.json() : null };
+
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        json: status >= 200 && status < 300 ? JSON.parse(text) : null,
+      };
     } catch (error) {
       if (attempt === retries) throw error;
-      await sleep(1500 * (attempt + 1));
+      await sleep(2500 * (attempt + 1));
     }
   }
+
   return { ok: false, status: 0, json: null };
 }
 
 async function fetchSlayerEpisodes(animeId) {
-  const { ok, status, json } = await fetchJson(
-    `${SLAYER_BASE_URL}anime/get-anime-details?anime_id=${animeId}&fetch_episodes=Yes&more_info=No`
+  const { ok, status, json } = await httpJson(
+    `${SLAYER_BASE_URL}anime/get-anime-details?anime_id=${animeId}&fetch_episodes=Yes&more_info=No`,
+    { headers: SLAYER_HEADERS }
   );
 
   if (!ok) {
@@ -80,19 +124,20 @@ async function fetchSlayerEpisodes(animeId) {
   }
 
   const list = json.response?.episodes?.data || json.response?.episodes || [];
-
-  return [...new Set(
+  const indexes = [...new Set(
     list
       .map((episode) => Number(episode.episode_number))
       .filter((value) => Number.isFinite(value) && value > 0)
   )].sort((a, b) => a - b);
+
+  return { name: json.response?.anime_name || "", indexes };
 }
 
 async function main() {
   console.log(`Site: ${base}`);
   console.log(`${apply ? "APPLY" : "DRY-RUN"} mode`);
 
-  const animesRes = await fetchJson(`${base}/api/admin/animes`);
+  const animesRes = await httpJson(`${base}/api/admin/animes`);
   if (!animesRes.ok) {
     throw new Error(`Failed to load anime list (status ${animesRes.status})`);
   }
@@ -100,7 +145,7 @@ async function main() {
   const animes = animesRes.json.animes || [];
   console.log(`Anime in database: ${animes.length}`);
 
-  const progressRes = await fetchJson(`${base}/api/admin/import-episodes?key=${KEY}`);
+  const progressRes = await httpJson(`${base}/api/admin/import-episodes?key=${KEY}`);
   if (!progressRes.ok) {
     throw new Error(`Failed to load import progress (status ${progressRes.status})`);
   }
@@ -124,15 +169,16 @@ async function main() {
   let updatedAnime = 0;
   let insertedEpisodes = 0;
   let failed = 0;
+  let skipped = 0;
 
   for (const anime of targets) {
     checked += 1;
     const stored = storedMap[anime.id];
     const slayerId = slayerMap[anime.slug];
 
-    let indexes;
+    let details;
     try {
-      indexes = await fetchSlayerEpisodes(slayerId);
+      details = await fetchSlayerEpisodes(slayerId);
     } catch (error) {
       failed += 1;
       console.log(`[${checked}/${targets.length}] ${anime.slug}: fetch failed — ${error.message}`);
@@ -140,7 +186,34 @@ async function main() {
       continue;
     }
 
+    const indexes = details.indexes;
+
     if (indexes.length === 0) {
+      await sleep(delay);
+      continue;
+    }
+
+    // A movie can only have one episode. A longer list means the slug points at
+    // the wrong Anime Slayer id.
+    if (anime.type === "Movie" && indexes.length > 1) {
+      skipped += 1;
+      console.log(
+        `[${checked}/${targets.length}] ${anime.slug}: skipped — movie mapped to ${indexes.length} episodes (${details.name})`
+      );
+      await sleep(delay);
+      continue;
+    }
+
+    // Guard against stale mappings: the provider title must share at least one
+    // meaningful word with the slug.
+    const slugTokens = tokensOf(anime.slug);
+    const slayerTokens = new Set(tokensOf(details.name));
+    const overlap = slugTokens.filter((token) => slayerTokens.has(token)).length;
+    if (slugTokens.length > 0 && overlap === 0) {
+      skipped += 1;
+      console.log(
+        `[${checked}/${targets.length}] ${anime.slug}: skipped — Anime Slayer title "${details.name}" does not match`
+      );
       await sleep(delay);
       continue;
     }
@@ -156,13 +229,23 @@ async function main() {
       ? indexes.filter((index) => index > stored.maxNumber).length
       : indexes.length;
 
+    if (newCount > maxNew) {
+      skipped += 1;
+      console.log(
+        `[${checked}/${targets.length}] ${anime.slug}: skipped — +${newCount} episodes exceeds --max-new=${maxNew} ` +
+          `(stored ${stored ? stored.maxNumber : 0}, slayer ${slayerMax}, ${details.name})`
+      );
+      await sleep(delay);
+      continue;
+    }
+
     console.log(
       `[${checked}/${targets.length}] ${anime.slug}: +${newCount} episode(s) ` +
         `(stored ${stored ? stored.maxNumber : 0}, slayer ${slayerMax})`
     );
 
     if (apply) {
-      const result = await fetchJson(
+      const result = await httpJson(
         `${base}/api/admin/import-episodes?key=${KEY}`,
         {
           method: "POST",
@@ -188,6 +271,7 @@ async function main() {
   console.log(`Anime checked:     ${checked}`);
   console.log(`Anime updated:     ${updatedAnime}`);
   console.log(`Episodes inserted: ${insertedEpisodes}`);
+  console.log(`Skipped:           ${skipped}`);
   console.log(`Failures:          ${failed}`);
   if (!apply) console.log("\nDry-run only. Re-run with --apply to write the changes.");
 }
