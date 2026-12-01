@@ -121,22 +121,6 @@ function titleTokens(value: unknown): string[] {
     .filter((word) => word.length > 1 && !SLAYER_STOPWORDS.has(word));
 }
 
-function tokenOverlap(a: unknown, b: unknown): number {
-  const left = titleTokens(a);
-  const right = titleTokens(b);
-  let score = 0;
-  for (const x of left) {
-    if (
-      right.some(
-        (y) => y === x || (x.length >= 5 && y.length >= 5 && x.slice(0, 5) === y.slice(0, 5))
-      )
-    ) {
-      score += 1;
-    }
-  }
-  return score;
-}
-
 // "…-2nd-season", "…-season-3-part-2" and "…-the-final-season" must only ever
 // match the same season on Anime Slayer, otherwise a season page silently
 // plays the first season of the show.
@@ -163,7 +147,53 @@ function seasonKey(value: unknown): string {
   }
   const part = text.match(/part\s+(\d+)/);
   if (part) key += `p${part[1]}`;
+  // Database slugs usually spell seasons out ("…-2nd-season"), but some keep
+  // the short form ("boku-no-hero-academia-4"). Without this, season 4 matched
+  // the season-less "Boku no Hero Academia" entry and replayed season 1.
+  // A single trailing digit is only a season marker when it stands alone; a
+  // provider row id ("…-45959") or a title like "86" is left untouched.
+  if (!key) {
+    const trailing = text.match(/(?:^|\s)([2-9])$/);
+    if (trailing) key = trailing[1];
+  }
   return key;
+}
+
+// How much of `slug` the Slayer title actually covers. Generic shared words are
+// not enough: "sabaku-no-kaizoku-captain-kuppa" only shared "sabaku" and
+// "kaizoku" with a One Piece movie and played the wrong film.
+function titleMatchScore(slug: string, name: string): { shared: number; bySlug: number; byName: number } {
+  const left = titleTokens(slug.replace(/-\d{3,}$/, ""));
+  const right = titleTokens(name);
+  if (!left.length || !right.length) return { shared: 0, bySlug: 0, byName: 0 };
+  let shared = 0;
+  for (const x of left) {
+    if (right.some((y) => y === x || (x.length >= 5 && y.length >= 5 && x.slice(0, 5) === y.slice(0, 5)))) {
+      shared += 1;
+    }
+  }
+  return { shared, bySlug: shared / left.length, byName: shared / right.length };
+}
+
+function isSameShow(slug: string, name: string): boolean {
+  const { shared, bySlug } = titleMatchScore(slug, name);
+  if (!shared) return false;
+  // Either most of the slug is in the title ("boku-no-hero-academia") or at
+  // least three distinctive words line up. A title that merely *is contained*
+  // in a longer slug is not enough: that is how an OVA ("…-sukue-kyuujo-kunren")
+  // used to replay episode 1 of the main series.
+  return bySlug >= 0.6 || (shared >= 3 && bySlug >= 0.5);
+}
+
+// OVAs, specials and films are separate entries on Anime Slayer. Never let a
+// TV entry stand in for one of them (or the other way round).
+function kindKey(value: unknown): string {
+  const text = String(value || "").toLowerCase();
+  if (/\b(ova|oav)\b/.test(text)) return "ova";
+  if (/\bona\b/.test(text)) return "ona";
+  if (/\b(movie|film)\b/.test(text)) return "movie";
+  if (/\bspecials?\b/.test(text)) return "special";
+  return "";
 }
 
 // Resolve real hardsubbed MP4 video stream from Anime Slayer CDN
@@ -184,6 +214,7 @@ async function resolveSlayerStream(
 
   try {
     let slayerAnimeId = SLAYER_ANIME_MAP[slug];
+    let foundDynamically = false;
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
 
     if (!slayerAnimeId) {
@@ -215,14 +246,16 @@ async function resolveSlayerStream(
           // token with the slug, and its season marker must match exactly.
           // This stops "…-the-final-season" from resolving to season one.
           const wantedSeason = seasonKey(slug);
+          const wantedKind = kindKey(slug);
           const match = hits.find((h: any) => {
             const name = String(h.anime_name || "");
-            const hitSeason = seasonKey(name);
-            if (hitSeason !== wantedSeason) return false;
-            return tokenOverlap(slug, name) > 0;
+            if (seasonKey(name) !== wantedSeason) return false;
+            if (kindKey(name) !== wantedKind) return false;
+            return isSameShow(slug, name);
           });
           if (match) {
             slayerAnimeId = match.anime_id;
+            foundDynamically = true;
             console.log(`[Slayer] Dynamic match: "${match.anime_name}" => id=${slayerAnimeId}`);
             break;
           }
@@ -248,6 +281,19 @@ async function resolveSlayerStream(
       return null;
     }
     const detailsJson = await detailsRes.json();
+    const detailsName = String(detailsJson.response?.anime_name || "");
+    if (foundDynamically) {
+      // The search hit name was safe, but the provider id could still point at
+      // an unrelated entry. Verify the entry we are about to stream.
+      if (
+        seasonKey(detailsName) !== seasonKey(slug) ||
+        kindKey(detailsName) !== kindKey(slug) ||
+        !isSameShow(slug, detailsName)
+      ) {
+        console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
+        return null;
+      }
+    }
     const eps = detailsJson.response?.episodes?.data || detailsJson.response?.episodes || [];
     console.log(`[Slayer] Episodes count=${eps.length}`);
 
