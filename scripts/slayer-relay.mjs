@@ -9,9 +9,10 @@
  *
  * Usage:
  *   node scripts/slayer-relay.mjs                 # listen on :8787
- *   node scripts/slayer-relay.mjs --tunnel        # also start a Cloudflare quick tunnel
- *   node scripts/slayer-relay.mjs --publish       # publish the tunnel URL to the site
- *   node scripts/slayer-relay.mjs --tunnel --publish
+ *   node scripts/slayer-relay.mjs --tunnel        # tunnel + publish the URL
+ *   node scripts/slayer-relay.mjs --publish       # publish the current URL
+ *   node scripts/slayer-relay.mjs --tunnel --no-publish
+ *   node scripts/slayer-relay.mjs --tunnel --no-restart
  */
 import http from "node:http";
 import https from "node:https";
@@ -64,6 +65,10 @@ function forward(req, res) {
         method: req.method,
         headers,
         timeout: 25000,
+        // google.php returns the caller IP and v-qs.php must arrive from that
+        // same IP. Pinning to IPv4 keeps the seed stable (otherwise one call
+        // can leave over IPv6 and the other over IPv4 and v-qs fails).
+        family: 4,
       },
       (up) => {
         const outHeaders = {
@@ -114,34 +119,32 @@ server.listen(PORT, () => {
   if (args.has("--tunnel")) startTunnel();
 });
 
-function publish(url) {
-  const endpoint = PUBLISH_URL;
-  const body = JSON.stringify({ url });
+let currentUrl = "";
+
+async function publish(url) {
+  currentUrl = url;
   try {
-    const u = new URL(endpoint);
-    const mod = u.protocol === "http:" ? http : https;
-    const r = mod.request(
-      { hostname: u.hostname, port: u.port || (u.protocol === "http:" ? 80 : 443), path: u.pathname + u.search, method: "POST", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } },
-      (res) => {
-        let t = "";
-        res.on("data", (c) => (t += c));
-        res.on("end", () => console.log(`[relay] publish -> ${res.statusCode} ${t.slice(0, 120)}`));
-      }
-    );
-    r.on("error", (e) => console.error("[relay] publish failed:", e.message));
-    r.write(body);
-    r.end();
+    const res = await fetch(PUBLISH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.timeout(30000),
+    });
+    const text = await res.text();
+    console.log(`[relay] publish -> ${res.status} ${text.slice(0, 120)}`);
   } catch (e) {
-    console.error("[relay] publish error:", e.message);
+    console.error("[relay] publish failed:", e.message);
   }
 }
 
 function startTunnel() {
   const candidates = [
+    process.env.SLAYER_RELAY_CLOUDFLARED,
+    path.join(process.env.LOCALAPPDATA || "", "slayer-relay", "cloudflared.exe"),
     path.join(os.tmpdir(), "cloudflared.exe"),
     path.join(process.cwd(), "cloudflared.exe"),
     "cloudflared",
-  ];
+  ].filter(Boolean);
   const bin = candidates.find((p) => p === "cloudflared" || fs.existsSync(p)) || "cloudflared";
   console.log(`[relay] starting cloudflared quick tunnel (${bin})...`);
   const child = spawn(bin, ["tunnel", "--url", `http://127.0.0.1:${PORT}`, "--no-autoupdate"], {
@@ -156,7 +159,12 @@ function startTunnel() {
       found = true;
       console.log(`\n[relay] PUBLIC URL: ${m[0]}\n`);
       fs.writeFileSync(path.join(process.cwd(), "slayer-relay-url.txt"), m[0] + "\n");
-      if (args.has("--publish")) publish(m[0]);
+      if (!args.has("--no-publish")) publish(m[0]);
+      // A quick tunnel can outlive a forgotten publish (the database row may be
+      // reset on a fresh Neon branch), so refresh it periodically.
+      setInterval(() => {
+        if (currentUrl) publish(currentUrl);
+      }, 10 * 60 * 1000);
     }
   };
   child.stdout.on("data", onData);
@@ -164,5 +172,11 @@ function startTunnel() {
   child.on("exit", (code) => {
     console.error(`[relay] cloudflared exited (${code})`);
     if (!found) console.error("[relay] no tunnel URL was produced");
+    if (!args.has("--no-restart")) {
+      // Quick tunnels are best-effort; a fresh one gets a new URL which is
+      // published to the site automatically.
+      console.log("[relay] restarting tunnel in 5s...");
+      setTimeout(startTunnel, 5000);
+    }
   });
 }

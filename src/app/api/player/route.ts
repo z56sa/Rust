@@ -97,6 +97,69 @@ function pkcs7Unpad(buf: Buffer): Buffer {
   return buf.subarray(0, buf.length - padLen);
 }
 
+// Words that say nothing about which show a title is. Season markers are
+// handled separately by seasonKey().
+const SLAYER_STOPWORDS = new Set([
+  "the", "a", "an", "of", "and", "to", "in", "no", "ni", "wa", "ga", "movie",
+  "film", "season", "final", "part", "tv", "special", "ova", "ona", "shin",
+  "hen", "chapter", "arc", "ban", "dai", "1st", "2nd", "3rd", "4th", "5th",
+  "first", "second", "third", "fourth", "fifth",
+]);
+
+function titleTokens(value: unknown): string[] {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .split(" ")
+    .filter((word) => word.length > 1 && !SLAYER_STOPWORDS.has(word));
+}
+
+function tokenOverlap(a: unknown, b: unknown): number {
+  const left = titleTokens(a);
+  const right = titleTokens(b);
+  let score = 0;
+  for (const x of left) {
+    if (
+      right.some(
+        (y) => y === x || (x.length >= 5 && y.length >= 5 && x.slice(0, 5) === y.slice(0, 5))
+      )
+    ) {
+      score += 1;
+    }
+  }
+  return score;
+}
+
+// "…-2nd-season", "…-season-3-part-2" and "…-the-final-season" must only ever
+// match the same season on Anime Slayer, otherwise a season page silently
+// plays the first season of the show.
+function seasonKey(value: unknown): string {
+  const text = String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const ordinals: Record<string, string> = {
+    first: "1",
+    second: "2",
+    third: "3",
+    fourth: "4",
+    fifth: "5",
+  };
+  let key = "";
+  if (/\bfinal\b/.test(text) && /\bseason\b/.test(text)) {
+    key = "final";
+  } else {
+    const match = text.match(
+      /(?:season\s+(\d+)|(\d+)(?:st|nd|rd|th)?\s+season|(first|second|third|fourth|fifth)\s+season)/
+    );
+    if (match) key = match[1] || match[2] || ordinals[match[3] || ""] || "";
+  }
+  const part = text.match(/part\s+(\d+)/);
+  if (part) key += `p${part[1]}`;
+  return key;
+}
+
 // Resolve real hardsubbed MP4 video stream from Anime Slayer CDN
 async function resolveSlayerStream(
   slug: string,
@@ -142,17 +205,22 @@ async function resolveSlayerStream(
           const json = await searchRes.json();
           const hits = json.response?.data || [];
           console.log(`[Slayer] Search "${cand}" => hits=${hits.length}`);
-          if (hits.length > 0) {
-            // Find closest match or first hit
-            const match = hits.find(
-              (h: any) =>
-                h.anime_name.toLowerCase().includes(cand.toLowerCase()) ||
-                cand.toLowerCase().includes(h.anime_name.toLowerCase())
-            ) || hits[0];
+          // Never play the wrong show/season: a hit has to share a real title
+          // token with the slug, and its season marker must match exactly.
+          // This stops "…-the-final-season" from resolving to season one.
+          const wantedSeason = seasonKey(slug);
+          const match = hits.find((h: any) => {
+            const name = String(h.anime_name || "");
+            const hitSeason = seasonKey(name);
+            if (hitSeason !== wantedSeason) return false;
+            return tokenOverlap(slug, name) > 0;
+          });
+          if (match) {
             slayerAnimeId = match.anime_id;
             console.log(`[Slayer] Dynamic match: "${match.anime_name}" => id=${slayerAnimeId}`);
             break;
           }
+          console.log(`[Slayer] No season-safe hit for "${cand}"`);
         }
       }
     }
