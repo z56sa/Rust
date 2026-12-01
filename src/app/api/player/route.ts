@@ -218,18 +218,22 @@ async function resolveSlayerStream(
     let foundDynamically = false;
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
 
+    // The database title is the cleanest search string, but only trust it when
+    // it describes the same title as the slug: a stale database title (or a
+    // crafted URL) must never route a different show into the cache.
+    const hint = titleHint
+      .replace(/\s*\((?:TV|ONA|OVA|Special|Movie|Film)\)\s*$/i, "")
+      .replace(/\s*\((?:19|20)\d{2}\)\s*$/, "")
+      .trim();
+    const usableHint = hint && (isSameShow(slug, hint) || isSameShow(hint, slug)) ? hint : "";
+
     if (!slayerAnimeId) {
-      // Smart Multi-Strategy Dynamic Search. The database title is the most
-      // reliable query ("Boku no Hero Academia 4"), the slug is the fallback
-      // for legacy links that have no database row.
+      // Smart Multi-Strategy Dynamic Search. The database title comes first,
+      // the slug is the fallback for legacy links that have no database row.
       const strippedYear = slug.replace(/-(?:19|20)\d{2}.*$/, "");
       const words = strippedYear.split("-").filter((w) => w.length > 1);
-      const hint = titleHint
-        .replace(/\s*\((?:TV|ONA|OVA|Special|Movie|Film)\)\s*$/i, "")
-        .replace(/\s*\((?:19|20)\d{2}\)\s*$/, "")
-        .trim();
       const searchCandidates = [
-        hint,
+        usableHint,
         slug.replace(/-/g, " "),
         strippedYear.replace(/-/g, " "),
         words.slice(0, 3).join(" "),
@@ -259,7 +263,7 @@ async function resolveSlayerStream(
             const name = String(h.anime_name || "");
             if (seasonKey(name) !== wantedSeason) return false;
             if (kindKey(name) !== wantedKind) return false;
-            return isSameShow(slug, name) || (!!hint && isSameShow(hint, name));
+            return isSameShow(slug, name) || (!!usableHint && isSameShow(usableHint, name));
           });
           if (match) {
             slayerAnimeId = match.anime_id;
@@ -296,7 +300,7 @@ async function resolveSlayerStream(
       if (
         seasonKey(detailsName) !== seasonKey(slug) ||
         kindKey(detailsName) !== kindKey(slug) ||
-        !(isSameShow(slug, detailsName) || (!!titleHint && isSameShow(titleHint, detailsName)))
+        !(isSameShow(slug, detailsName) || (!!usableHint && isSameShow(usableHint, detailsName)))
       ) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
         return null;
