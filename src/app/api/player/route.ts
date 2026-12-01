@@ -8,7 +8,9 @@ import slayerRelay from "@/data/slayerRelay.json";
 
 // In-memory cache for resolved stream URLs
 const streamCache = new Map<string, { url: string; time: number }>();
-const CACHE_TTL = 1000 * 60 * 30; // 30 minutes
+// Stream URLs carry a ~24h signed token. Caching them for six hours keeps
+// playback instant and protects the relay IP from Anime Slayer's rate limit.
+const CACHE_TTL = 1000 * 60 * 60 * 6;
 
 // Anime Slayer API credentials & constants
 const SLAYER_CLIENT_ID = "android-app2";

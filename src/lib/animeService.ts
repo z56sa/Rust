@@ -406,19 +406,23 @@ export async function getAnimeBySlug(rawSlug: string) {
     const slug = SLUG_ALIASES[rawSlug] || rawSlug;
     let animeList = await db.select().from(animes).where(eq(animes.slug, slug)).limit(1);
     if (!animeList.length) {
-      // Smart Fallback to prevent 404 on any slug variants
+      // Legacy slugs sometimes carry the provider row id as a numeric suffix
+      // ("…-45959"). Only that exact variant is accepted. A loose prefix match
+      // used to resolve "…-the-final-season" to "…-specials-45959" and played
+      // a different show, which is worse than an honest 404.
       const baseSlug = slug.replace(/-[0-9]+$/, "");
-      const altList = await db
-        .select()
-        .from(animes)
-        .where(or(sql`slug LIKE ${baseSlug + "%"}`, sql`slug LIKE ${"%" + baseSlug}`))
-        .limit(1);
-      if (altList.length) {
-        animeList = altList;
-      } else {
-        return null;
+      if (baseSlug !== slug) {
+        const baseList = await db
+          .select()
+          .from(animes)
+          .where(eq(animes.slug, baseSlug))
+          .limit(1);
+        if (baseList.length) {
+          animeList = baseList;
+        }
       }
     }
+    if (!animeList.length) return null;
 
     const animeItem = animeList[0];
     const episodeList = await db
