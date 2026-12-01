@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { client } from "@/db";
 import animeMalMap from "@/data/animeMalMap.json";
 import animeTmdbMap from "@/data/animeTmdbMap.json";
 import animeSlayerMap from "@/data/animeSlayerMap.json";
+import slayerRelay from "@/data/slayerRelay.json";
 
 // In-memory cache for resolved stream URLs
 const streamCache = new Map<string, { url: string; time: number }>();
@@ -13,10 +15,33 @@ const SLAYER_CLIENT_ID = "android-app2";
 const SLAYER_CLIENT_SECRET = "7befba6263cc14c90d2f1d6da2c5cf9b251bfbbd";
 const SLAYER_APK_CERT = "44D8B79265DDBB9C887320F64521A76D72F6D7D4";
 const SLAYER_RNC_PASSWORD = Buffer.from("android-app9>E>VBa=X%;[5BX~=Q~K");
-// Anime Slayer blocks Render's datacenter IPs with a Cloudflare 403. When a
-// relay is configured (see cloudflare/slayer-proxy.js) every request goes
-// through it instead.
-const SLAYER_BASE_URL = `${(process.env.SLAYER_PROXY_URL || "https://anslayer.com/anime/public/").replace(/\/+$/, "")}/`;
+// Anime Slayer blocks Render's datacenter IPs with a Cloudflare 403. The
+// deployed site therefore talks to a small relay running on a residential
+// connection (scripts/slayer-relay.mjs), whose public tunnel URL is published
+// to the app_settings table by /api/admin/relay. SLAYER_PROXY_URL still wins
+// when set (e.g. a Cloudflare Worker).
+const SLAYER_DIRECT_BASE = "https://anslayer.com/anime/public/";
+let relayCache: { base: string; at: number } | null = null;
+
+async function getSlayerBase(): Promise<string> {
+  const env = process.env.SLAYER_PROXY_URL;
+  if (env) return `${env.replace(/\/+$/, "")}/`;
+
+  const now = Date.now();
+  if (relayCache && now - relayCache.at < 60_000) return relayCache.base;
+
+  let url = (slayerRelay as { url?: string }).url || "";
+  try {
+    const rows = await client`SELECT value FROM app_settings WHERE key = 'slayer_relay_url'`;
+    if (rows?.[0]?.value) url = String(rows[0].value);
+  } catch {
+    // app_settings may not exist yet; the bundled URL is a safe fallback.
+  }
+
+  const base = url ? `${String(url).replace(/\/+$/, "")}/` : SLAYER_DIRECT_BASE;
+  relayCache = { base, at: now };
+  return base;
+}
 
 const SLAYER_HEADERS = {
   "Client-Id": SLAYER_CLIENT_ID,
@@ -73,7 +98,11 @@ function pkcs7Unpad(buf: Buffer): Buffer {
 }
 
 // Resolve real hardsubbed MP4 video stream from Anime Slayer CDN
-async function resolveSlayerStream(slug: string, epNum: number): Promise<string | null> {
+async function resolveSlayerStream(
+  slug: string,
+  epNum: number,
+  baseOverride?: string
+): Promise<string | null> {
   const cacheKey = `slayer_${slug}_${epNum}`;
   const cached = streamCache.get(cacheKey);
   if (cached && Date.now() - cached.time < CACHE_TTL) {
@@ -81,7 +110,8 @@ async function resolveSlayerStream(slug: string, epNum: number): Promise<string 
     return cached.url;
   }
 
-  console.log(`[Slayer] Starting resolution: slug=${slug} ep=${epNum}`);
+  const base = baseOverride || (await getSlayerBase());
+  console.log(`[Slayer] Starting resolution: slug=${slug} ep=${epNum} base=${base}`);
 
   try {
     let slayerAnimeId = SLAYER_ANIME_MAP[slug];
@@ -104,7 +134,7 @@ async function resolveSlayerStream(slug: string, epNum: number): Promise<string 
         if (!cand || cand.length < 2) continue;
         const searchPayload = JSON.stringify({ list_type: "anime_list", anime_name: cand, limit: 10 });
         const searchRes = await fetch(
-          `${SLAYER_BASE_URL}animes/get-published-animes?json=${encodeURIComponent(searchPayload)}`,
+          `${base}animes/get-published-animes?json=${encodeURIComponent(searchPayload)}`,
           { headers: SLAYER_HEADERS, signal: AbortSignal.timeout(6000) }
         );
         console.log(`[Slayer] Search "${cand}" => status=${searchRes.status}`);
@@ -135,7 +165,7 @@ async function resolveSlayerStream(slug: string, epNum: number): Promise<string 
     // Fetch episodes for this anime
     console.log(`[Slayer] Fetching details for animeId=${slayerAnimeId}...`);
     const detailsRes = await fetch(
-      `${SLAYER_BASE_URL}anime/get-anime-details?anime_id=${slayerAnimeId}&fetch_episodes=Yes&more_info=No`,
+      `${base}anime/get-anime-details?anime_id=${slayerAnimeId}&fetch_episodes=Yes&more_info=No`,
       { headers: SLAYER_HEADERS, signal: AbortSignal.timeout(8000) }
     );
     console.log(`[Slayer] detailsRes status=${detailsRes.status}`);
@@ -147,7 +177,16 @@ async function resolveSlayerStream(slug: string, epNum: number): Promise<string 
     const eps = detailsJson.response?.episodes?.data || detailsJson.response?.episodes || [];
     console.log(`[Slayer] Episodes count=${eps.length}`);
 
-    const targetEp = eps.find((e: any) => String(e.episode_number) === String(epNum));
+    // `episode_number` is the provider index (it skips gaps, e.g. Conan's
+    // real 1218 is index 1192). Accept the real number from `episode_name`
+    // ("الحلقة : 1218") as a fallback so both URL styles resolve.
+    const realNumberOf = (name: unknown): number | null => {
+      const match = String(name || "").match(/(\d{1,5})\s*$/);
+      return match ? Number(match[1]) : null;
+    };
+    const targetEp =
+      eps.find((e: any) => String(e.episode_number) === String(epNum)) ||
+      eps.find((e: any) => realNumberOf(e.episode_name) === Number(epNum));
     if (!targetEp) {
       console.log(`[Slayer] FAILED: ep ${epNum} not found in episodes list`);
       return null;
@@ -171,7 +210,7 @@ async function resolveSlayerStream(slug: string, epNum: number): Promise<string 
 
     // 1. Fetch dynamic google.php seed
     console.log(`[Slayer] Fetching google.php seed...`);
-    const seedRes = await fetch(`${SLAYER_BASE_URL}google.php`, {
+    const seedRes = await fetch(`${base}google.php`, {
       headers: SLAYER_HEADERS,
       signal: AbortSignal.timeout(6000),
     });
@@ -205,7 +244,7 @@ async function resolveSlayerStream(slug: string, epNum: number): Promise<string 
     // 4. POST to v-qs.php
     console.log(`[Slayer] Posting to v-qs.php...`);
     const body = new URLSearchParams({ f: fVal, e: eVal, inf: infStr });
-    const vqsRes = await fetch(`${SLAYER_BASE_URL}v-qs.php`, {
+    const vqsRes = await fetch(`${base}v-qs.php`, {
       method: "POST",
       headers: { ...SLAYER_HEADERS, "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
@@ -336,8 +375,14 @@ export async function GET(req: NextRequest) {
     console.log = (...args) => { logs.push(args.join(" ")); origLog(...args); };
     console.error = (...args) => { logs.push("[ERR] " + args.join(" ")); origErr(...args); };
     try {
-      const res = await resolveSlayerStream(slug, ep);
-      return NextResponse.json({ success: !!res, result: res, logs });
+      const relayBase = await getSlayerBase();
+      let res = await resolveSlayerStream(slug, ep, relayBase);
+      let usedBase = relayBase;
+      if (!res && relayBase !== SLAYER_DIRECT_BASE) {
+        usedBase = SLAYER_DIRECT_BASE;
+        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE);
+      }
+      return NextResponse.json({ success: !!res, result: res, base: usedBase, logs });
     } finally {
       console.log = origLog;
       console.error = origErr;
@@ -394,7 +439,11 @@ export async function GET(req: NextRequest) {
 
   // 1. Try real Arabic Anime Slayer stream first (Exact, 1080p, Hardsubbed Arabic, Real Episode)
   if (!streamUrl && slug) {
-    const directSlayer = await resolveSlayerStream(slug, ep);
+    const relayBase = await getSlayerBase();
+    let directSlayer = await resolveSlayerStream(slug, ep, relayBase);
+    if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
+      directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE);
+    }
     if (directSlayer) {
       streamUrl = directSlayer;
       isDirectVideo = true;

@@ -51,3 +51,5 @@ scripts/*
 !scripts/import-episodes.mjs
 !scripts/sync-slayer.mjs
 !scripts/build-id-maps.mjs
+!scripts/slayer-relay.mjs
+slayer-relay-url.txt
