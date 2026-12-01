@@ -8,6 +8,10 @@ import slayerRelay from "@/data/slayerRelay.json";
 
 // In-memory cache for resolved stream URLs
 const streamCache = new Map<string, { url: string; time: number }>();
+// Slugs that recently failed to resolve, so failures are not retried on every
+// request (which is what pushes Anime Slayer into 429 territory).
+const slayerMiss = new Map<string, number>();
+const SLAYER_MISS_TTL = 1000 * 60 * 10;
 // Stream URLs carry a ~24h signed token. Caching them for six hours keeps
 // playback instant and protects the relay IP from Anime Slayer's rate limit.
 const CACHE_TTL = 1000 * 60 * 60 * 6;
@@ -509,14 +513,23 @@ export async function GET(req: NextRequest) {
 
   // 1. Try real Arabic Anime Slayer stream first (Exact, 1080p, Hardsubbed Arabic, Real Episode)
   if (!streamUrl && slug) {
-    const relayBase = await getSlayerBase();
-    let directSlayer = await resolveSlayerStream(slug, ep, relayBase);
-    if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
-      directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE);
-    }
-    if (directSlayer) {
-      streamUrl = directSlayer;
-      isDirectVideo = true;
+    const missedAt = slayerMiss.get(slug);
+    const recentlyMissed = missedAt && Date.now() - missedAt < SLAYER_MISS_TTL;
+    if (!recentlyMissed) {
+      const relayBase = await getSlayerBase();
+      let directSlayer = await resolveSlayerStream(slug, ep, relayBase);
+      if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
+        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE);
+      }
+      if (directSlayer) {
+        streamUrl = directSlayer;
+        isDirectVideo = true;
+        slayerMiss.delete(slug);
+      } else {
+        // Remember the miss so a title Slayer does not have (or a temporary
+        // 403/429) does not trigger a fresh search on every page view.
+        slayerMiss.set(slug, Date.now());
+      }
     }
   }
 
