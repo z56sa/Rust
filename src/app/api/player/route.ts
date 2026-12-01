@@ -61,6 +61,17 @@ const SLAYER_ANIME_MAP: Record<string, string> = {
   ...(animeSlayerMap as Record<string, string>),
 };
 
+// Entries that Anime Slayer does not carry. Search would otherwise return a
+// different title (a spin-off, a recap or another season), so these are never
+// resolved through search. Keys are bare slugs (trailing provider id removed).
+const SLAYER_BLOCKED = new Set<string>([
+  "glass-no-kamen-desu-ga-to-z",
+  "mahou-shoujo-ikusei-keikaku-restart",
+  "meitantei-conan-30-gou-satsujin-jiken",
+  "kaijuu-8-gou-narumi-no-heijitsu",
+  "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-vi",
+]);
+
 type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string };
 
 function tmdbEntryFor(slug: string): TmdbEntry | null {
@@ -211,10 +222,18 @@ async function resolveSlayerStream(
   }
 
   const base = baseOverride || (await getSlayerBase());
+  // Database slugs sometimes carry the provider's numeric id as a suffix
+  // ("…-houjou-no-megami-hen-48216"). The mapping is keyed by the bare slug,
+  // so retry without that suffix before falling back to search.
+  const baseSlug = slug.replace(/-\d{4,6}$/, "");
+  if (SLAYER_BLOCKED.has(baseSlug)) {
+    console.log(`[Slayer] No matching Arabic entry for ${slug}`);
+    return null;
+  }
   console.log(`[Slayer] Starting resolution: slug=${slug} ep=${epNum} base=${base}`);
 
   try {
-    let slayerAnimeId = SLAYER_ANIME_MAP[slug];
+    let slayerAnimeId = SLAYER_ANIME_MAP[slug] || (baseSlug !== slug ? SLAYER_ANIME_MAP[baseSlug] : undefined);
     let foundDynamically = false;
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
 
@@ -225,16 +244,16 @@ async function resolveSlayerStream(
       .replace(/\s*\((?:TV|ONA|OVA|Special|Movie|Film)\)\s*$/i, "")
       .replace(/\s*\((?:19|20)\d{2}\)\s*$/, "")
       .trim();
-    const usableHint = hint && (isSameShow(slug, hint) || isSameShow(hint, slug)) ? hint : "";
+    const usableHint = hint && (isSameShow(baseSlug, hint) || isSameShow(hint, baseSlug)) ? hint : "";
 
     if (!slayerAnimeId) {
       // Smart Multi-Strategy Dynamic Search. The database title comes first,
       // the slug is the fallback for legacy links that have no database row.
-      const strippedYear = slug.replace(/-(?:19|20)\d{2}.*$/, "");
+      const strippedYear = baseSlug.replace(/-(?:19|20)\d{2}.*$/, "");
       const words = strippedYear.split("-").filter((w) => w.length > 1);
       const searchCandidates = [
         usableHint,
-        slug.replace(/-/g, " "),
+        baseSlug.replace(/-/g, " "),
         strippedYear.replace(/-/g, " "),
         words.slice(0, 3).join(" "),
         words.slice(0, 2).join(" "),
@@ -257,13 +276,13 @@ async function resolveSlayerStream(
           // Never play the wrong show/season: a hit has to share a real title
           // token with the slug, and its season marker must match exactly.
           // This stops "…-the-final-season" from resolving to season one.
-          const wantedSeason = seasonKey(slug);
-          const wantedKind = kindKey(slug);
+          const wantedSeason = seasonKey(baseSlug);
+          const wantedKind = kindKey(baseSlug);
           const match = hits.find((h: any) => {
             const name = String(h.anime_name || "");
             if (seasonKey(name) !== wantedSeason) return false;
             if (kindKey(name) !== wantedKind) return false;
-            return isSameShow(slug, name) || (!!usableHint && isSameShow(usableHint, name));
+            return isSameShow(baseSlug, name) || (!!usableHint && isSameShow(usableHint, name));
           });
           if (match) {
             slayerAnimeId = match.anime_id;
@@ -298,9 +317,9 @@ async function resolveSlayerStream(
       // The search hit name was safe, but the provider id could still point at
       // an unrelated entry. Verify the entry we are about to stream.
       if (
-        seasonKey(detailsName) !== seasonKey(slug) ||
-        kindKey(detailsName) !== kindKey(slug) ||
-        !(isSameShow(slug, detailsName) || (!!usableHint && isSameShow(usableHint, detailsName)))
+        seasonKey(detailsName) !== seasonKey(baseSlug) ||
+        kindKey(detailsName) !== kindKey(baseSlug) ||
+        !(isSameShow(baseSlug, detailsName) || (!!usableHint && isSameShow(usableHint, detailsName)))
       ) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
         return null;
