@@ -200,7 +200,8 @@ function kindKey(value: unknown): string {
 async function resolveSlayerStream(
   slug: string,
   epNum: number,
-  baseOverride?: string
+  baseOverride?: string,
+  titleHint = ""
 ): Promise<string | null> {
   const cacheKey = `slayer_${slug}_${epNum}`;
   const cached = streamCache.get(cacheKey);
@@ -218,15 +219,22 @@ async function resolveSlayerStream(
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
 
     if (!slayerAnimeId) {
-      // Smart Multi-Strategy Dynamic Search
+      // Smart Multi-Strategy Dynamic Search. The database title is the most
+      // reliable query ("Boku no Hero Academia 4"), the slug is the fallback
+      // for legacy links that have no database row.
       const strippedYear = slug.replace(/-(?:19|20)\d{2}.*$/, "");
       const words = strippedYear.split("-").filter((w) => w.length > 1);
+      const hint = titleHint
+        .replace(/\s*\((?:TV|ONA|OVA|Special|Movie|Film)\)\s*$/i, "")
+        .replace(/\s*\((?:19|20)\d{2}\)\s*$/, "")
+        .trim();
       const searchCandidates = [
+        hint,
         slug.replace(/-/g, " "),
         strippedYear.replace(/-/g, " "),
         words.slice(0, 3).join(" "),
         words.slice(0, 2).join(" "),
-      ];
+      ].filter((c, i, all) => c && c.length >= 2 && all.indexOf(c) === i);
 
       console.log(`[Slayer] Dynamic search candidates:`, searchCandidates);
 
@@ -251,7 +259,7 @@ async function resolveSlayerStream(
             const name = String(h.anime_name || "");
             if (seasonKey(name) !== wantedSeason) return false;
             if (kindKey(name) !== wantedKind) return false;
-            return isSameShow(slug, name);
+            return isSameShow(slug, name) || (!!hint && isSameShow(hint, name));
           });
           if (match) {
             slayerAnimeId = match.anime_id;
@@ -288,7 +296,7 @@ async function resolveSlayerStream(
       if (
         seasonKey(detailsName) !== seasonKey(slug) ||
         kindKey(detailsName) !== kindKey(slug) ||
-        !isSameShow(slug, detailsName)
+        !(isSameShow(slug, detailsName) || (!!titleHint && isSameShow(titleHint, detailsName)))
       ) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
         return null;
@@ -479,6 +487,9 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const hash = searchParams.get("hash");
   const slug = searchParams.get("slug") || "";
+  // The database title is passed by the watch page. It is the cleanest search
+  // string when the slug is an old romanisation the provider never used.
+  const titleHint = searchParams.get("t") || "";
   const ep = Number.parseFloat(searchParams.get("ep") || "1") || 1;
   // `real` is the episode number shown to the user; `ep` may be a provider
   // index that skips gaps (Anime Slayer). TMDB/IMDb players need the real one.
@@ -496,11 +507,11 @@ export async function GET(req: NextRequest) {
     console.error = (...args) => { logs.push("[ERR] " + args.join(" ")); origErr(...args); };
     try {
       const relayBase = await getSlayerBase();
-      let res = await resolveSlayerStream(slug, ep, relayBase);
+      let res = await resolveSlayerStream(slug, ep, relayBase, titleHint);
       let usedBase = relayBase;
       if (!res && relayBase !== SLAYER_DIRECT_BASE) {
         usedBase = SLAYER_DIRECT_BASE;
-        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE);
+        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint);
       }
       return NextResponse.json({ success: !!res, result: res, base: usedBase, logs });
     } finally {
@@ -563,9 +574,9 @@ export async function GET(req: NextRequest) {
     const recentlyMissed = missedAt && Date.now() - missedAt < SLAYER_MISS_TTL;
     if (!recentlyMissed) {
       const relayBase = await getSlayerBase();
-      let directSlayer = await resolveSlayerStream(slug, ep, relayBase);
+      let directSlayer = await resolveSlayerStream(slug, ep, relayBase, titleHint);
       if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
-        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE);
+        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint);
       }
       if (directSlayer) {
         streamUrl = directSlayer;

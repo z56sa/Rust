@@ -58,28 +58,16 @@ export default async function WatchEpisodePage({
   // Slayer resolver and `real` for TMDB/IMDb players, which use real numbers.
   const playerEpisodeNumber = data.episode.dbNumber ?? data.episode.number;
   const realEpisodeNumber = data.episode.number;
-  const playerQuery = `slug=${data.anime.slug}&ep=${playerEpisodeNumber}&real=${realEpisodeNumber}`;
+  const playerQuery = `slug=${data.anime.slug}&ep=${playerEpisodeNumber}&real=${realEpisodeNumber}&t=${encodeURIComponent(
+    data.anime.title || ""
+  )}`;
 
-  // Generate robust multi-server options for immediate reliability
+  // The Arabic player is the product: it is the default and the only option
+  // offered, so nobody can land on an English-only mirror by accident.
   const servers = [
     {
-      name: "سيرفر RUST 1 (FHD مباشر)",
+      name: "المشاهدة المباشرة (FHD)",
       url: `/api/player?${playerQuery}`,
-      quality: "1080p",
-    },
-    {
-      name: "سيرفر RUST 2 (احتياطي)",
-      url: `/api/player?${playerQuery}&srv=2`,
-      quality: "1080p",
-    },
-    {
-      name: "سيرفر RUST 3 (سريع)",
-      url: `/api/player?${playerQuery}&srv=3`,
-      quality: "720p",
-    },
-    {
-      name: "سيرفر VidPrime (جودة عالية)",
-      url: `/api/player?${playerQuery}&srv=4`,
       quality: "1080p",
     },
   ];
