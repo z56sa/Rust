@@ -246,9 +246,10 @@ async function resolveSlayerStream(
   slug: string,
   epNum: number,
   baseOverride?: string,
-  titleHint = ""
+  titleHint = "",
+  realNum = epNum
 ): Promise<string | null> {
-  const cacheKey = `slayer_${slug}_${epNum}`;
+  const cacheKey = `slayer_${slug}_${epNum}_${realNum}`;
   const cached = streamCache.get(cacheKey);
   if (cached && Date.now() - cached.time < CACHE_TTL) {
     console.log(`[Slayer] Cache HIT for ${slug} ep${epNum}`);
@@ -363,13 +364,16 @@ async function resolveSlayerStream(
     console.log(`[Slayer] Episodes count=${eps.length}`);
 
     // `episode_number` is the provider index (it skips gaps, e.g. Conan's
-    // real 1218 is index 1192). Accept the real number from `episode_name`
-    // ("الحلقة : 1218") as a fallback so both URL styles resolve.
+    // real 1218 is index 1192). The real number also appears in
+    // `episode_name` ("الحلقة : 1218" or "الحلقة : 527 - فلر"). Match the real
+    // number first: provider indexes drift when episodes are inserted, and
+    // matching the index first played Conan 527 when 500 was requested.
     const realNumberOf = (name: unknown): number | null => {
-      const match = String(name || "").match(/(\d{1,5})\s*$/);
-      return match ? Number(match[1]) : null;
+      const all = String(name || "").match(/\d{1,5}(?!.*\d)/);
+      return all ? Number(all[0]) : null;
     };
     const targetEp =
+      eps.find((e: any) => realNumberOf(e.episode_name) === Number(realNum)) ||
       eps.find((e: any) => String(e.episode_number) === String(epNum)) ||
       eps.find((e: any) => realNumberOf(e.episode_name) === Number(epNum));
     if (!targetEp) {
@@ -564,11 +568,11 @@ export async function GET(req: NextRequest) {
     console.error = (...args) => { logs.push("[ERR] " + args.join(" ")); origErr(...args); };
     try {
       const relayBase = await getSlayerBase();
-      let res = await resolveSlayerStream(slug, ep, relayBase, titleHint);
+      let res = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp);
       let usedBase = relayBase;
       if (!res && relayBase !== SLAYER_DIRECT_BASE) {
         usedBase = SLAYER_DIRECT_BASE;
-        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint);
+        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp);
       }
       return NextResponse.json({ success: !!res, result: res, base: usedBase, logs });
     } finally {
@@ -631,9 +635,9 @@ export async function GET(req: NextRequest) {
     const recentlyMissed = missedAt && Date.now() - missedAt < SLAYER_MISS_TTL;
     if (!recentlyMissed) {
       const relayBase = await getSlayerBase();
-      let directSlayer = await resolveSlayerStream(slug, ep, relayBase, titleHint);
+      let directSlayer = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp);
       if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
-        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint);
+        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp);
       }
       if (directSlayer) {
         streamUrl = directSlayer;
