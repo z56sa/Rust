@@ -72,6 +72,11 @@ const SLAYER_BLOCKED = new Set<string>([
   "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-vi",
   "kidou-senshi-gundam-senkou-no-hathaway-circe-no-majo",
   "tensei-shitara-slime-datta-ken-movie-2-soukai-no-namida-hen",
+  // The provider only lists these as part of another entry, so resolving them
+  // would play a different episode: the Bleach "movie" is the TV arc and the
+  // DanMachi "episode 0" is a recap that is not in the season's episode list.
+  "bleach-sennen-kessen-hen-kashin-tan-movie",
+  "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-iv-episode-0",
 ]);
 
 type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string };
