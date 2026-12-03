@@ -47,23 +47,7 @@ export async function GET(req: NextRequest) {
 
       for (const anime of candidates) {
         try {
-          // Check if current poster is actually reachable
-          let isBroken = !anime.poster || anime.poster.includes("undefined") || anime.poster.includes("null");
-          if (!isBroken && anime.poster.startsWith("http")) {
-            try {
-              const headRes = await fetch(anime.poster, {
-                method: "HEAD",
-                signal: AbortSignal.timeout(3000),
-              });
-              if (!headRes.ok) isBroken = true;
-            } catch {
-              isBroken = true;
-            }
-          }
-
-          if (!isBroken) continue;
-
-          // Fetch official poster from Jikan (MyAnimeList)
+          // Fetch official key-visual poster from Jikan (MyAnimeList)
           const jikanRes = await fetch(
             `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(anime.title)}&limit=1`,
             { signal: AbortSignal.timeout(5000) }
