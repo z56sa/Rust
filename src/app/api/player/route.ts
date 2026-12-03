@@ -369,8 +369,8 @@ async function resolveSlayerStream(
     // number first: provider indexes drift when episodes are inserted, and
     // matching the index first played Conan 527 when 500 was requested.
     const realNumberOf = (name: unknown): number | null => {
-      const all = String(name || "").match(/\d{1,5}(?!.*\d)/);
-      return all ? Number(all[0]) : null;
+      const all = String(name || "").match(/(\d{1,5}(?:\.\d+)?)(?!.*\d)/);
+      return all ? Number(all[1]) : null;
     };
     const targetEp =
       eps.find((e: any) => realNumberOf(e.episode_name) === Number(realNum)) ||
