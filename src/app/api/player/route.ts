@@ -117,7 +117,7 @@ function pkcs7Unpad(buf: Buffer): Buffer {
 // Words that say nothing about which show a title is. Season markers are
 // handled separately by seasonKey().
 const SLAYER_STOPWORDS = new Set([
-  "the", "a", "an", "of", "and", "to", "in", "no", "ni", "wa", "ga", "movie",
+  "the", "a", "an", "of", "and", "to", "in", "no", "ni", "wa", "ga", "wo", "movie",
   "film", "season", "final", "part", "tv", "special", "ova", "ona", "shin",
   "hen", "chapter", "arc", "ban", "dai", "1st", "2nd", "3rd", "4th", "5th",
   "first", "second", "third", "fourth", "fifth",
@@ -147,6 +147,16 @@ function seasonKey(value: unknown): string {
     fourth: "4",
     fifth: "5",
   };
+  const romans: Record<string, string> = {
+    ii: "2",
+    iii: "3",
+    iv: "4",
+    v: "5",
+    vi: "6",
+    vii: "7",
+    viii: "8",
+    ix: "9",
+  };
   let key = "";
   if (/\bfinal\b/.test(text) && /\bseason\b/.test(text)) {
     key = "final";
@@ -155,9 +165,20 @@ function seasonKey(value: unknown): string {
       /(?:season\s+(\d+)|(\d+)(?:st|nd|rd|th)?\s+season|(first|second|third|fourth|fifth)\s+season)/
     );
     if (match) key = match[1] || match[2] || ordinals[match[3] || ""] || "";
+    // Many sequels are numbered with roman numerals ("… IV", "… V"). Without
+    // this, season five matched season four. "x" is never a season marker
+    // ("Hunter x Hunter").
+    if (!key) {
+      const roman = text.match(/(?:^|\s)(ii|iii|iv|v|vi|vii|viii|ix)(?=\s|$)/);
+      if (roman) key = romans[roman[1]] || "";
+    }
   }
   const part = text.match(/part\s+(\d+)/);
   if (part) key += `p${part[1]}`;
+  // A second cour restarts the episode count, so it must not play the first
+  // cour's episode one.
+  const cour = text.match(/cour\s+(\d+)/);
+  if (cour && Number(cour[1]) > 1) key += `c${cour[1]}`;
   // Database slugs usually spell seasons out ("…-2nd-season"), but some keep
   // the short form ("boku-no-hero-academia-4"). Without this, season 4 matched
   // the season-less "Boku no Hero Academia" entry and replayed season 1.
@@ -207,6 +228,16 @@ function kindKey(value: unknown): string {
   return "";
 }
 
+function mapLookup(slug: string): string | undefined {
+  // "wo" and "o" are the same Japanese particle, and database slugs switch
+  // between them ("…deai-o-motomeru…" vs "…deai-wo-motomeru…").
+  for (const key of [slug, slug.replace(/-wo-/g, "-o-"), slug.replace(/-o-/g, "-wo-")]) {
+    const id = SLAYER_ANIME_MAP[key];
+    if (id) return id;
+  }
+  return undefined;
+}
+
 // Resolve real hardsubbed MP4 video stream from Anime Slayer CDN
 async function resolveSlayerStream(
   slug: string,
@@ -233,7 +264,7 @@ async function resolveSlayerStream(
   console.log(`[Slayer] Starting resolution: slug=${slug} ep=${epNum} base=${base}`);
 
   try {
-    let slayerAnimeId = SLAYER_ANIME_MAP[slug] || (baseSlug !== slug ? SLAYER_ANIME_MAP[baseSlug] : undefined);
+    let slayerAnimeId = mapLookup(slug) || (baseSlug !== slug ? mapLookup(baseSlug) : undefined);
     let foundDynamically = false;
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
 
