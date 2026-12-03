@@ -468,7 +468,11 @@ async function resolveSlayerStream(
               const scored = pool
                 .map((h: any) => ({
                   hit: h,
-                  shared: titleMatchScore(usableHint || romajiHint || baseSlug, String(h.anime_name || "")).shared,
+                  shared: Math.max(
+                    ...[romajiHint, usableHint, franchiseHint, baseSlug]
+                      .filter(Boolean)
+                      .map((hint) => titleMatchScore(hint, String(h.anime_name || "")).shared)
+                  ),
                 }))
                 .sort(
                   (a: any, b: any) =>
