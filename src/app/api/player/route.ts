@@ -329,6 +329,36 @@ async function resolveSlayerStream(
         (animeRomajiMap as Record<string, string>)[baseSlug] ||
         ""
     ).trim();
+    // Franchise entries such as "demon-slayer-mugen-train-movie" often have no
+    // MAL id of their own. Fall back to the longest parent slug we know
+    // ("demon-slayer" -> "Kimetsu no Yaiba"), but keep the leftover words and
+    // the release year in the match so the right film/season is chosen.
+    let franchiseParent = "";
+    let franchiseHint = "";
+    if (!romajiHint && yearHint) {
+      const parts = baseSlug.split("-");
+      for (let i = parts.length - 1; i >= 2; i -= 1) {
+        const parent = parts.slice(0, i).join("-");
+        const parentRomaji = String(
+          (animeRomajiMap as Record<string, string>)[parent] || ""
+        ).trim();
+        if (parentRomaji) {
+          franchiseParent = parent;
+          franchiseHint = parentRomaji;
+          break;
+        }
+      }
+    }
+    const franchiseRemainder = franchiseParent
+      ? baseSlug.slice(franchiseParent.length).replace(/-/g, " ").trim()
+      : "";
+    const sharesToken = (left: string, right: string): boolean => {
+      const a = titleTokens(left);
+      const b = titleTokens(right);
+      return a.some((w) =>
+        b.some((y) => y === w || (w.length >= 5 && y.length >= 5 && w.slice(0, 5) === y.slice(0, 5)))
+      );
+    };
     // The romaji title comes from the same MAL id, so its season marker is
     // authoritative. Prefer it over the slug: a numeric title like
     // "Kaiju No. 8" must not be read as "season 8".
@@ -337,8 +367,21 @@ async function resolveSlayerStream(
     const matchesTitle = (name: string): boolean =>
       isSameShow(baseSlug, name) ||
       (!!usableHint && isSameShow(usableHint, name)) ||
-      (!!romajiHint && isSameShow(romajiHint, name));
-    const wantedKind = kindKey(baseSlug) || (romajiHint ? kindKey(romajiHint) : "");
+      (!!romajiHint && isSameShow(romajiHint, name)) ||
+      (!!franchiseHint && isSameShow(franchiseHint, name));
+    // A provider may name a season by its subtitle ("Koubou-sen") with no
+    // number. Accept that only when the release year pins the season.
+    const seasonCompatible = (name: string, year: number): boolean => {
+      const got = seasonKey(name);
+      if (got === wantedSeason) return true;
+      return (
+        got === "" &&
+        wantedSeason !== "" &&
+        !!yearHint &&
+        Number.isFinite(year) &&
+        Math.abs(year - yearHint) <= 1
+      );
+    };
 
     if (!slayerAnimeId) {
       // Smart Multi-Strategy Dynamic Search. The database title comes first,
@@ -347,6 +390,7 @@ async function resolveSlayerStream(
       const words = strippedYear.split("-").filter((w) => w.length > 1);
       const searchCandidates = [
         romajiHint,
+        franchiseHint,
         usableHint,
         baseSlug.replace(/-/g, " "),
         words.slice(0, 3).join(" "),
@@ -370,12 +414,28 @@ async function resolveSlayerStream(
           const hits = json.response?.data || [];
           console.log(`[Slayer] Search "${cand}" => hits=${hits.length}`);
           // Never play the wrong show/season: a hit has to share a real title
-          // token with the slug, and its season marker must match exactly.
+          // token with the slug/romaji, and its season marker must match.
           // This stops "…-the-final-season" from resolving to season one.
+          const hitYear = (h: any) => Number(h.anime_release_year);
+          // A franchise fallback knows the parent title only, so the leftover
+          // words (and the year) must identify the exact entry.
+          const franchiseOk = (name: string, year: number): boolean => {
+            if (!franchiseHint || cand !== franchiseHint) return true;
+            if (!Number.isFinite(year) || Math.abs(year - yearHint) > 1) return false;
+            return !!franchiseRemainder && sharesToken(franchiseRemainder, name);
+          };
           const match = hits.find((h: any) => {
             const name = String(h.anime_name || "");
-            if (seasonKey(name) !== wantedSeason) return false;
-            if (kindKey(name) !== wantedKind) return false;
+            if (!seasonCompatible(name, hitYear(h))) return false;
+            if (!franchiseOk(name, hitYear(h))) return false;
+            if (
+              !formatsCompatible(
+                wantedFormat(typeHint, baseSlug),
+                providerFormat(h.anime_type, name)
+              )
+            ) {
+              return false;
+            }
             return matchesTitle(name);
           });
           if (match) {
@@ -393,9 +453,10 @@ async function resolveSlayerStream(
             const wanted = wantedFormat(typeHint, baseSlug);
             const pool = hits
               .filter((h: any) => {
-                if (seasonKey(String(h.anime_name || "")) !== wantedSeason) return false;
-                if (!formatsCompatible(wanted, providerFormat(h.anime_type, String(h.anime_name || "")))) return false;
                 const year = Number(h.anime_release_year);
+                const name = String(h.anime_name || "");
+                if (!seasonCompatible(name, year)) return false;
+                if (!formatsCompatible(wanted, providerFormat(h.anime_type, name))) return false;
                 return Number.isFinite(year) && Math.abs(year - yearHint) <= 1;
               })
               .sort((a: any, b: any) => Number(a.anime_release_year) - Number(b.anime_release_year));
@@ -455,14 +516,17 @@ async function resolveSlayerStream(
       // an unrelated entry. Verify the entry we are about to stream.
       const detailsYear = Number(detailsJson.response?.anime_release_year);
       const detailsOk = relaxedAccept
-        ? seasonKey(detailsName) === wantedSeason &&
+        ? seasonCompatible(detailsName, detailsYear) &&
           formatsCompatible(
             wantedFormat(typeHint, baseSlug),
             providerFormat(detailsJson.response?.anime_type, detailsName)
           ) &&
           (!yearHint || !Number.isFinite(detailsYear) || Math.abs(detailsYear - yearHint) <= 1)
-        : seasonKey(detailsName) === wantedSeason &&
-          kindKey(detailsName) === wantedKind &&
+        : seasonCompatible(detailsName, detailsYear) &&
+          formatsCompatible(
+            wantedFormat(typeHint, baseSlug),
+            providerFormat(detailsJson.response?.anime_type, detailsName)
+          ) &&
           matchesTitle(detailsName);
       if (!detailsOk) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
