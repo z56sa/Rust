@@ -288,9 +288,7 @@ async function resolveSlayerStream(
       const searchCandidates = [
         usableHint,
         baseSlug.replace(/-/g, " "),
-        strippedYear.replace(/-/g, " "),
         words.slice(0, 3).join(" "),
-        words.slice(0, 2).join(" "),
       ].filter((c, i, all) => c && c.length >= 2 && all.indexOf(c) === i);
 
       console.log(`[Slayer] Dynamic search candidates:`, searchCandidates);
@@ -326,6 +324,8 @@ async function resolveSlayerStream(
           }
           console.log(`[Slayer] No season-safe hit for "${cand}"`);
         }
+        // Space out provider calls: bursts are what trigger its rate limit.
+        await new Promise((resolve) => setTimeout(resolve, 250));
       }
     }
 
