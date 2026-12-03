@@ -70,6 +70,8 @@ const SLAYER_BLOCKED = new Set<string>([
   "meitantei-conan-30-gou-satsujin-jiken",
   "kaijuu-8-gou-narumi-no-heijitsu",
   "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-vi",
+  "kidou-senshi-gundam-senkou-no-hathaway-circe-no-majo",
+  "tensei-shitara-slime-datta-ken-movie-2-soukai-no-namida-hen",
 ]);
 
 type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string };
@@ -210,11 +212,12 @@ function titleMatchScore(slug: string, name: string): { shared: number; bySlug: 
 function isSameShow(slug: string, name: string): boolean {
   const { shared, bySlug } = titleMatchScore(slug, name);
   if (!shared) return false;
-  // Either most of the slug is in the title ("boku-no-hero-academia") or at
-  // least three distinctive words line up. A title that merely *is contained*
+  // Either nearly all of the slug is in the title ("boku-no-hero-academia") or
+  // at least four distinctive words line up. A title that merely *is contained*
   // in a longer slug is not enough: that is how an OVA ("…-sukue-kyuujo-kunren")
-  // used to replay episode 1 of the main series.
-  return bySlug >= 0.6 || (shared >= 3 && bySlug >= 0.5);
+  // used to replay episode 1 of the main series, and how a sequel film
+  // ("…-circe-no-majo") used to replay the previous film.
+  return bySlug >= 0.75 || (shared >= 4 && bySlug >= 0.6);
 }
 
 // OVAs, specials and films are separate entries on Anime Slayer. Never let a
