@@ -231,6 +231,38 @@ function kindKey(value: unknown): string {
   return "";
 }
 
+// The database knows whether a title is a TV series, a film or an OVA, which
+// is more reliable than guessing from the slug. Series (TV/ONA) are treated as
+// one format because providers label the same show both ways.
+function formatOfType(value: unknown): string {
+  const text = String(value || "").toLowerCase();
+  if (text === "movie") return "movie";
+  if (text === "ova") return "ova";
+  if (text === "ona") return "ona";
+  if (text === "special") return "special";
+  if (text === "tv") return "tv";
+  return "";
+}
+
+function wantedFormat(typeHint: string, slug: string): string {
+  const explicit = formatOfType(typeHint);
+  if (explicit === "movie" || explicit === "ova" || explicit === "special") return explicit;
+  const fromSlug = kindKey(slug);
+  if (fromSlug === "movie" || fromSlug === "ova" || fromSlug === "special") return fromSlug;
+  return "tv";
+}
+
+function providerFormat(providerType: unknown, name: string): string {
+  return formatOfType(providerType) || kindKey(name) || "tv";
+}
+
+function formatsCompatible(wanted: string, got: string): boolean {
+  if (wanted === "movie" || got === "movie") return wanted === got;
+  if (wanted === "ova") return got === "ova";
+  if (wanted === "special") return got === "special" || got === "ova";
+  return got === "tv" || got === "ona";
+}
+
 function mapLookup(slug: string): string | undefined {
   // "wo" and "o" are the same Japanese particle, and database slugs switch
   // between them ("…deai-o-motomeru…" vs "…deai-wo-motomeru…").
@@ -247,7 +279,9 @@ async function resolveSlayerStream(
   epNum: number,
   baseOverride?: string,
   titleHint = "",
-  realNum = epNum
+  realNum = epNum,
+  typeHint = "",
+  yearHint = 0
 ): Promise<string | null> {
   const cacheKey = `slayer_${slug}_${epNum}_${realNum}`;
   const cached = streamCache.get(cacheKey);
@@ -270,6 +304,7 @@ async function resolveSlayerStream(
   try {
     let slayerAnimeId = mapLookup(slug) || (baseSlug !== slug ? mapLookup(baseSlug) : undefined);
     let foundDynamically = false;
+    let relaxedAccept = false;
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
 
     // The database title is the cleanest search string, but only trust it when
@@ -323,6 +358,29 @@ async function resolveSlayerStream(
             console.log(`[Slayer] Dynamic match: "${match.anime_name}" => id=${slayerAnimeId}`);
             break;
           }
+          // Some shows are only listed under their Japanese name ("Tower of
+          // God" -> "Kami no Tou"), so the token check cannot pass. When the
+          // provider searched by the exact database title, accept a hit that
+          // matches season, format and release era. The era window is what
+          // stops a sequel (2024) from standing in for the original (2020).
+          if (cand === usableHint && yearHint) {
+            const wanted = wantedFormat(typeHint, baseSlug);
+            const pool = hits
+              .filter((h: any) => {
+                if (seasonKey(String(h.anime_name || "")) !== wantedSeason) return false;
+                if (!formatsCompatible(wanted, providerFormat(h.anime_type, String(h.anime_name || "")))) return false;
+                const year = Number(h.anime_release_year);
+                return Number.isFinite(year) && Math.abs(year - yearHint) <= 1;
+              })
+              .sort((a: any, b: any) => Number(a.anime_release_year) - Number(b.anime_release_year));
+            if (pool.length) {
+              slayerAnimeId = pool[0].anime_id;
+              foundDynamically = true;
+              relaxedAccept = true;
+              console.log(`[Slayer] Era match: "${pool[0].anime_name}" (${pool[0].anime_release_year}) => id=${slayerAnimeId}`);
+              break;
+            }
+          }
           console.log(`[Slayer] No season-safe hit for "${cand}"`);
         }
         // Space out provider calls: bursts are what trigger its rate limit.
@@ -351,11 +409,18 @@ async function resolveSlayerStream(
     if (foundDynamically) {
       // The search hit name was safe, but the provider id could still point at
       // an unrelated entry. Verify the entry we are about to stream.
-      if (
-        seasonKey(detailsName) !== seasonKey(baseSlug) ||
-        kindKey(detailsName) !== kindKey(baseSlug) ||
-        !(isSameShow(baseSlug, detailsName) || (!!usableHint && isSameShow(usableHint, detailsName)))
-      ) {
+      const detailsYear = Number(detailsJson.response?.anime_release_year);
+      const detailsOk = relaxedAccept
+        ? seasonKey(detailsName) === seasonKey(baseSlug) &&
+          formatsCompatible(
+            wantedFormat(typeHint, baseSlug),
+            providerFormat(detailsJson.response?.anime_type, detailsName)
+          ) &&
+          (!yearHint || !Number.isFinite(detailsYear) || Math.abs(detailsYear - yearHint) <= 1)
+        : seasonKey(detailsName) === seasonKey(baseSlug) &&
+          kindKey(detailsName) === kindKey(baseSlug) &&
+          (isSameShow(baseSlug, detailsName) || (!!usableHint && isSameShow(usableHint, detailsName)));
+      if (!detailsOk) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
         return null;
       }
@@ -551,6 +616,11 @@ export async function GET(req: NextRequest) {
   // The database title is passed by the watch page. It is the cleanest search
   // string when the slug is an old romanisation the provider never used.
   const titleHint = searchParams.get("t") || "";
+  // The database also knows the format (TV/Movie/OVA) and the release year.
+  // They let a cross-language title ("Tower of God" -> "Kami no Tou") resolve
+  // without ever accepting a different season or a different era.
+  const typeHint = searchParams.get("ty") || "";
+  const yearHint = Number(searchParams.get("y") || "") || 0;
   const ep = Number.parseFloat(searchParams.get("ep") || "1") || 1;
   // `real` is the episode number shown to the user; `ep` may be a provider
   // index that skips gaps (Anime Slayer). TMDB/IMDb players need the real one.
@@ -568,11 +638,11 @@ export async function GET(req: NextRequest) {
     console.error = (...args) => { logs.push("[ERR] " + args.join(" ")); origErr(...args); };
     try {
       const relayBase = await getSlayerBase();
-      let res = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp);
+      let res = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp, typeHint, yearHint);
       let usedBase = relayBase;
       if (!res && relayBase !== SLAYER_DIRECT_BASE) {
         usedBase = SLAYER_DIRECT_BASE;
-        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp);
+        res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp, typeHint, yearHint);
       }
       return NextResponse.json({ success: !!res, result: res, base: usedBase, logs });
     } finally {
@@ -635,9 +705,9 @@ export async function GET(req: NextRequest) {
     const recentlyMissed = missedAt && Date.now() - missedAt < SLAYER_MISS_TTL;
     if (!recentlyMissed) {
       const relayBase = await getSlayerBase();
-      let directSlayer = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp);
+      let directSlayer = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp, typeHint, yearHint);
       if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
-        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp);
+        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp, typeHint, yearHint);
       }
       if (directSlayer) {
         streamUrl = directSlayer;

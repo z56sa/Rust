@@ -60,7 +60,7 @@ export default async function WatchEpisodePage({
   const realEpisodeNumber = data.episode.number;
   const playerQuery = `slug=${data.anime.slug}&ep=${playerEpisodeNumber}&real=${realEpisodeNumber}&t=${encodeURIComponent(
     data.anime.title || ""
-  )}`;
+  )}&ty=${encodeURIComponent(data.anime.type || "")}&y=${data.anime.releaseYear ?? ""}`;
 
   // The Arabic player is the product: it is the default and the only option
   // offered, so nobody can land on an English-only mirror by accident.
