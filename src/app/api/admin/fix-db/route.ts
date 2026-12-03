@@ -9,6 +9,7 @@ const SECRET_KEY = "rust-fix-2026";
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const key = searchParams.get("key");
+  const action = searchParams.get("action") || "diagnose";
 
   if (key !== SECRET_KEY) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -24,6 +25,92 @@ export async function GET(req: NextRequest) {
   const report: Record<string, any> = {};
 
   try {
+    if (action === "fix-posters") {
+      const limit = Math.min(Number(searchParams.get("limit") || "25"), 50);
+      const offset = Number(searchParams.get("offset") || "0");
+
+      // Find animes with missing, empty, or potentially broken external posters
+      const candidates = (await sql`
+        SELECT id, slug, title, poster
+        FROM animes
+        WHERE poster IS NULL
+           OR poster = ''
+           OR poster LIKE '%undefined%'
+           OR poster LIKE '%null%'
+           OR poster NOT LIKE '%myanimelist.net%'
+        ORDER BY views DESC NULLS LAST
+        LIMIT ${limit} OFFSET ${offset}
+      `) as Array<{ id: string; slug: string; title: string; poster: string }>;
+
+      const updated: Array<{ slug: string; title: string; newPoster: string }> = [];
+      const failed: Array<{ slug: string; reason: string }> = [];
+
+      for (const anime of candidates) {
+        try {
+          // Check if current poster is actually reachable
+          let isBroken = !anime.poster || anime.poster.includes("undefined") || anime.poster.includes("null");
+          if (!isBroken && anime.poster.startsWith("http")) {
+            try {
+              const headRes = await fetch(anime.poster, {
+                method: "HEAD",
+                signal: AbortSignal.timeout(3000),
+              });
+              if (!headRes.ok) isBroken = true;
+            } catch {
+              isBroken = true;
+            }
+          }
+
+          if (!isBroken) continue;
+
+          // Fetch official poster from Jikan (MyAnimeList)
+          const jikanRes = await fetch(
+            `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(anime.title)}&limit=1`,
+            { signal: AbortSignal.timeout(5000) }
+          );
+          if (!jikanRes.ok) {
+            failed.push({ slug: anime.slug, reason: `Jikan HTTP ${jikanRes.status}` });
+            await new Promise((r) => setTimeout(r, 500));
+            continue;
+          }
+
+          const jikanData = await jikanRes.json();
+          const newPoster =
+            jikanData?.data?.[0]?.images?.jpg?.large_image_url ||
+            jikanData?.data?.[0]?.images?.jpg?.image_url;
+
+          if (newPoster) {
+            await sql`
+              UPDATE animes
+              SET poster = ${newPoster}
+              WHERE id = ${anime.id}
+            `;
+            updated.push({ slug: anime.slug, title: anime.title, newPoster });
+          } else {
+            failed.push({ slug: anime.slug, reason: "No image in Jikan response" });
+          }
+
+          // Respect Jikan rate limit
+          await new Promise((r) => setTimeout(r, 400));
+        } catch (e: unknown) {
+          failed.push({
+            slug: anime.slug,
+            reason: e instanceof Error ? e.message : String(e),
+          });
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        action: "fix-posters",
+        checked: candidates.length,
+        updatedCount: updated.length,
+        failedCount: failed.length,
+        updated,
+        failed,
+        nextOffset: offset + limit,
+      });
+    }
     // Check conan records
     const conanAll = await sql`
       SELECT a.id, a.slug, a.title, 
