@@ -379,11 +379,29 @@ async function resolveSlayerStream(
               })
               .sort((a: any, b: any) => Number(a.anime_release_year) - Number(b.anime_release_year));
             if (pool.length) {
-              slayerAnimeId = pool[0].anime_id;
-              foundDynamically = true;
-              relaxedAccept = true;
-              console.log(`[Slayer] Era match: "${pool[0].anime_name}" (${pool[0].anime_release_year}) => id=${slayerAnimeId}`);
-              break;
+              // If several same-era, same-format shows come back, only accept
+              // one whose name shares a real token with the title we know.
+              // Otherwise picking the first row is a guess and could stream an
+              // unrelated series that happens to have the same year.
+              const scored = pool
+                .map((h: any) => ({
+                  hit: h,
+                  shared: titleMatchScore(usableHint || baseSlug, String(h.anime_name || "")).shared,
+                }))
+                .sort(
+                  (a: any, b: any) =>
+                    b.shared - a.shared ||
+                    Number(a.hit.anime_release_year) - Number(b.hit.anime_release_year)
+                );
+              if (pool.length === 1 || scored[0].shared > 0) {
+                const pick = scored[0].hit;
+                slayerAnimeId = pick.anime_id;
+                foundDynamically = true;
+                relaxedAccept = true;
+                console.log(`[Slayer] Era match: "${pick.anime_name}" (${pick.anime_release_year}) => id=${slayerAnimeId}`);
+                break;
+              }
+              console.log(`[Slayer] Ambiguous era hits for "${cand}" (${pool.length}), skipping`);
             }
           }
           console.log(`[Slayer] No season-safe hit for "${cand}"`);
