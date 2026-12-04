@@ -25,58 +25,13 @@ export async function GET(req: NextRequest) {
   const report: Record<string, any> = {};
 
   try {
-    if (action === "auto-posters") {
-      const html = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><title>تحديث البوسترات تلقائياً</title>
-<style>body{font-family:sans-serif;background:#0b0e17;color:#fff;padding:40px;text-align:center}
-.box{max-width:600px;margin:auto;background:#131722;padding:24px;border-radius:12px;border:1px solid #2a3142}
-.log{text-align:left;direction:ltr;background:#090b10;padding:12px;border-radius:8px;max-height:300px;overflow:auto;font-size:12px;margin-top:16px}
-</style></head>
-<body><div class="box">
-<h2>جاري تحديث جميع البوسترات تلقائياً...</h2>
-<p id="status">جاري البدء...</p>
-<div class="log" id="log"></div>
-</div>
-<script>
-(async function(){
-  let offset = 0, limit = 30, totalUpdated = 0, totalChecked = 0;
-  const statusEl = document.getElementById('status');
-  const logEl = document.getElementById('log');
-  while (true) {
-    statusEl.textContent = 'جاري فحص من ' + offset + ' إلى ' + (offset + limit) + ' | تم تحديث: ' + totalUpdated;
-    try {
-      const res = await fetch('/api/admin/fix-db?key=${SECRET_KEY}&action=fix-posters&offset=' + offset + '&limit=' + limit);
-      const data = await res.json();
-      if (!data.success || !data.checked) {
-        statusEl.textContent = 'اكتمل! تم فحص ' + totalChecked + ' وتحديث ' + totalUpdated + ' بوستر.';
-        break;
-      }
-      totalChecked += data.checked;
-      totalUpdated += data.updatedCount;
-      logEl.innerHTML = '<div>Offset ' + offset + ': checked=' + data.checked + ', updated=' + data.updatedCount + ', failed=' + data.failedCount + '</div>' + logEl.innerHTML;
-      if (data.checked < limit) {
-        statusEl.textContent = 'اكتمل! تم فحص ' + totalChecked + ' وتحديث ' + totalUpdated + ' بوستر.';
-        break;
-      }
-      offset += limit;
-    } catch (e) {
-      logEl.innerHTML = '<div style="color:#f87171">Error at offset ' + offset + ': ' + e.message + '</div>' + logEl.innerHTML;
-      offset += limit;
-    }
-  }
-})();
-</script></body></html>`;
-      return new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
-    }
-
     if (action === "fix-posters") {
       const limit = Math.min(Number(searchParams.get("limit") || "25"), 50);
       const offset = Number(searchParams.get("offset") || "0");
 
-      // 1. Restrict query ONLY to missing, empty, or non-https posters
+      // 1. Target ONLY missing, empty, or non-https posters
       const candidates = (await sql`
-        SELECT id, slug, title, poster
+        SELECT id, slug, title, poster, release_year, type
         FROM animes
         WHERE poster IS NULL
            OR TRIM(poster) = ''
@@ -85,17 +40,46 @@ export async function GET(req: NextRequest) {
            OR poster NOT LIKE 'https://%'
         ORDER BY views DESC NULLS LAST
         LIMIT ${limit} OFFSET ${offset}
-      `) as Array<{ id: string; slug: string; title: string; poster: string }>;
+      `) as Array<{
+        id: string;
+        slug: string;
+        title: string;
+        poster: string | null;
+        release_year: number | null;
+        type: string | null;
+      }>;
 
       const updated: Array<{ slug: string; title: string; newPoster: string }> = [];
       const failed: Array<{ slug: string; reason: string }> = [];
 
+      const norm = (s: string | null | undefined) =>
+        (s || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+
+      const mapFormat = (t: string | null | undefined): string[] => {
+        const u = (t || "").toUpperCase();
+        if (u === "TV") return ["TV", "TV_SHORT"];
+        if (u === "MOVIE") return ["MOVIE"];
+        if (u === "OVA") return ["OVA"];
+        if (u === "ONA") return ["ONA"];
+        if (u === "SPECIAL") return ["SPECIAL"];
+        return u ? [u] : [];
+      };
+
       for (const anime of candidates) {
         try {
-          // Fetch official key-visual poster from AniList GraphQL API
           const gqlQuery = `
             query ($search: String) {
               Media(search: $search, type: ANIME) {
+                title {
+                  romaji
+                  english
+                  native
+                }
+                seasonYear
+                startDate {
+                  year
+                }
+                format
                 coverImage {
                   extraLarge
                   large
@@ -123,23 +107,93 @@ export async function GET(req: NextRequest) {
           }
 
           const aniData = await aniRes.json();
-          const newPoster: string | undefined =
-            aniData?.data?.Media?.coverImage?.extraLarge ||
-            aniData?.data?.Media?.coverImage?.large;
-
-          // 2. Validate new URL before saving; skip if invalid/missing
-          if (newPoster && newPoster.startsWith("https://")) {
-            await sql`
-              UPDATE animes
-              SET poster = ${newPoster}
-              WHERE id = ${anime.id}
-            `;
-            updated.push({ slug: anime.slug, title: anime.title, newPoster });
-          } else {
-            failed.push({ slug: anime.slug, reason: "No valid https image in AniList response" });
+          const media = aniData?.data?.Media;
+          if (!media) {
+            failed.push({ slug: anime.slug, reason: "No Media found on AniList" });
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
           }
 
-          // Respect AniList rate limit (~90 req/min)
+          // Strict match: Title + Release Year + Type
+          const targetTitle = norm(anime.title);
+          const candidateTitles = [
+            norm(media.title?.romaji),
+            norm(media.title?.english),
+            norm(media.title?.native),
+          ].filter(Boolean);
+
+          const titleMatches = candidateTitles.some(
+            (ct) => ct === targetTitle || ct.includes(targetTitle) || targetTitle.includes(ct)
+          );
+          if (!titleMatches) {
+            failed.push({
+              slug: anime.slug,
+              reason: `Title mismatch: "${anime.title}" vs "${media.title?.romaji || media.title?.english}"`,
+            });
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+
+          const mediaYear: number | null = media.seasonYear || media.startDate?.year || null;
+          if (anime.release_year && mediaYear && anime.release_year !== mediaYear) {
+            failed.push({
+              slug: anime.slug,
+              reason: `Year mismatch: ${anime.release_year} vs ${mediaYear}`,
+            });
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+
+          const allowedFormats = mapFormat(anime.type);
+          if (allowedFormats.length > 0 && media.format && !allowedFormats.includes(media.format)) {
+            failed.push({
+              slug: anime.slug,
+              reason: `Type mismatch: ${anime.type} vs ${media.format}`,
+            });
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+
+          const newPoster: string | undefined =
+            media.coverImage?.extraLarge || media.coverImage?.large;
+
+          if (!newPoster || !newPoster.startsWith("https://")) {
+            failed.push({ slug: anime.slug, reason: "No valid https image URL in AniList response" });
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+
+          // Actual HEAD verification before saving
+          let imgOk = false;
+          let imgReason = "";
+          try {
+            const headRes = await fetch(newPoster, {
+              method: "HEAD",
+              signal: AbortSignal.timeout(5000),
+            });
+            const ct = headRes.headers.get("content-type") || "";
+            if (headRes.status === 200 && ct.toLowerCase().startsWith("image/")) {
+              imgOk = true;
+            } else {
+              imgReason = `Image check failed: HTTP ${headRes.status}, content-type=${ct}`;
+            }
+          } catch (imgErr: unknown) {
+            imgReason = `Image HEAD error: ${imgErr instanceof Error ? imgErr.message : String(imgErr)}`;
+          }
+
+          if (!imgOk) {
+            failed.push({ slug: anime.slug, reason: imgReason });
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+
+          await sql`
+            UPDATE animes
+            SET poster = ${newPoster}
+            WHERE id = ${anime.id}
+          `;
+          updated.push({ slug: anime.slug, title: anime.title, newPoster });
+
           await new Promise((r) => setTimeout(r, 700));
         } catch (e: unknown) {
           failed.push({
