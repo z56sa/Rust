@@ -25,6 +25,51 @@ export async function GET(req: NextRequest) {
   const report: Record<string, any> = {};
 
   try {
+    if (action === "auto-posters") {
+      const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>تحديث البوسترات تلقائياً</title>
+<style>body{font-family:sans-serif;background:#0b0e17;color:#fff;padding:40px;text-align:center}
+.box{max-width:600px;margin:auto;background:#131722;padding:24px;border-radius:12px;border:1px solid #2a3142}
+.log{text-align:left;direction:ltr;background:#090b10;padding:12px;border-radius:8px;max-height:300px;overflow:auto;font-size:12px;margin-top:16px}
+</style></head>
+<body><div class="box">
+<h2>جاري تحديث جميع البوسترات تلقائياً...</h2>
+<p id="status">جاري البدء...</p>
+<div class="log" id="log"></div>
+</div>
+<script>
+(async function(){
+  let offset = 0, limit = 30, totalUpdated = 0, totalChecked = 0;
+  const statusEl = document.getElementById('status');
+  const logEl = document.getElementById('log');
+  while (true) {
+    statusEl.textContent = 'جاري فحص من ' + offset + ' إلى ' + (offset + limit) + ' | تم تحديث: ' + totalUpdated;
+    try {
+      const res = await fetch('/api/admin/fix-db?key=${SECRET_KEY}&action=fix-posters&offset=' + offset + '&limit=' + limit);
+      const data = await res.json();
+      if (!data.success || !data.checked) {
+        statusEl.textContent = 'اكتمل! تم فحص ' + totalChecked + ' وتحديث ' + totalUpdated + ' بوستر.';
+        break;
+      }
+      totalChecked += data.checked;
+      totalUpdated += data.updatedCount;
+      logEl.innerHTML = '<div>Offset ' + offset + ': checked=' + data.checked + ', updated=' + data.updatedCount + ', failed=' + data.failedCount + '</div>' + logEl.innerHTML;
+      if (data.checked < limit) {
+        statusEl.textContent = 'اكتمل! تم فحص ' + totalChecked + ' وتحديث ' + totalUpdated + ' بوستر.';
+        break;
+      }
+      offset += limit;
+    } catch (e) {
+      logEl.innerHTML = '<div style="color:#f87171">Error at offset ' + offset + ': ' + e.message + '</div>' + logEl.innerHTML;
+      offset += limit;
+    }
+  }
+})();
+</script></body></html>`;
+      return new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
+
     if (action === "fix-posters") {
       const limit = Math.min(Number(searchParams.get("limit") || "25"), 50);
       const offset = Number(searchParams.get("offset") || "0");
