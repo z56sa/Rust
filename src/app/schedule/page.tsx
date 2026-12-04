@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Star, LayoutGrid, List } from "lucide-react";
 import witScheduleData from "@/data/witScheduleEnriched.json";
+import { posterFor } from "@/lib/animeService";
 
 export const dynamic = "force-dynamic";
 
@@ -124,7 +125,7 @@ export default async function SchedulePage() {
                     {/* Poster Card */}
                     <div className="relative mb-3 aspect-[2/3] w-full overflow-hidden rounded-xl bg-neutral-900 border border-neutral-800/80">
                       <Image
-                        src={anime.poster}
+                        src={posterFor(anime.slug, anime.poster)}
                         alt={anime.title}
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"

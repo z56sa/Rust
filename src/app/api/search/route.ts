@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { animes } from "@/db/schema";
 import { like, or } from "drizzle-orm";
+import { posterFor } from "@/lib/animeService";
 
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim() || "";
@@ -32,7 +33,9 @@ export async function GET(req: NextRequest) {
       )
       .limit(10);
 
-    return NextResponse.json({ results: list });
+    return NextResponse.json({
+      results: list.map((item) => ({ ...item, poster: posterFor(item.slug, item.poster) })),
+    });
   } catch (err: any) {
     return NextResponse.json({ results: [], error: err.message }, { status: 500 });
   }

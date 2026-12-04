@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { db } from "@/db";
 import { animes, userLists } from "@/db/schema";
 import { and, desc, eq, ne } from "drizzle-orm";
+import { posterFor } from "@/lib/animeService";
 
 async function getSessionUserId() {
   try {
@@ -74,7 +75,7 @@ export async function GET(req: Request) {
         id: row.aId,
         slug: row.aSlug,
         title: row.aTitle,
-        poster: row.aPoster,
+        poster: posterFor(row.aSlug, row.aPoster),
         rating: row.aRating,
         releaseYear: row.aReleaseYear,
         type: row.aType,

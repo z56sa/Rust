@@ -360,7 +360,15 @@ async function resolveSlayerStream(
   // ("…-houjou-no-megami-hen-48216"). The mapping is keyed by the bare slug,
   // so retry without that suffix before falling back to search.
   const baseSlug = slug.replace(/-\d{4,6}$/, "");
-  if (SLAYER_BLOCKED.has(baseSlug)) {
+  // Slug suffixes are not always four digits ("…-zz-65", "…-i-975"), so the
+  // blocked list is matched against the raw slug and against the slug with any
+  // numeric suffix removed.
+  const blockedBase = baseSlug.replace(/-\d+$/, "");
+  if (
+    SLAYER_BLOCKED.has(slug) ||
+    SLAYER_BLOCKED.has(baseSlug) ||
+    SLAYER_BLOCKED.has(blockedBase)
+  ) {
     console.log(`[Slayer] No matching Arabic entry for ${slug}`);
     return null;
   }
@@ -596,7 +604,7 @@ async function resolveSlayerStream(
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
         return null;
       }
-    } else if (!seasonCompatible(detailsName, detailsYear)) {
+    } else if (wantedSeason && !seasonCompatible(detailsName, detailsYear)) {
       // Curated ids are normally right, but a stale entry can point at another
       // season of the same show. Never stream a season the URL did not ask for.
       console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" (season) for slug=${slug}`);

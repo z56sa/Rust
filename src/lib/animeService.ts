@@ -6,6 +6,9 @@ import {
   parseEpisodeNumber,
 } from "@/lib/episodeNumber";
 import episodeCountsData from "@/data/animeEpisodeCounts.json";
+import posterMapData from "@/data/animePosterMap.json";
+
+const POSTER_MAP = posterMapData as Record<string, string>;
 
 const EPISODE_COUNTS = episodeCountsData as Record<
   string,
@@ -83,6 +86,16 @@ export function sanitizeImageUrl(url: string | null | undefined, fallback = "/lo
   return url;
 }
 
+// Some stored "posters" are a frame or a character still rather than the real
+// cover. AniList/MAL carries the official artwork for the same title, so prefer
+// it whenever we know it and keep the stored image only as a last resort.
+export function posterFor(slug: string | null | undefined, url: string | null | undefined): string {
+  const key = String(slug || "");
+  const bare = key.replace(/-\d{4,6}$/, "");
+  const known = POSTER_MAP[key] || POSTER_MAP[bare];
+  return sanitizeImageUrl(known || url);
+}
+
 // Fetch all anime series with Pagination (excluding Movies, 18 items per page)
 export async function getAllAnimesPaginated(page = 1, pageSize = 18) {
   try {
@@ -107,7 +120,7 @@ export async function getAllAnimesPaginated(page = 1, pageSize = 18) {
     return {
       items: list.map((a) => ({
         ...a,
-        poster: sanitizeImageUrl(a.poster),
+        poster: posterFor(a.slug, a.poster),
         banner: sanitizeImageUrl(a.banner),
         genres: JSON.parse(a.genres || "[]") as string[],
       })),
@@ -128,7 +141,7 @@ export async function getAllAnimes(limitCount?: number) {
     const list = limitCount ? await query.limit(limitCount) : await query;
     return list.map((a) => ({
       ...a,
-      poster: sanitizeImageUrl(a.poster),
+      poster: posterFor(a.slug, a.poster),
       banner: sanitizeImageUrl(a.banner),
       genres: JSON.parse(a.genres || "[]") as string[],
     }));
@@ -162,7 +175,7 @@ export async function getOngoingAnimesPaginated(page = 1, pageSize = 18) {
     return {
       items: list.map((a) => ({
         ...a,
-        poster: sanitizeImageUrl(a.poster),
+        poster: posterFor(a.slug, a.poster),
         banner: sanitizeImageUrl(a.banner),
         genres: JSON.parse(a.genres || "[]") as string[],
       })),
@@ -188,7 +201,7 @@ export async function getOngoingAnimes(limitCount?: number) {
     const list = limitCount ? await query.limit(limitCount) : await query;
     return list.map((a) => ({
       ...a,
-      poster: sanitizeImageUrl(a.poster),
+      poster: posterFor(a.slug, a.poster),
       banner: sanitizeImageUrl(a.banner),
       genres: JSON.parse(a.genres || "[]") as string[],
     }));
@@ -210,7 +223,7 @@ export async function getSeasonalPopularAnimes(limitCount = 20) {
       
     return list.map((a) => ({
       ...a,
-      poster: sanitizeImageUrl(a.poster),
+      poster: posterFor(a.slug, a.poster),
       banner: sanitizeImageUrl(a.banner),
       genres: JSON.parse(a.genres || "[]") as string[],
     }));
@@ -232,7 +245,7 @@ export async function getTopWatchedAnimes(limitCount = 10) {
 
     return list.map((a) => ({
       ...a,
-      poster: sanitizeImageUrl(a.poster),
+      poster: posterFor(a.slug, a.poster),
       banner: sanitizeImageUrl(a.banner),
       genres: JSON.parse(a.genres || "[]") as string[],
     }));
@@ -266,7 +279,7 @@ export async function getMoviesPaginated(page = 1, pageSize = 18) {
     return {
       items: list.map((a) => ({
         ...a,
-        poster: sanitizeImageUrl(a.poster),
+        poster: posterFor(a.slug, a.poster),
         banner: sanitizeImageUrl(a.banner),
         genres: JSON.parse(a.genres || "[]") as string[],
       })),
@@ -292,7 +305,7 @@ export async function getLatestMovies(limitCount = 18) {
 
     return list.map((a) => ({
       ...a,
-      poster: sanitizeImageUrl(a.poster),
+      poster: posterFor(a.slug, a.poster),
       banner: sanitizeImageUrl(a.banner),
       genres: JSON.parse(a.genres || "[]") as string[],
     }));
@@ -314,7 +327,7 @@ export async function getTopWatchedMovies(limitCount = 10) {
 
     return list.map((a) => ({
       ...a,
-      poster: sanitizeImageUrl(a.poster),
+      poster: posterFor(a.slug, a.poster),
       banner: sanitizeImageUrl(a.banner),
       genres: JSON.parse(a.genres || "[]") as string[],
     }));
@@ -361,7 +374,7 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
         formatted.push({
           anime: {
             ...row.anime,
-            poster: sanitizeImageUrl(row.anime.poster),
+            poster: posterFor(row.anime.slug, row.anime.poster),
             banner: sanitizeImageUrl(row.anime.banner),
             genres: JSON.parse(row.anime.genres || "[]") as string[],
           },
@@ -369,7 +382,10 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
             ...row.episode,
             number: realNumber,
             dbNumber: row.episode.number,
-            thumbnail: sanitizeImageUrl(row.episode.thumbnail, sanitizeImageUrl(row.anime.poster)),
+            thumbnail: sanitizeImageUrl(
+              row.episode.thumbnail,
+              posterFor(row.anime.slug, row.anime.poster)
+            ),
           },
         });
 
@@ -446,12 +462,15 @@ export async function getAnimeBySlug(rawSlug: string) {
 
     return {
       ...animeItem,
-      poster: sanitizeImageUrl(animeItem.poster),
+      poster: posterFor(animeItem.slug, animeItem.poster),
       banner: sanitizeImageUrl(animeItem.banner),
       genres: JSON.parse(animeItem.genres || "[]") as string[],
       episodes: allEpisodes.map((e) => ({
         ...e,
-        thumbnail: sanitizeImageUrl(e.thumbnail, sanitizeImageUrl(animeItem.poster)),
+        thumbnail: sanitizeImageUrl(
+          e.thumbnail,
+          posterFor(animeItem.slug, animeItem.poster)
+        ),
       })),
     };
   } catch (error) {
