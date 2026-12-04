@@ -47,21 +47,40 @@ export async function GET(req: NextRequest) {
 
       for (const anime of candidates) {
         try {
-          // Fetch official key-visual poster from Jikan (MyAnimeList)
-          const jikanRes = await fetch(
-            `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(anime.title)}&limit=1`,
-            { signal: AbortSignal.timeout(5000) }
-          );
-          if (!jikanRes.ok) {
-            failed.push({ slug: anime.slug, reason: `Jikan HTTP ${jikanRes.status}` });
-            await new Promise((r) => setTimeout(r, 500));
+          // Fetch official key-visual poster from AniList GraphQL API
+          const gqlQuery = `
+            query ($search: String) {
+              Media(search: $search, type: ANIME) {
+                coverImage {
+                  extraLarge
+                  large
+                }
+              }
+            }
+          `;
+          const aniRes = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              query: gqlQuery,
+              variables: { search: anime.title },
+            }),
+            signal: AbortSignal.timeout(6000),
+          });
+
+          if (!aniRes.ok) {
+            failed.push({ slug: anime.slug, reason: `AniList HTTP ${aniRes.status}` });
+            await new Promise((r) => setTimeout(r, 700));
             continue;
           }
 
-          const jikanData = await jikanRes.json();
+          const aniData = await aniRes.json();
           const newPoster =
-            jikanData?.data?.[0]?.images?.jpg?.large_image_url ||
-            jikanData?.data?.[0]?.images?.jpg?.image_url;
+            aniData?.data?.Media?.coverImage?.extraLarge ||
+            aniData?.data?.Media?.coverImage?.large;
 
           if (newPoster) {
             await sql`
@@ -71,11 +90,11 @@ export async function GET(req: NextRequest) {
             `;
             updated.push({ slug: anime.slug, title: anime.title, newPoster });
           } else {
-            failed.push({ slug: anime.slug, reason: "No image in Jikan response" });
+            failed.push({ slug: anime.slug, reason: "No image in AniList response" });
           }
 
-          // Respect Jikan rate limit
-          await new Promise((r) => setTimeout(r, 400));
+          // Respect AniList rate limit (~90 req/min)
+          await new Promise((r) => setTimeout(r, 700));
         } catch (e: unknown) {
           failed.push({
             slug: anime.slug,
