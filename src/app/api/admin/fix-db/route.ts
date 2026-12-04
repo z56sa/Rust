@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
       const limit = Math.min(Number(searchParams.get("limit") || "25"), 50);
       const offset = Number(searchParams.get("offset") || "0");
 
-      // 1. Target ONLY missing, empty, or non-https posters
+      // 1. Target ONLY missing, empty, non-https, or non-AniList/non-MAL posters
       const candidates = (await sql`
         SELECT id, slug, title, poster, release_year, type
         FROM animes
@@ -38,6 +38,7 @@ export async function GET(req: NextRequest) {
            OR poster LIKE '%undefined%'
            OR poster LIKE '%null%'
            OR poster NOT LIKE 'https://%'
+           OR (poster NOT LIKE '%anilist.co%' AND poster NOT LIKE '%myanimelist.net%')
         ORDER BY views DESC NULLS LAST
         LIMIT ${limit} OFFSET ${offset}
       `) as Array<{
