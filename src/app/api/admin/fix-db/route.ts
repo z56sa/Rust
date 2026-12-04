@@ -74,15 +74,15 @@ export async function GET(req: NextRequest) {
       const limit = Math.min(Number(searchParams.get("limit") || "25"), 50);
       const offset = Number(searchParams.get("offset") || "0");
 
-      // Find animes with missing, empty, or potentially broken external posters
+      // 1. Restrict query ONLY to missing, empty, or non-https posters
       const candidates = (await sql`
         SELECT id, slug, title, poster
         FROM animes
         WHERE poster IS NULL
-           OR poster = ''
+           OR TRIM(poster) = ''
            OR poster LIKE '%undefined%'
            OR poster LIKE '%null%'
-           OR poster NOT LIKE '%myanimelist.net%'
+           OR poster NOT LIKE 'https://%'
         ORDER BY views DESC NULLS LAST
         LIMIT ${limit} OFFSET ${offset}
       `) as Array<{ id: string; slug: string; title: string; poster: string }>;
@@ -123,11 +123,12 @@ export async function GET(req: NextRequest) {
           }
 
           const aniData = await aniRes.json();
-          const newPoster =
+          const newPoster: string | undefined =
             aniData?.data?.Media?.coverImage?.extraLarge ||
             aniData?.data?.Media?.coverImage?.large;
 
-          if (newPoster) {
+          // 2. Validate new URL before saving; skip if invalid/missing
+          if (newPoster && newPoster.startsWith("https://")) {
             await sql`
               UPDATE animes
               SET poster = ${newPoster}
@@ -135,7 +136,7 @@ export async function GET(req: NextRequest) {
             `;
             updated.push({ slug: anime.slug, title: anime.title, newPoster });
           } else {
-            failed.push({ slug: anime.slug, reason: "No image in AniList response" });
+            failed.push({ slug: anime.slug, reason: "No valid https image in AniList response" });
           }
 
           // Respect AniList rate limit (~90 req/min)
