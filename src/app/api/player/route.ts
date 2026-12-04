@@ -78,6 +78,57 @@ const SLAYER_BLOCKED = new Set<string>([
   // DanMachi "episode 0" is a recap that is not in the season's episode list.
   "bleach-sennen-kessen-hen-kashin-tan-movie",
   "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-iv-episode-0",
+  // Gundam entries the provider does not carry at all. Searching their title
+  // only surfaced "Gundam 00", which played a different series.
+  "mobile-suit-gundam",
+  "mobile-suit-gundam-zz",
+  "mobile-suit-gundam-thunderbolt",
+  "mobile-suit-gundam-thunderbolt-bandit-flower",
+  "mobile-suit-gundam-thunderbolt-december-sky",
+  "kidou-senshi-gundam-narrative",
+  "mobile-suit-gundam-f91",
+  "mobile-suit-gundam-i",
+  "mobile-suit-gundam-ii-soldiers-of-sorrow",
+  "mobile-suit-gundam-iii-encounters-in-space",
+  "mobile-suit-gundam-0080-war-in-the-pocket",
+  "mobile-suit-gundam-0083-stardust-memory",
+  "mobile-suit-gundam-0083-the-afterglow-of-zeon",
+  "mobile-suit-gundam-the-08th-ms-team",
+  "mobile-suit-gundam-the-08th-ms-team-millers-report",
+  "mobile-suit-gundam-the-origin",
+  "mobile-suit-gundam-unicorn",
+  "mobile-suit-gundam-wing-endless-waltz",
+  "mobile-suit-zeta-gundam-a-new-translation-heir-to-the-stars",
+  "mobile-suit-zeta-gundam-a-new-translation-ii-lovers",
+  "mobile-suit-zeta-gundam-a-new-translation-iii-love-is-the-pulse-of-the-stars",
+  "mobile-fighter-g-gundam",
+  "turn-a-gundam",
+  "gundam-g-no-reconguista",
+  "sd-gundam-world-sangoku-souketsuden",
+  "ultra-b-6099",
+  // Specials/OVAs that the provider only lists as part of the parent series;
+  // playing the parent's episode one would be the wrong video.
+  "kyoukai-no-kanata-shinonome",
+  "kyoukai-no-kanata-idol-saiban-mayoi-nagara-mo-kimi-wo-sabaku-tami",
+  "kyoukai-no-kanata-mini-theater",
+  "k-on-live-house",
+  "one-punch-man-specials",
+  "high-school-dxd-ova",
+  "high-school-dxd-new-oppai-tsutsumimasu",
+  "high-school-dxd-born-yomigaeranai-fushichou",
+  "high-school-dxd-born-ishibumi-ichiei-kanzen-kanshuu-mousou-bakuyou-kaijo-original-video",
+  "zero-no-tsukaima-princesses-no-rondo-picture-drama",
+  "wolfs-rain-ova",
+  "cross-road",
+  "sword-art-online-sword-art-offline",
+  "sword-art-online-ii-debriefing",
+  "boku-no-hero-academia-2nd-season-hero-note",
+  "boku-no-hero-academia-all-might-rising-the-animation",
+  "kami-nomi-zo-shiru-sekai-flag-0",
+  "tonikaku-kawaii-ova",
+  "tensei-shitara-slime-datta-ken-2nd-season-recap",
+  "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-ii-past-future",
+  "5-toubun-no-hanayome",
 ]);
 
 type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string };
@@ -218,6 +269,14 @@ function titleMatchScore(slug: string, name: string): { shared: number; bySlug: 
 function isSameShow(slug: string, name: string): boolean {
   const { shared, bySlug } = titleMatchScore(slug, name);
   if (!shared) return false;
+  const left = titleTokens(slug.replace(/-\d{3,}$/, ""));
+  const right = titleTokens(name);
+  // A one-word title ("Another", "Hundred", "Shiki") matches any longer title
+  // that merely contains that word, which used to play unrelated shows. For
+  // those, the word must lead the provider title ("Kanon 2006", "K Project").
+  if (left.length === 1) {
+    return right[0] === left[0] && right.length <= 2;
+  }
   // Either nearly all of the slug is in the title ("boku-no-hero-academia") or
   // at least four distinctive words line up. A title that merely *is contained*
   // in a longer slug is not enough: that is how an OVA ("…-sukue-kyuujo-kunren")
@@ -479,7 +538,10 @@ async function resolveSlayerStream(
                     b.shared - a.shared ||
                     Number(a.hit.anime_release_year) - Number(b.hit.anime_release_year)
                 );
-              if (pool.length === 1 || scored[0].shared > 0) {
+              // A single unrelated hit must never be accepted just because it
+              // happens to share the release year ("Hundred" once played
+              // "Mob Psycho 100"). The title has to line up as well.
+              if (scored[0] && scored[0].shared > 0) {
                 const pick = scored[0].hit;
                 slayerAnimeId = pick.anime_id;
                 foundDynamically = true;
@@ -515,27 +577,30 @@ async function resolveSlayerStream(
     }
     const detailsJson = await detailsRes.json();
     const detailsName = String(detailsJson.response?.anime_name || "");
+    const detailsYear = Number(detailsJson.response?.anime_release_year);
+    const detailsFormatOk = formatsCompatible(
+      wantedFormat(typeHint, baseSlug),
+      providerFormat(detailsJson.response?.anime_type, detailsName)
+    );
     if (foundDynamically) {
       // The search hit name was safe, but the provider id could still point at
       // an unrelated entry. Verify the entry we are about to stream.
-      const detailsYear = Number(detailsJson.response?.anime_release_year);
       const detailsOk = relaxedAccept
         ? seasonCompatible(detailsName, detailsYear) &&
-          formatsCompatible(
-            wantedFormat(typeHint, baseSlug),
-            providerFormat(detailsJson.response?.anime_type, detailsName)
-          ) &&
+          detailsFormatOk &&
           (!yearHint || !Number.isFinite(detailsYear) || Math.abs(detailsYear - yearHint) <= 1)
         : seasonCompatible(detailsName, detailsYear) &&
-          formatsCompatible(
-            wantedFormat(typeHint, baseSlug),
-            providerFormat(detailsJson.response?.anime_type, detailsName)
-          ) &&
+          detailsFormatOk &&
           matchesTitle(detailsName);
       if (!detailsOk) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
         return null;
       }
+    } else if (!seasonCompatible(detailsName, detailsYear)) {
+      // Curated ids are normally right, but a stale entry can point at another
+      // season of the same show. Never stream a season the URL did not ask for.
+      console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" (season) for slug=${slug}`);
+      return null;
     }
     const eps = detailsJson.response?.episodes?.data || detailsJson.response?.episodes || [];
     console.log(`[Slayer] Episodes count=${eps.length}`);
