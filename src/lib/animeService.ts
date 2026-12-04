@@ -7,8 +7,15 @@ import {
 } from "@/lib/episodeNumber";
 import episodeCountsData from "@/data/animeEpisodeCounts.json";
 import posterMapData from "@/data/animePosterMap.json";
+import posterOverridesData from "@/data/animePosterOverrides.json";
+import generatedPostersData from "@/data/animeGeneratedPosters.json";
 
 const POSTER_MAP = posterMapData as Record<string, string>;
+const POSTER_OVERRIDES = posterOverridesData as Record<string, string>;
+const GENERATED_POSTERS = generatedPostersData as Record<
+  string,
+  { title: string; year: number | null; type: string }
+>;
 
 const EPISODE_COUNTS = episodeCountsData as Record<
   string,
@@ -89,9 +96,16 @@ export function sanitizeImageUrl(url: string | null | undefined, fallback = "/lo
 // Some stored "posters" are a frame or a character still rather than the real
 // cover. AniList/MAL carries the official artwork for the same title, so prefer
 // it whenever we know it and keep the stored image only as a last resort.
+// A few works (TV commercials, music videos, shorts) have no printed poster in
+// any database; those use a designed title card instead of a cropped frame.
 export function posterFor(slug: string | null | undefined, url: string | null | undefined): string {
   const key = String(slug || "");
   const bare = key.replace(/-\d{4,6}$/, "");
+  const override = POSTER_OVERRIDES[key] || POSTER_OVERRIDES[bare];
+  if (override) return override;
+  if (GENERATED_POSTERS[key] || GENERATED_POSTERS[bare]) {
+    return `/posters/auto/${GENERATED_POSTERS[key] ? key : bare}.png`;
+  }
   const known = POSTER_MAP[key] || POSTER_MAP[bare];
   return sanitizeImageUrl(known || url);
 }
