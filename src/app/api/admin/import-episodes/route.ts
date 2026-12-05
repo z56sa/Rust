@@ -156,6 +156,7 @@ export async function POST(req: NextRequest) {
     }
 
     const today = new Date().toISOString().split("T")[0];
+    const nowIso = new Date().toISOString();
     let inserted = 0;
 
     for (let start = 0; start < newIndexes.length; start += 500) {
@@ -168,6 +169,9 @@ export async function POST(req: NextRequest) {
         thumbnail: anime.poster,
         releaseDate: today,
         duration: "24 دقيقة",
+        // New rows must sort above older imports in the "latest episodes"
+        // section, which orders by created_at.
+        createdAt: nowIso,
       }));
 
       const result = await db

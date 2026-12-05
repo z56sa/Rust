@@ -13,10 +13,18 @@
  *   node scripts/sync-slayer.mjs --all --apply --limit=100
  *   node scripts/sync-slayer.mjs --unmapped --apply --limit=100
  *   node scripts/sync-slayer.mjs --ongoing --apply --delay=1200
+ *   node scripts/sync-slayer.mjs --latest --apply --delay=1200
+ *   node scripts/sync-slayer.mjs --latest --add-new --apply --delay=1200
  *
  *   --all       every anime that already has an Anime Slayer mapping
  *   --ongoing   only series whose status is "مستمر" (still airing). This is
  *               what the relay timer runs, so new episodes appear by themselves.
+ *   --latest    read Anime Slayer's "latest updates" feed (ordered by update
+ *               time) and import new episodes for every show it recognises,
+ *               including shows that were never added to animeSlayerMap.json.
+ *   --add-new   with --latest, also create catalogue entries for genuinely new
+ *               still-airing shows (never ones already present under another
+ *               spelling).
  *   --unmapped  every anime without a mapping, resolved through Slayer search
  *               (strict title matching)
  *
@@ -50,6 +58,8 @@ const apply = args.includes("--apply");
 const all = args.includes("--all");
 const unmapped = args.includes("--unmapped");
 const ongoing = args.includes("--ongoing");
+const latestMode = args.includes("--latest");
+const addNew = args.includes("--add-new");
 const slugArg = args.find((arg) => arg.startsWith("--slug="))?.slice("--slug=".length);
 const base = args.find((arg) => arg.startsWith("--base="))?.slice("--base=".length) || "https://rust-anime.onrender.com";
 const delay = Number(args.find((arg) => arg.startsWith("--delay="))?.slice("--delay=".length) || 800);
@@ -74,14 +84,21 @@ function tokensOf(value) {
     .filter((token) => token.length >= 3 && !STOP_WORDS.has(token));
 }
 
-if (!slugArg && !all && !unmapped && !ongoing) {
-  console.error("Pass --slug=<slug>, --all, --ongoing or --unmapped.");
+if (!slugArg && !all && !unmapped && !ongoing && !latestMode) {
+  console.error("Pass --slug=<slug>, --all, --ongoing, --latest or --unmapped.");
   process.exit(1);
 }
 
 const slayerMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/animeSlayerMap.json"), "utf8")
 );
+const romajiMap = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "src/data/animeRomajiMap.json"), "utf8")
+);
+
+function storedMaxOf(storedMap, anime) {
+  return Number(storedMap[anime.id]?.maxNumber || 0);
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -285,6 +302,178 @@ async function resolveSlayer(anime, { strict = false } = {}) {
   return null;
 }
 
+// The "latest_episodes" feed is ordered by update time. It is the only signal
+// that a show which is missing from animeSlayerMap.json has new episodes.
+async function fetchLatestSlayer() {
+  const payload = JSON.stringify({ list_type: "latest_episodes", limit: 100 });
+  const { ok, json } = await httpJson(
+    `${SLAYER_BASE_URL}animes/get-published-animes?json=${encodeURIComponent(payload)}`,
+    { headers: SLAYER_HEADERS }
+  );
+  return ok ? json.response?.data || [] : [];
+}
+
+// Season/cour/part/final markers. A feed title naming a season must not be
+// applied to the base series (that is how "Ao Ashi Season 2" used to land on
+// season one), and a base title must not be applied to a season-specific row.
+function seasonKeys(value) {
+  const text = normalizePhrase(value);
+  const keys = new Set();
+  for (const match of text.matchAll(/(\d+)(?:st|nd|rd|th)\s+season/g)) keys.add(`s${match[1]}`);
+  for (const match of text.matchAll(/season\s*(\d+)/g)) keys.add(`s${match[1]}`);
+  for (const match of text.matchAll(/(\d+)(?:st|nd|rd|th)\s+cour/g)) keys.add(`c${match[1]}`);
+  for (const match of text.matchAll(/cour\s*(\d+)/g)) keys.add(`c${match[1]}`);
+  for (const match of text.matchAll(/(\d+)(?:st|nd|rd|th)\s+part/g)) keys.add(`p${match[1]}`);
+  for (const match of text.matchAll(/part\s*(\d+)/g)) keys.add(`p${match[1]}`);
+  if (/\bfinal\b/.test(text)) keys.add("final");
+  return keys;
+}
+
+function seasonsCompatible(a, b) {
+  const left = seasonKeys(a);
+  const right = seasonKeys(b);
+  if (left.size === 0 && right.size === 0) return true;
+  // One side names a season/part and the other does not: different entries.
+  if (left.size === 0 || right.size === 0) return false;
+
+  const leftSeasons = [...left].filter((key) => key.startsWith("s")).sort();
+  const rightSeasons = [...right].filter((key) => key.startsWith("s")).sort();
+  if (
+    leftSeasons.length &&
+    rightSeasons.length &&
+    leftSeasons.join(",") !== rightSeasons.join(",")
+  ) {
+    return false;
+  }
+  // "final" is a distinct season marker, unlike an extra "cour 1" row.
+  if (left.has("final") !== right.has("final")) return false;
+  return true;
+}
+
+function titleScore(feedTitle, dbTitle) {
+  const feedTokens = tokensOf(feedTitle);
+  const dbTokens = new Set(tokensOf(dbTitle));
+  if (feedTokens.length === 0 || dbTokens.size === 0) return 0;
+
+  // Romanisation spacing differs between sources ("Ao Ashi" vs "Aoashi"), so
+  // compare the compacted strings as well as the word tokens.
+  const feedCompact = normalizePhrase(feedTitle).replace(/\s+/g, "");
+  const dbCompact = normalizePhrase(dbTitle).replace(/\s+/g, "");
+  if (feedCompact && feedCompact === dbCompact) return 1;
+  if (
+    feedCompact.length >= 6 &&
+    dbCompact.length >= 6 &&
+    (feedCompact.includes(dbCompact) || dbCompact.includes(feedCompact))
+  ) {
+    return 0.9;
+  }
+
+  let overlap = 0;
+  for (const token of feedTokens) {
+    if (
+      [...dbTokens].some(
+        (other) =>
+          token === other ||
+          (token.length >= 5 && other.length >= 5 && token.slice(0, 5) === other.slice(0, 5))
+      )
+    ) {
+      overlap += 1;
+    }
+  }
+  return overlap / feedTokens.length;
+}
+
+function slugify(value) {
+  return (
+    String(value || "")
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "anime"
+  );
+}
+
+// Creates a catalogue entry for a still-airing show that is not present yet.
+// The Anime Slayer cover is genuine official artwork, so it satisfies the
+// poster requirement without any generated image. One full details call also
+// supplies the Arabic synopsis, banner and the episode list, so the entry is
+// complete instead of a bare placeholder.
+async function createAnimeFromSlayer(entry) {
+  const slayerId = String(entry.anime_id || "");
+  const fallbackName = entry.anime_name || "";
+  if (!slayerId || !fallbackName) return null;
+
+  let full = null;
+  try {
+    const { ok, json } = await httpJson(
+      `${SLAYER_BASE_URL}anime/get-anime-details?anime_id=${slayerId}&fetch_episodes=Yes&more_info=Yes`,
+      { headers: SLAYER_HEADERS }
+    );
+    if (ok) full = json.response || null;
+  } catch {
+    // Fall back to the feed row; a cover alone is enough to create the entry.
+  }
+
+  const info = full || entry;
+  const name = info.anime_name || fallbackName;
+  const poster =
+    info.anime_cover_image_url ||
+    info.anime_cover_image_full_url ||
+    entry.anime_cover_image_url ||
+    "";
+  const banner = info.anime_banner_image_url || poster;
+  if (!poster) return null;
+
+  const slug = `${slugify(name)}-${slayerId}`;
+  const airing = /currently airing/i.test(info.anime_status || entry.anime_status || "");
+  const type = /^movie$/i.test(info.anime_type || entry.anime_type || "") ? "Movie" : "TV";
+  const genres = String(info.anime_genres || entry.anime_genres || "")
+    .split(",")
+    .map((genre) => genre.trim())
+    .filter(Boolean);
+
+  const result = await httpJson(`${base}/api/admin/animes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: name,
+      slug,
+      synopsis: info.anime_description || null,
+      poster,
+      banner,
+      rating: info.anime_rating || entry.anime_rating,
+      genres,
+      status: airing ? "مستمر" : "مكتمل",
+      type,
+      season: info.anime_season || entry.anime_season || null,
+      releaseYear: info.anime_release_year || entry.anime_release_year,
+      totalEpisodes: info.anime_episodes || entry.anime_episodes || "?",
+      studio: null,
+    }),
+  });
+
+  if (!result.ok || !result.json?.success) {
+    console.log(`  could not create ${name}: ${result.json?.error || `status ${result.status}`}`);
+    return null;
+  }
+
+  const list = full?.episodes?.data || full?.episodes || [];
+  const indexes = [
+    ...new Set(
+      list
+        .map((episode) => Number(episode.episode_number))
+        .filter((value) => Number.isFinite(value) && value > 0)
+    ),
+  ].sort((a, b) => a - b);
+
+  console.log(`  created catalogue entry: ${name} (${slug}, ${indexes.length} episodes)`);
+  return {
+    anime: { id: result.json.id, slug, title: name, type, status: airing ? "مستمر" : "مكتمل" },
+    details: { name, indexes },
+  };
+}
+
 async function main() {
   console.log(`Site: ${base}`);
   console.log(`${apply ? "APPLY" : "DRY-RUN"} mode`);
@@ -309,28 +498,141 @@ async function main() {
   // scheduled run does not insert the same episodes into several copies.
   const bySlug = new Map();
   for (const anime of animes) {
-    // The relay timer only walks series that are still airing, so a scheduled
-    // run stays small and gentle on Anime Slayer.
-    if (ongoing && anime.status !== "مستمر") continue;
-    if (unmapped) {
-      if (slayerMap[anime.slug] || anime.type === "Movie") continue;
-    } else if (!slayerMap[anime.slug]) {
-      continue;
-    }
-
     const previous = bySlug.get(anime.slug);
-    if (!previous) {
+    if (!previous || storedMaxOf(storedMap, anime) > storedMaxOf(storedMap, previous)) {
       bySlug.set(anime.slug, anime);
-      continue;
+    }
+  }
+
+  let targets = [];
+
+  if (latestMode) {
+    const feed = await fetchLatestSlayer();
+    console.log(`Latest Anime Slayer updates: ${feed.length}`);
+
+    // Reverse the stored mapping so a feed id can be resolved without any
+    // title matching, which is the most reliable path.
+    const idToSlugs = new Map();
+    for (const [slug, id] of Object.entries(slayerMap)) {
+      const key = String(id);
+      if (!idToSlugs.has(key)) idToSlugs.set(key, []);
+      idToSlugs.get(key).push(slug);
     }
 
-    const previousMax = Number(storedMap[previous.id]?.maxNumber || 0);
-    const currentMax = Number(storedMap[anime.id]?.maxNumber || 0);
-    if (currentMax > previousMax) bySlug.set(anime.slug, anime);
+    const seen = new Set();
+    const toCreate = [];
+
+    for (const entry of feed) {
+      const slayerId = String(entry.anime_id || "");
+      const slayerName = entry.anime_name || "";
+      if (!slayerId || !slayerName) continue;
+
+      let anime = null;
+
+      // 1. Stored mapping (trusted).
+      for (const slug of idToSlugs.get(slayerId) || []) {
+        const candidate = bySlug.get(slug);
+        if (
+          candidate &&
+          (!anime || storedMaxOf(storedMap, candidate) > storedMaxOf(storedMap, anime))
+        ) {
+          anime = candidate;
+        }
+      }
+
+      // 2. Season-aware title match against the catalogue (romaji included).
+      if (!anime) {
+        const feedYear = Number(entry.anime_release_year) || 0;
+        let best = null;
+        for (const candidate of bySlug.values()) {
+          for (const title of [candidate.title, romajiMap[candidate.slug]].filter(Boolean)) {
+            if (!seasonsCompatible(slayerName, title)) continue;
+            let score = titleScore(slayerName, title);
+            if (score < 0.6) continue;
+            if (normalizePhrase(slayerName) === normalizePhrase(title)) score += 0.5;
+            const dbYear = Number(candidate.releaseYear) || 0;
+            if (feedYear && dbYear && Math.abs(feedYear - dbYear) <= 1) score += 0.25;
+            if (!best || score > best.score) best = { anime: candidate, score };
+          }
+        }
+        anime = best ? best.anime : null;
+      }
+
+      if (anime) {
+        const key = `a:${anime.id}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          targets.push({ anime, slayerId, slayerName });
+        }
+        continue;
+      }
+
+      // 3. A genuinely new, still-airing show can be created automatically.
+      if (!addNew) continue;
+      if (!/currently airing/i.test(entry.anime_status || "")) continue;
+      if (!/^(TV|ONA|OVA)$/i.test(entry.anime_type || "")) continue;
+
+      // Be conservative: a loose title match anywhere in the catalogue means
+      // the show already exists under another spelling, so do not create a
+      // duplicate row for it.
+      let alreadyKnown = false;
+      for (const candidate of bySlug.values()) {
+        for (const title of [candidate.title, romajiMap[candidate.slug]].filter(Boolean)) {
+          if (
+            seasonsCompatible(slayerName, title) &&
+            titleScore(slayerName, title) >= 0.5
+          ) {
+            alreadyKnown = true;
+            break;
+          }
+        }
+        if (alreadyKnown) break;
+      }
+      if (alreadyKnown) continue;
+      if (!toCreate.some((item) => String(item.anime_id) === slayerId)) toCreate.push(entry);
+    }
+
+    // Create the new shows first, then let the normal loop import their
+    // episodes exactly like any other catalogue entry.
+    for (const entry of toCreate) {
+      if (!apply) {
+        console.log(`  would create catalogue entry: ${entry.anime_name}`);
+        continue;
+      }
+      const created = await createAnimeFromSlayer(entry);
+      if (!created) continue;
+      targets.push({
+        anime: created.anime,
+        slayerId: String(entry.anime_id),
+        slayerName: entry.anime_name,
+        details: created.details,
+      });
+    }
+
+    console.log(
+      `Latest shows matched to the catalogue: ${targets.length}` +
+        (toCreate.length ? ` (+${toCreate.length} new)` : "")
+    );
+  } else {
+    for (const anime of bySlug.values()) {
+      // The relay timer only walks series that are still airing, so a scheduled
+      // run stays small and gentle on Anime Slayer.
+      if (ongoing && anime.status !== "مستمر") continue;
+      if (unmapped) {
+        if (slayerMap[anime.slug] || anime.type === "Movie") continue;
+      } else if (!slayerMap[anime.slug]) {
+        continue;
+      }
+      targets.push({ anime });
+    }
+
+    console.log(
+      `${unmapped ? "Anime without a stored mapping" : ongoing ? "Ongoing anime with a mapping" : "Anime with a mapping"}: ${targets.length}`
+    );
   }
-  let targets = [...bySlug.values()];
+
   if (slugArg) {
-    targets = targets.filter((anime) => anime.slug === slugArg);
+    targets = targets.filter((target) => target.anime.slug === slugArg);
   }
   if (limit > 0) targets = targets.slice(0, limit);
 
@@ -339,23 +641,28 @@ async function main() {
     return;
   }
 
-  console.log(
-    `${unmapped ? "Anime without a stored mapping" : ongoing ? "Ongoing anime with a mapping" : "Anime with a mapping"}: ${targets.length}`
-  );
-
   let checked = 0;
   let updatedAnime = 0;
   let insertedEpisodes = 0;
   let failed = 0;
   let skipped = 0;
 
-  for (const anime of targets) {
+  for (const target of targets) {
+    const anime = target.anime;
     checked += 1;
     const stored = storedMap[anime.id];
 
     let details;
     try {
-      details = await resolveSlayer(anime, { strict: unmapped });
+      if (target.details && target.details.indexes.length > 0) {
+        details = target.details;
+      } else if (target.slayerId) {
+        // The latest feed already told us the exact Anime Slayer id.
+        details = await fetchSlayerEpisodes(target.slayerId);
+        if (!details.name) details.name = target.slayerName || "";
+      } else {
+        details = await resolveSlayer(anime, { strict: unmapped });
+      }
     } catch (error) {
       failed += 1;
       console.log(`[${checked}/${targets.length}] ${anime.slug}: fetch failed — ${error.message}`);

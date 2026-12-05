@@ -192,17 +192,24 @@ function startTunnel() {
 // Anime Slayer publishes new episodes at unpredictable times, and it blocks
 // Render's datacenter IPs, so the only machine that can see them is this relay
 // on a residential connection. The relay therefore runs the incremental sync
-// itself on a timer: scripts/sync-slayer.mjs --ongoing only looks at series
-// whose status is "مستمر" and only inserts episode rows the database is
-// missing, which makes every run safe to repeat.
+// itself on a timer, in two passes:
 //
-// Start the relay with --no-sync to disable it, or tune the interval with
-// SLAYER_SYNC_INTERVAL_MS (default 30 minutes).
+//   1. --latest --add-new  reads Anime Slayer's update feed, which catches
+//      shows that are not in animeSlayerMap.json and can even add a genuinely
+//      new airing show to the catalogue.
+//   2. --ongoing           walks every mapped still-airing series, so a busy
+//      update feed (only the newest 25 rows are exposed) cannot hide episodes.
+//
+// Both passes only insert episode rows the database is missing, so every run is
+// safe to repeat. Start the relay with --no-sync to disable it, or tune the
+// interval with SLAYER_SYNC_INTERVAL_MS (default 30 minutes).
 // ---------------------------------------------------------------------------
 const SITE_URL = process.env.SLAYER_SITE_URL || "https://rust-anime.onrender.com";
 const SYNC_INTERVAL_MS = Number(process.env.SLAYER_SYNC_INTERVAL_MS || 30 * 60 * 1000);
 const SYNC_START_DELAY_MS = Number(process.env.SLAYER_SYNC_START_DELAY_MS || 60 * 1000);
+const SYNC_PASSES = [["--latest", "--add-new"], ["--ongoing"]];
 let syncRunning = false;
+let syncQueue = [];
 
 function runEpisodeSync(reason) {
   if (args.has("--no-sync") || syncRunning) return;
@@ -213,11 +220,23 @@ function runEpisodeSync(reason) {
   }
 
   syncRunning = true;
+  syncQueue = SYNC_PASSES.map((pass) => pass.slice());
+  runNextSyncPass(reason);
+}
+
+function runNextSyncPass(reason) {
+  const pass = syncQueue.shift();
+  if (!pass) {
+    syncRunning = false;
+    return;
+  }
+
+  const script = path.join(process.cwd(), "scripts", "sync-slayer.mjs");
   const started = Date.now();
-  console.log(`[sync] start (${reason}) at ${new Date().toISOString()}`);
+  console.log(`[sync] start ${pass.join(" ")} (${reason}) at ${new Date().toISOString()}`);
   const child = spawn(
     process.execPath,
-    [script, "--ongoing", "--apply", `--base=${SITE_URL}`, "--delay=1200"],
+    [script, ...pass, "--apply", `--base=${SITE_URL}`, "--delay=1200"],
     { cwd: process.cwd(), windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }
   );
 
@@ -228,8 +247,10 @@ function runEpisodeSync(reason) {
     console.error(`[sync] spawn failed: ${err.message}`);
   });
   child.on("exit", (code) => {
-    syncRunning = false;
-    console.log(`[sync] done (code ${code}) in ${Math.round((Date.now() - started) / 1000)}s`);
+    console.log(
+      `[sync] done ${pass.join(" ")} (code ${code}) in ${Math.round((Date.now() - started) / 1000)}s`
+    );
+    runNextSyncPass(reason);
   });
 }
 
@@ -240,3 +261,4 @@ if (!args.has("--no-sync")) {
     `[sync] automatic episode sync enabled (every ${Math.round(SYNC_INTERVAL_MS / 60000)} min)`
   );
 }
+
