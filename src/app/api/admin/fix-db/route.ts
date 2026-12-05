@@ -84,6 +84,13 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
       }
 
+      // The wide hero banner may come from the same blocked host, so allow it
+      // to be repointed in the same call.
+      const banner = (searchParams.get("banner") || "").trim();
+      if (/^https:\/\//.test(banner)) {
+        await sql`UPDATE animes SET banner = ${banner} WHERE id = ${rows[0].id}`;
+      }
+
       const episodes = (await sql`
         UPDATE episodes SET thumbnail = ${url} WHERE anime_id = ${rows[0].id} RETURNING id
       `) as Array<{ id: string }>;
@@ -93,6 +100,7 @@ export async function GET(req: NextRequest) {
         action,
         slug: rows[0].slug,
         poster: url,
+        banner: /^https:\/\//.test(banner) ? banner : undefined,
         episodes: episodes.length,
       });
     }
