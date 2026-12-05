@@ -12,8 +12,11 @@
  *   node scripts/sync-slayer.mjs --all --apply --delay=400
  *   node scripts/sync-slayer.mjs --all --apply --limit=100
  *   node scripts/sync-slayer.mjs --unmapped --apply --limit=100
+ *   node scripts/sync-slayer.mjs --ongoing --apply --delay=1200
  *
  *   --all       every anime that already has an Anime Slayer mapping
+ *   --ongoing   only series whose status is "مستمر" (still airing). This is
+ *               what the relay timer runs, so new episodes appear by themselves.
  *   --unmapped  every anime without a mapping, resolved through Slayer search
  *               (strict title matching)
  *
@@ -46,6 +49,7 @@ const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const all = args.includes("--all");
 const unmapped = args.includes("--unmapped");
+const ongoing = args.includes("--ongoing");
 const slugArg = args.find((arg) => arg.startsWith("--slug="))?.slice("--slug=".length);
 const base = args.find((arg) => arg.startsWith("--base="))?.slice("--base=".length) || "https://rust-anime.onrender.com";
 const delay = Number(args.find((arg) => arg.startsWith("--delay="))?.slice("--delay=".length) || 800);
@@ -70,8 +74,8 @@ function tokensOf(value) {
     .filter((token) => token.length >= 3 && !STOP_WORDS.has(token));
 }
 
-if (!slugArg && !all && !unmapped) {
-  console.error("Pass --slug=<slug>, --all or --unmapped.");
+if (!slugArg && !all && !unmapped && !ongoing) {
+  console.error("Pass --slug=<slug>, --all, --ongoing or --unmapped.");
   process.exit(1);
 }
 
@@ -300,9 +304,31 @@ async function main() {
 
   const storedMap = progressRes.json.animes || {};
 
-  let targets = animes.filter((anime) =>
-    unmapped ? !slayerMap[anime.slug] && anime.type !== "Movie" : slayerMap[anime.slug]
-  );
+  // The catalog contains a few duplicate slug rows imported from different
+  // sources. Keep one row per slug (the one with the most stored episodes) so a
+  // scheduled run does not insert the same episodes into several copies.
+  const bySlug = new Map();
+  for (const anime of animes) {
+    // The relay timer only walks series that are still airing, so a scheduled
+    // run stays small and gentle on Anime Slayer.
+    if (ongoing && anime.status !== "مستمر") continue;
+    if (unmapped) {
+      if (slayerMap[anime.slug] || anime.type === "Movie") continue;
+    } else if (!slayerMap[anime.slug]) {
+      continue;
+    }
+
+    const previous = bySlug.get(anime.slug);
+    if (!previous) {
+      bySlug.set(anime.slug, anime);
+      continue;
+    }
+
+    const previousMax = Number(storedMap[previous.id]?.maxNumber || 0);
+    const currentMax = Number(storedMap[anime.id]?.maxNumber || 0);
+    if (currentMax > previousMax) bySlug.set(anime.slug, anime);
+  }
+  let targets = [...bySlug.values()];
   if (slugArg) {
     targets = targets.filter((anime) => anime.slug === slugArg);
   }
@@ -314,9 +340,7 @@ async function main() {
   }
 
   console.log(
-    unmapped
-      ? `Anime without a stored mapping: ${targets.length}`
-      : `Anime with an Anime Slayer mapping: ${targets.length}`
+    `${unmapped ? "Anime without a stored mapping" : ongoing ? "Ongoing anime with a mapping" : "Anime with a mapping"}: ${targets.length}`
   );
 
   let checked = 0;

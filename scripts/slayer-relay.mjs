@@ -13,6 +13,11 @@
  *   node scripts/slayer-relay.mjs --publish       # publish the current URL
  *   node scripts/slayer-relay.mjs --tunnel --no-publish
  *   node scripts/slayer-relay.mjs --tunnel --no-restart
+ *   node scripts/slayer-relay.mjs --tunnel --no-sync
+ *
+ * While it runs, the relay also syncs new episodes for still-airing series on a
+ * timer (scripts/sync-slayer.mjs --ongoing --apply) so the site updates without
+ * any manual work. Tune it with SLAYER_SYNC_INTERVAL_MS (default 30 minutes).
  */
 import http from "node:http";
 import https from "node:https";
@@ -179,4 +184,59 @@ function startTunnel() {
       setTimeout(startTunnel, 5000);
     }
   });
+}
+
+// ---------------------------------------------------------------------------
+// Automatic new-episode sync.
+//
+// Anime Slayer publishes new episodes at unpredictable times, and it blocks
+// Render's datacenter IPs, so the only machine that can see them is this relay
+// on a residential connection. The relay therefore runs the incremental sync
+// itself on a timer: scripts/sync-slayer.mjs --ongoing only looks at series
+// whose status is "مستمر" and only inserts episode rows the database is
+// missing, which makes every run safe to repeat.
+//
+// Start the relay with --no-sync to disable it, or tune the interval with
+// SLAYER_SYNC_INTERVAL_MS (default 30 minutes).
+// ---------------------------------------------------------------------------
+const SITE_URL = process.env.SLAYER_SITE_URL || "https://rust-anime.onrender.com";
+const SYNC_INTERVAL_MS = Number(process.env.SLAYER_SYNC_INTERVAL_MS || 30 * 60 * 1000);
+const SYNC_START_DELAY_MS = Number(process.env.SLAYER_SYNC_START_DELAY_MS || 60 * 1000);
+let syncRunning = false;
+
+function runEpisodeSync(reason) {
+  if (args.has("--no-sync") || syncRunning) return;
+  const script = path.join(process.cwd(), "scripts", "sync-slayer.mjs");
+  if (!fs.existsSync(script)) {
+    console.error(`[sync] skipped: ${script} not found`);
+    return;
+  }
+
+  syncRunning = true;
+  const started = Date.now();
+  console.log(`[sync] start (${reason}) at ${new Date().toISOString()}`);
+  const child = spawn(
+    process.execPath,
+    [script, "--ongoing", "--apply", `--base=${SITE_URL}`, "--delay=1200"],
+    { cwd: process.cwd(), windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }
+  );
+
+  child.stdout.on("data", (buf) => process.stdout.write(`[sync] ${buf}`));
+  child.stderr.on("data", (buf) => process.stderr.write(`[sync] ${buf}`));
+  child.on("error", (err) => {
+    syncRunning = false;
+    console.error(`[sync] spawn failed: ${err.message}`);
+  });
+  child.on("exit", (code) => {
+    syncRunning = false;
+    console.log(`[sync] done (code ${code}) in ${Math.round((Date.now() - started) / 1000)}s`);
+  });
+}
+
+if (!args.has("--no-sync")) {
+  setTimeout(() => runEpisodeSync("startup"), SYNC_START_DELAY_MS);
+  setInterval(() => runEpisodeSync("timer"), SYNC_INTERVAL_MS);
+  console.log(
+    `[sync] automatic episode sync enabled (every ${Math.round(SYNC_INTERVAL_MS / 60000)} min)`
+  );
 }
