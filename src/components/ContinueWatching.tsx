@@ -52,30 +52,51 @@ const localFallbacks: Record<string, string> = {
   "black-clover": "/banners/black-clover-ep.jpg",
 };
 
+const STORAGE_KEY = "rust_watch_history_v3";
+
 export function ContinueWatching() {
-  const [history, setHistory] = useState<HistoryItem[]>(guaranteedLocalDemoItems);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     try {
-      // Force rewrite to ensure broken old remote links are completely gone
-      localStorage.setItem("rust_watch_history_v3", JSON.stringify(guaranteedLocalDemoItems));
-      setHistory(guaranteedLocalDemoItems);
-    } catch (e) {
-      console.error(e);
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === null) {
+        // First visit only: seed the starter list. After the user removes an
+        // item it stays removed, including after refreshing the page.
+        setHistory(guaranteedLocalDemoItems);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(guaranteedLocalDemoItems));
+      } else {
+        const parsed = JSON.parse(stored);
+        setHistory(Array.isArray(parsed) ? parsed : []);
+      }
+    } catch {
+      setHistory([]);
+    } finally {
+      setIsReady(true);
     }
   }, []);
 
   const removeItem = (e: React.MouseEvent, slug: string, ep: number) => {
     e.preventDefault();
     e.stopPropagation();
-    const updated = history.filter((h) => !(h.animeSlug === slug && h.episodeNumber === ep));
-    setHistory(updated);
-    try {
-      localStorage.setItem("rust_watch_history_v3", JSON.stringify(updated));
-    } catch (err) {}
+    setHistory((current) => {
+      const updated = current.filter(
+        (h) => !(h.animeSlug === slug && h.episodeNumber === ep)
+      );
+      try {
+        // Persist immediately so a refresh cannot bring the card back.
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors.
+      }
+      return updated;
+    });
   };
 
-  if (!history || history.length === 0) return null;
+  // Render nothing until storage has been read, so removed cards never flash
+  // back on the server-rendered first paint.
+  if (!isReady || history.length === 0) return null;
 
   return (
     <section className="space-y-4">

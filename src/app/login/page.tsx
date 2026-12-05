@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,33 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Quick login: if this device already has a remembered session, skip the
+  // form entirely. Otherwise, pre-fill the last remembered account.
+  useEffect(() => {
+    const match = document.cookie.match(/(?:^|;\s*)user_session=([^;]+)/);
+    if (match) {
+      try {
+        const session = JSON.parse(decodeURIComponent(match[1]));
+        if (session?.id) {
+          router.replace(session.role === "admin" ? "/admin" : "/");
+          return;
+        }
+      } catch {
+        // A malformed cookie should never block the login form.
+      }
+    }
+
+    try {
+      const savedEmail = localStorage.getItem("rust_remembered_email");
+      if (savedEmail) {
+        setEmail(savedEmail);
+        setRememberMe(true);
+      }
+    } catch {
+      // localStorage can be unavailable (private mode); ignore.
+    }
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,11 +60,22 @@ export default function LoginPage() {
         throw new Error(data.error || "فشل تسجيل الدخول");
       }
 
+      // Keep the account name on this device only when "remember me" is on.
+      try {
+        if (rememberMe) {
+          localStorage.setItem("rust_remembered_email", email.trim().toLowerCase());
+        } else {
+          localStorage.removeItem("rust_remembered_email");
+        }
+      } catch {
+        // Ignore storage errors.
+      }
+
       // If admin, can go to admin or home
       if (data.user?.role === "admin") {
-        router.push("/admin");
+        router.replace("/admin");
       } else {
-        router.push("/");
+        router.replace("/");
       }
       router.refresh();
     } catch (err: any) {

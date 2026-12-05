@@ -38,6 +38,7 @@ export async function POST(req: Request) {
       email: trimmedEmail,
       name: userName,
       role,
+      remember: true,
     };
 
     const response = NextResponse.json({
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
     response.cookies.set("user_session", JSON.stringify(sessionData), {
       httpOnly: false,
       secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       maxAge: 60 * 60 * 24 * 30,
       path: "/",
     });

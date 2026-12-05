@@ -44,11 +44,15 @@ export async function POST(req: Request) {
       message: "تم تحديث البيانات بنجاح",
     });
 
+    // Preserve the remember-me policy chosen at login: a remembered device
+    // stays signed in for a year, a session-only login keeps no maxAge.
+    const remember = session.remember !== false;
     response.cookies.set("user_session", JSON.stringify(updatedSession), {
       httpOnly: false,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax",
       path: "/",
+      ...(remember ? { maxAge: 60 * 60 * 24 * 365 } : {}),
     });
 
     return response;

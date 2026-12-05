@@ -35,6 +35,8 @@ export async function POST(req: Request) {
       name: user.name,
       role: isAdmin ? "admin" : "user",
       avatar: user.avatar || "/avatars/02.png",
+      // Persisted so other endpoints can keep the same remember policy.
+      remember: Boolean(rememberMe),
     };
 
     const response = NextResponse.json({
@@ -43,12 +45,16 @@ export async function POST(req: Request) {
       message: "تم تسجيل الدخول بنجاح",
     });
 
-    const maxAge = rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24; // 30 days or 1 day
+    // "Remember me" decides how long this device stays signed in:
+    //   checked   -> persistent cookie for a year, so the next visit logs in
+    //                automatically without asking for the password again.
+    //   unchecked -> session cookie, removed when the browser closes.
     response.cookies.set("user_session", JSON.stringify(sessionData), {
       httpOnly: false, // Accessible to client-side header
       secure: process.env.NODE_ENV === "production",
-      maxAge,
+      sameSite: "lax",
       path: "/",
+      ...(rememberMe ? { maxAge: 60 * 60 * 24 * 365 } : {}),
     });
 
     return response;

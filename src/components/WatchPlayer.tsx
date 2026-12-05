@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ExternalLink, Check, Server, Eye, Calendar, Film, Bookmark, Heart, Star, Play, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -71,6 +71,31 @@ export default function WatchPlayer({
   const [selectedServerIndex, setSelectedServerIndex] = useState(0);
   const activeServer = servers[selectedServerIndex] || servers[0];
   const isMovie = animeType === 'Movie';
+
+  // Record this viewing in "تابع المشاهدة". One entry per anime: watching a
+  // newer episode moves that show to the top instead of adding duplicates.
+  useEffect(() => {
+    try {
+      const key = "rust_watch_history_v3";
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed) ? parsed : [];
+      const entry = {
+        animeSlug,
+        animeTitle,
+        episodeNumber: currentEpisode,
+        thumbnail: animePoster || "",
+        timestamp: Date.now(),
+      };
+      const updated = [
+        entry,
+        ...list.filter((item) => item?.animeSlug !== animeSlug),
+      ].slice(0, 12);
+      localStorage.setItem(key, JSON.stringify(updated));
+    } catch {
+      // localStorage may be unavailable; playback must never be affected.
+    }
+  }, [animeSlug, animeTitle, currentEpisode, animePoster]);
 
   // Navigate through the real list of episode numbers instead of ±1 so gaps
   // (specials, merged episodes, missing imports) do not break navigation.
