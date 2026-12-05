@@ -64,7 +64,7 @@ export function SeasonalSideGrid({ topList, gridList }: SeasonalSideGridProps) {
                         fill
                         className="object-cover group-hover:scale-110 transition"
                         placeholder="blur"
-                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                       />
                     </div>
                     <span className="text-xs text-zinc-300 group-hover:text-white font-medium truncate">
@@ -99,7 +99,7 @@ export function SeasonalSideGrid({ topList, gridList }: SeasonalSideGridProps) {
                     className="object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"
                     placeholder="blur"
-                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                   />
                   <div className="absolute top-2 right-2 w-7 h-7 bg-white/95 text-black font-black text-sm rounded-lg flex items-center justify-center shadow-lg">
                     {rank}

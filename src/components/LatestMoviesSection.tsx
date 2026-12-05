@@ -65,7 +65,7 @@ export function LatestMoviesSection({ movies }: LatestMoviesSectionProps) {
                   className="object-cover group-hover:scale-105 transition duration-300"
                   loading="lazy"
                   placeholder="blur"
-                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                 />
 
                 {/* Rating Badge */}

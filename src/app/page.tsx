@@ -80,7 +80,7 @@ export default async function Home() {
                       className="object-cover group-hover:scale-105 transition duration-300"
                       loading="lazy"
                       placeholder="blur"
-                      blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                      blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                     />
                     {/* الرتبة 1, 2, 3.. */}
                     <div className="absolute top-2 right-2 w-6 h-6 bg-white text-black font-black text-xs rounded-md flex items-center justify-center shadow-lg">
@@ -177,7 +177,7 @@ export default async function Home() {
                         className="object-cover group-hover:scale-110 transition duration-300"
                         loading="lazy"
                         placeholder="blur"
-                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                       />
                     </div>
                     <span className="text-xs font-semibold text-zinc-300 group-hover:text-white truncate">

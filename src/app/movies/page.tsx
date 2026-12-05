@@ -108,7 +108,7 @@ export default async function MoviesPage({
                     className="object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"
                     placeholder="blur"
-                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                   />
                   <div className="absolute top-2 left-2 bg-zinc-900/90 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-bold text-zinc-300">
                     فيلم
@@ -163,7 +163,7 @@ export default async function MoviesPage({
                         className="object-cover group-hover:scale-105 transition"
                         loading="lazy"
                         placeholder="blur"
-                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWOQkJD+DwAB4gFLK9KSpgAAAABJRU5ErkJggg=="
                       />
                     </div>
                     <div className="min-w-0 text-right">
