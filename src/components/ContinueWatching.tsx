@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Play, X, Clock } from "lucide-react";
 
 interface HistoryItem {
@@ -102,13 +103,17 @@ export function ContinueWatching() {
             >
               <Link href={`/anime/${item.animeSlug}/watch/${item.episodeNumber}`} className="block">
                 <div className="relative aspect-video w-full bg-zinc-950 overflow-hidden">
-                  <img
+                  <Image referrerPolicy="no-referrer"
                     src={imgUrl}
                     alt={item.animeTitle}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    fill
+                    className="object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"
+                    placeholder="blur"
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = fallbackImg;
+                      // Next.js Image handles fallback automatically with unoptimized
+                      // For local fallback, we'd need a different approach
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

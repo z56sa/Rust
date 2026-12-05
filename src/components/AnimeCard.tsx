@@ -10,7 +10,7 @@ export const AnimeCard = ({ anime }: { anime: Anime }) => {
   return (
     <Link href={`/anime/${anime.slug}`} className="group relative block bg-[#131722] rounded-xl overflow-hidden border border-gray-800/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-600/10 transition-all duration-300">
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-gray-900">
-        <Image
+        <Image referrerPolicy="no-referrer"
           src={anime.poster}
           alt={anime.title}
           fill

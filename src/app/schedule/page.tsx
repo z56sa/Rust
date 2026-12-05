@@ -124,7 +124,7 @@ export default async function SchedulePage() {
                   >
                     {/* Poster Card */}
                     <div className="relative mb-3 aspect-[2/3] w-full overflow-hidden rounded-xl bg-neutral-900 border border-neutral-800/80">
-                      <Image
+                      <Image referrerPolicy="no-referrer"
                         src={posterFor(anime.slug, anime.poster)}
                         alt={anime.title}
                         fill

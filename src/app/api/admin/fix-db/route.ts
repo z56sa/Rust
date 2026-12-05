@@ -1,10 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
+import posterMapData from "@/data/animePosterMap.json";
+import posterOverridesData from "@/data/animePosterOverrides.json";
+import extraPostersData from "@/data/animeExtraPosters.json";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const SECRET_KEY = "rust-fix-2026";
+
+const POSTER_MAP = posterMapData as Record<string, string>;
+const POSTER_OVERRIDES = posterOverridesData as Record<string, string>;
+const EXTRA_POSTERS = extraPostersData as Record<string, string>;
+
+function knownPoster(slug: string): string | null {
+  const bare = slug.replace(/-\d{4,6}$/, "");
+  return (
+    POSTER_OVERRIDES[slug] ||
+    POSTER_OVERRIDES[bare] ||
+    EXTRA_POSTERS[slug] ||
+    EXTRA_POSTERS[bare] ||
+    POSTER_MAP[slug] ||
+    POSTER_MAP[bare] ||
+    null
+  );
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -25,6 +45,56 @@ export async function GET(req: NextRequest) {
   const report: Record<string, any> = {};
 
   try {
+    // Reports how many rows still rely on a placeholder instead of real art.
+    if (action === "poster-stats") {
+      const stats = (await sql`
+        SELECT
+          COUNT(*)::int AS total,
+          SUM(CASE WHEN poster IS NULL OR TRIM(poster) = '' THEN 1 ELSE 0 END)::int AS empty,
+          SUM(CASE WHEN poster LIKE '/posters/%' THEN 1 ELSE 0 END)::int AS local_placeholder,
+          SUM(CASE WHEN poster LIKE '%logo.png%' THEN 1 ELSE 0 END)::int AS logo,
+          SUM(CASE WHEN poster LIKE '%undefined%' OR poster LIKE '%null%' THEN 1 ELSE 0 END)::int AS broken,
+          SUM(CASE WHEN poster LIKE '%anilist%' THEN 1 ELSE 0 END)::int AS anilist,
+          SUM(CASE WHEN poster LIKE '%myanimelist%' THEN 1 ELSE 0 END)::int AS mal,
+          SUM(CASE WHEN poster LIKE '%kitsu%' THEN 1 ELSE 0 END)::int AS kitsu,
+          SUM(CASE WHEN poster LIKE '%witanime%' THEN 1 ELSE 0 END)::int AS witanime
+        FROM animes
+      `) as Array<Record<string, number>>;
+      return NextResponse.json({ success: true, action, stats: stats[0] });
+    }
+
+    // Copies the curated AniList/MAL map into the database so every row stores
+    // an official https cover instead of a frame or a placeholder.
+    if (action === "sync-poster-map") {
+      const limit = Math.min(Number(searchParams.get("limit") || "250"), 500);
+      const offset = Number(searchParams.get("offset") || "0");
+      const rows = (await sql`
+        SELECT slug FROM animes ORDER BY slug LIMIT ${limit} OFFSET ${offset}
+      `) as Array<{ slug: string }>;
+
+      let updated = 0;
+      let missing = 0;
+      for (const row of rows) {
+        const poster = knownPoster(row.slug);
+        if (!poster || !poster.startsWith("https://")) {
+          missing++;
+          continue;
+        }
+        await sql`UPDATE animes SET poster = ${poster} WHERE slug = ${row.slug}`;
+        updated++;
+      }
+
+      return NextResponse.json({
+        success: true,
+        action,
+        checked: rows.length,
+        updated,
+        missing,
+        nextOffset: offset + rows.length,
+        hasMore: rows.length === limit,
+      });
+    }
+
     if (action === "fix-posters") {
       const limit = Math.min(Number(searchParams.get("limit") || "25"), 50);
       const offset = Number(searchParams.get("offset") || "0");
@@ -68,6 +138,14 @@ export async function GET(req: NextRequest) {
 
       for (const anime of candidates) {
         try {
+          // Curated AniList/MAL artwork is already verified for this exact slug.
+          const curated = knownPoster(anime.slug);
+          if (curated && curated.startsWith("https://")) {
+            await sql`UPDATE animes SET poster = ${curated} WHERE id = ${anime.id}`;
+            updated.push({ slug: anime.slug, title: anime.title, newPoster: curated });
+            continue;
+          }
+
           const gqlQuery = `
             query ($search: String) {
               Media(search: $search, type: ANIME) {

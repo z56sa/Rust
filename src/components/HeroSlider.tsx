@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Play, Star } from "lucide-react";
 
 export interface HeroSlide {
@@ -132,10 +133,12 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   isActive ? "opacity-100" : "opacity-0"
                 }`}
               >
-                <img
+                <Image referrerPolicy="no-referrer"
                   src={slide.banner}
                   alt={slide.title}
-                  className="w-full h-full object-cover object-center"
+                  fill
+                  className="object-cover object-center"
+                  priority={idx === 0}
                   loading={idx === 0 ? "eager" : "lazy"}
                 />
                 {/* 

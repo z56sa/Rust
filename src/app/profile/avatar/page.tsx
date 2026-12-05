@@ -161,7 +161,7 @@ export default function AvatarPage() {
                   }`}
                   title={item.name}
                 >
-                  <Image
+                  <Image referrerPolicy="no-referrer"
                     src={item.url}
                     alt={item.name}
                     fill

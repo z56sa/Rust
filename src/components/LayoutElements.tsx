@@ -13,10 +13,12 @@ export const Navbar = () => {
         <div className="flex items-center gap-3 sm:gap-6">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <img
+            <Image referrerPolicy="no-referrer"
               src="/brand-logo.jpg?v=3"
               alt="انمي راست | AnimeRust"
-              className="w-9 h-9 object-cover rounded-lg shadow border border-zinc-800"
+              width={36}
+              height={36}
+              className="object-cover rounded-lg shadow border border-zinc-800"
             />
             <span className="font-black text-lg tracking-wide text-white">RUSTANIME</span>
           </Link>

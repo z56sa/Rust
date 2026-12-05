@@ -98,7 +98,7 @@ export default function UserListsPage() {
             >
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-neutral-900">
                 {item.anime?.poster && (
-                  <Image
+                  <Image referrerPolicy="no-referrer"
                     src={item.anime.poster}
                     alt={item.anime.title || "Anime"}
                     fill

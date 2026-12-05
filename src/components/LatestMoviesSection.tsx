@@ -57,11 +57,15 @@ export function LatestMoviesSection({ movies }: LatestMoviesSectionProps) {
             >
               {/* Poster Container */}
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-950">
-                <img
+                <Image referrerPolicy="no-referrer"
                   src={item.poster || "/logo.png"}
                   alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                  loading="lazy" referrerPolicy="no-referrer"
+                  fill
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                  className="object-cover group-hover:scale-105 transition duration-300"
+                  loading="lazy"
+                  placeholder="blur"
+                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
                 />
 
                 {/* Rating Badge */}

@@ -97,7 +97,7 @@ export const SearchBar = () => {
                 className="flex items-center gap-3 p-2.5 hover:bg-gray-800/60 transition-colors group"
               >
                 <div className="relative w-11 h-14 rounded-lg overflow-hidden bg-gray-900 flex-shrink-0">
-                  <Image
+                  <Image referrerPolicy="no-referrer"
                     src={anime.poster}
                     alt={anime.title}
                     fill

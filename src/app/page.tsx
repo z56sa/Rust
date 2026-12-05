@@ -72,11 +72,15 @@ export default async function Home() {
                   className="group flex flex-col bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-700 rounded-2xl overflow-hidden transition shadow-lg relative"
                 >
                   <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-950">
-                    <img
+                    <Image referrerPolicy="no-referrer"
                       src={item.poster || "/logo.png"}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                      loading="lazy" referrerPolicy="no-referrer"
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                      className="object-cover group-hover:scale-105 transition duration-300"
+                      loading="lazy"
+                      placeholder="blur"
+                      blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
                     />
                     {/* الرتبة 1, 2, 3.. */}
                     <div className="absolute top-2 right-2 w-6 h-6 bg-white text-black font-black text-xs rounded-md flex items-center justify-center shadow-lg">
@@ -166,11 +170,14 @@ export default async function Home() {
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative w-9 h-9 rounded-full overflow-hidden bg-zinc-950 shrink-0 border border-zinc-800 group-hover:border-zinc-500 transition">
-                      <img
+                      <Image referrerPolicy="no-referrer"
                         src={anime.poster || "/logo.png"}
                         alt={anime.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition duration-300"
-                        loading="lazy" referrerPolicy="no-referrer"
+                        fill
+                        className="object-cover group-hover:scale-110 transition duration-300"
+                        loading="lazy"
+                        placeholder="blur"
+                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
                       />
                     </div>
                     <span className="text-xs font-semibold text-zinc-300 group-hover:text-white truncate">

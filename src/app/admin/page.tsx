@@ -273,7 +273,7 @@ export default function AdminDashboardPage() {
             {animesList.map((a) => (
               <div key={a.id} className="bg-[#171b2b] border border-gray-800 p-3 rounded-xl flex gap-3 items-center">
                 <div className="relative w-14 h-18 rounded-lg overflow-hidden bg-gray-900 flex-shrink-0">
-                  <Image src={a.poster} alt={a.title} fill className="object-cover" />
+                  <Image referrerPolicy="no-referrer" src={a.poster} alt={a.title} fill className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-xs text-white truncate">{a.title}</h3>

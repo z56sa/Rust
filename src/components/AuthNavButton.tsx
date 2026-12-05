@@ -48,7 +48,7 @@ export function AuthNavButton() {
         className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-white/20 transition-all focus:outline-none"
       >
         <div className="relative w-8 h-8 rounded-full overflow-hidden border border-neutral-700 bg-neutral-800">
-          <Image
+          <Image referrerPolicy="no-referrer"
             src={avatarUrl}
             alt={user.name}
             fill

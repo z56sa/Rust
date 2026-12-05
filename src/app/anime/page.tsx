@@ -126,11 +126,15 @@ export default async function AnimeListPage({
                 className="group flex flex-col bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-700 rounded-2xl overflow-hidden transition shadow-lg relative"
               >
                 <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-950">
-                  <img
+                  <Image referrerPolicy="no-referrer"
                     src={item.poster || "/logo.png"}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                    className="object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"
+                    placeholder="blur"
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
                   />
                   <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-bold text-zinc-300">
                     {item.type || "TV"}
@@ -175,11 +179,14 @@ export default async function AnimeListPage({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-zinc-950 shrink-0 border border-zinc-800">
-                      <img
+                      <Image referrerPolicy="no-referrer"
                         src={item.poster || "/logo.png"}
                         alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition"
+                        fill
+                        className="object-cover group-hover:scale-105 transition"
                         loading="lazy"
+                        placeholder="blur"
+                        blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
                       />
                     </div>
                     <div className="min-w-0 text-right">

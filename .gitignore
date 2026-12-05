@@ -52,4 +52,5 @@ scripts/*
 !scripts/sync-slayer.mjs
 !scripts/build-id-maps.mjs
 !scripts/slayer-relay.mjs
+!scripts/update-posters.mjs
 slayer-relay-url.txt

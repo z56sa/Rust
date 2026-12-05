@@ -22,7 +22,7 @@ export function EpisodeThumbnail({
 
   return (
     <div className="relative w-full h-full bg-[#121522]">
-      <Image
+      <Image referrerPolicy="no-referrer"
         src={imgSrc || fallbackSrc}
         alt={alt}
         fill

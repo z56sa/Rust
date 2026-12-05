@@ -57,7 +57,7 @@ export default function ProfilePage() {
       <div className="bg-[#121522] border border-neutral-800 rounded-3xl p-8 flex flex-col items-center text-center relative overflow-hidden">
         {/* Avatar */}
         <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-white/20 mb-4 bg-neutral-800 shadow-xl">
-          <Image
+          <Image referrerPolicy="no-referrer"
             src={user && (user as any).avatar && (user as any).avatar.startsWith("/avatars/") ? (user as any).avatar : "/avatars/edward.png"}
             alt={userName}
             fill

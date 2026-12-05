@@ -34,7 +34,7 @@ export default async function AnimeDetailPage({
       {/* Banner & Overview */}
       <div className="relative rounded-2xl border border-gray-800 bg-[#0f121d] p-6 md:p-8">
         <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-          <Image
+          <Image referrerPolicy="no-referrer"
             src={anime.banner}
             alt={anime.title}
             fill
@@ -47,7 +47,7 @@ export default async function AnimeDetailPage({
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start">
           {/* Poster */}
           <div className="relative w-48 sm:w-56 aspect-[3/4] rounded-xl overflow-hidden shadow-2xl border border-gray-700/60 flex-shrink-0 bg-gray-900">
-            <Image
+            <Image referrerPolicy="no-referrer"
               src={anime.poster}
               alt={anime.title}
               fill
