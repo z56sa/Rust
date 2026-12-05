@@ -394,11 +394,45 @@ function slugify(value) {
   );
 }
 
+// Anime Slayer's image host blocks Render's datacenter IP, so its covers cannot
+// pass through Next's image optimizer. New catalogue entries therefore use an
+// AniList cover (which the optimizer can fetch) and fall back to no creation if
+// no confident match exists.
+async function anilistArt(name) {
+  const query = `query ($search: String) { Media(search: $search, type: ANIME) { title { romaji english native } coverImage { extraLarge large } bannerImage } }`;
+  try {
+    const { ok, json } = await httpJson("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ query, variables: { search: name } }),
+    });
+    if (!ok) return null;
+    const media = json?.data?.Media;
+    const cover = media?.coverImage?.extraLarge || media?.coverImage?.large;
+    if (!media || !cover) return null;
+
+    // Only accept a confident hit so a new entry never gets another show's art.
+    const aliases = [media.title?.romaji, media.title?.english, media.title?.native].filter(
+      Boolean
+    );
+    const confident = aliases.some(
+      (alias) =>
+        titleScore(name, alias) >= 0.6 ||
+        normalizePhrase(name) === normalizePhrase(alias)
+    );
+    if (!confident) return null;
+
+    return { cover, banner: media.bannerImage || cover };
+  } catch {
+    return null;
+  }
+}
+
 // Creates a catalogue entry for a still-airing show that is not present yet.
-// The Anime Slayer cover is genuine official artwork, so it satisfies the
-// poster requirement without any generated image. One full details call also
-// supplies the Arabic synopsis, banner and the episode list, so the entry is
-// complete instead of a bare placeholder.
+// One full details call supplies the Arabic synopsis and the episode list, and
+// AniList supplies the portrait artwork. AniList is used deliberately: Anime
+// Slayer's image host rejects Render's datacenter IP, so a Slayer-hosted poster
+// would never load on the deployed site.
 async function createAnimeFromSlayer(entry) {
   const slayerId = String(entry.anime_id || "");
   const fallbackName = entry.anime_name || "";
@@ -412,18 +446,17 @@ async function createAnimeFromSlayer(entry) {
     );
     if (ok) full = json.response || null;
   } catch {
-    // Fall back to the feed row; a cover alone is enough to create the entry.
+    // Fall back to the feed row for the basic fields.
   }
 
   const info = full || entry;
   const name = info.anime_name || fallbackName;
-  const poster =
-    info.anime_cover_image_url ||
-    info.anime_cover_image_full_url ||
-    entry.anime_cover_image_url ||
-    "";
-  const banner = info.anime_banner_image_url || poster;
-  if (!poster) return null;
+
+  const art = await anilistArt(name);
+  if (!art) {
+    console.log(`  skipped new entry ${name}: no matching AniList artwork`);
+    return null;
+  }
 
   const slug = `${slugify(name)}-${slayerId}`;
   const airing = /currently airing/i.test(info.anime_status || entry.anime_status || "");
@@ -440,8 +473,8 @@ async function createAnimeFromSlayer(entry) {
       title: name,
       slug,
       synopsis: info.anime_description || null,
-      poster,
-      banner,
+      poster: art.cover,
+      banner: art.banner,
       rating: info.anime_rating || entry.anime_rating,
       genres,
       status: airing ? "مستمر" : "مكتمل",

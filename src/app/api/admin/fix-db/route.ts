@@ -63,6 +63,40 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: true, action, stats: stats[0] });
     }
 
+    // Points an entry (and its episode thumbnails) at a poster the image
+    // optimizer can actually fetch. Used for auto-added shows whose original
+    // cover came from a host that rejects datacenter IPs.
+    if (action === "set-poster") {
+      const slug = (searchParams.get("slug") || "").trim();
+      const url = (searchParams.get("url") || "").trim();
+      if (!slug || !/^https:\/\//.test(url)) {
+        return NextResponse.json(
+          { success: false, error: "slug and an https url are required" },
+          { status: 400 }
+        );
+      }
+
+      const rows = (await sql`
+        UPDATE animes SET poster = ${url} WHERE slug = ${slug} RETURNING id, slug
+      `) as Array<{ id: string; slug: string }>;
+
+      if (rows.length === 0) {
+        return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+      }
+
+      const episodes = (await sql`
+        UPDATE episodes SET thumbnail = ${url} WHERE anime_id = ${rows[0].id} RETURNING id
+      `) as Array<{ id: string }>;
+
+      return NextResponse.json({
+        success: true,
+        action,
+        slug: rows[0].slug,
+        poster: url,
+        episodes: episodes.length,
+      });
+    }
+
     // Copies the curated AniList/MAL map into the database so every row stores
     // an official https cover instead of a frame or a placeholder.
     if (action === "sync-poster-map") {
