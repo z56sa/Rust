@@ -34,6 +34,30 @@ viewer.
 If the computer is off, the site falls back to the TMDB/IMDb players, which are
 correct but only have English (or no) subtitles.
 
+## Automatic new episodes
+
+While the relay runs, it also keeps the catalogue fresh, so no manual sync is
+needed. Every 30 minutes it runs two incremental passes:
+
+1. `scripts/sync-slayer.mjs --latest --add-new` reads Anime Slayer's
+   "latest updates" feed. It imports new episodes for every show it recognises,
+   **including shows that were never added to `animeSlayerMap.json`**, and adds a
+   genuinely new still-airing show to the catalogue (Arabic synopsis from Anime
+   Slayer, AniList cover, and its episodes).
+2. `--ongoing` walks every mapped series whose status is `مستمر`, so a busy
+   update feed (only the newest 25 rows are exposed) cannot hide episodes.
+
+Both passes only insert episode rows the database is missing, so they are safe
+to repeat. Options:
+
+* `--no-sync` on the relay disables both passes.
+* `SLAYER_SYNC_INTERVAL_MS` changes the interval (default `1800000`).
+* Run a pass by hand with
+  `node scripts/sync-slayer.mjs --latest --add-new --apply`.
+
+New entries use an AniList cover on purpose: Anime Slayer's image host also
+rejects Render's datacenter IP, so a Slayer-hosted poster would not load.
+
 ## How the site finds the relay
 
 On startup (and every 10 minutes) the relay POSTs its tunnel URL to
