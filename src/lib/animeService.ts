@@ -50,6 +50,15 @@ function synthesizeMissingEpisodes(animeItem: {
   const highest = present.size ? Math.max(...present) : 0;
   if (!isMovie && highest > count) return [];
 
+  // For a show that is still airing, `count` is the planned length (a 12-episode
+  // cour that has only aired 10, for example). Filling up to `count` would
+  // invent episodes that do not exist yet and that no provider can stream.
+  // Only fill holes up to the last stored episode; finished shows still get
+  // their full metadata list.
+  const status = String(meta?.status || "").toUpperCase();
+  const finished = isMovie || !status || status === "FINISHED";
+  const limit = finished ? count : Math.min(count, highest);
+
   // Start at the lowest stored number so an absolutely-numbered cour is not
   // padded with season-one episodes.
   const lowest = present.size ? Math.max(1, Math.min(...present)) : 1;
@@ -66,7 +75,7 @@ function synthesizeMissingEpisodes(animeItem: {
     synthetic: true;
   }[] = [];
 
-  for (let number = lowest; number <= count; number += 1) {
+  for (let number = lowest; number <= limit; number += 1) {
     if (present.has(number)) continue;
     missing.push({
       id: `${animeItem.id}_meta_${number}`,

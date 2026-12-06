@@ -9,8 +9,10 @@ import slayerRelay from "@/data/slayerRelay.json";
 
 // In-memory cache for resolved stream URLs
 const streamCache = new Map<string, { url: string; time: number }>();
-// Slugs that recently failed to resolve, so failures are not retried on every
-// request (which is what pushes Anime Slayer into 429 territory).
+// Episodes the provider definitively does not have (another season, an episode
+// that has not aired yet). Only definitive negatives are remembered, keyed by
+// slug+episode; a transient network or rate-limit failure must never hide a
+// working stream for minutes. A warm cache always wins over this map.
 const slayerMiss = new Map<string, number>();
 const SLAYER_MISS_TTL = 1000 * 60 * 10;
 // Stream URLs carry a ~24h signed token. Caching them for six hours keeps
@@ -338,7 +340,12 @@ function mapLookup(slug: string): string | undefined {
   return undefined;
 }
 
-// Resolve real hardsubbed MP4 video stream from Anime Slayer CDN
+// Resolve real hardsubbed MP4 video stream from Anime Slayer CDN.
+// `definitive` is false for transient failures (network error, provider 403/429,
+// an encoding that is not ready yet). Callers must not remember those as
+// "episode missing", otherwise a single hiccup hides the real stream.
+type SlayerResolution = { url: string | null; definitive: boolean };
+
 async function resolveSlayerStream(
   slug: string,
   epNum: number,
@@ -347,12 +354,12 @@ async function resolveSlayerStream(
   realNum = epNum,
   typeHint = "",
   yearHint = 0
-): Promise<string | null> {
+): Promise<SlayerResolution> {
   const cacheKey = `slayer_${slug}_${epNum}_${realNum}`;
   const cached = streamCache.get(cacheKey);
   if (cached && Date.now() - cached.time < CACHE_TTL) {
     console.log(`[Slayer] Cache HIT for ${slug} ep${epNum}`);
-    return cached.url;
+    return { url: cached.url, definitive: true };
   }
 
   const base = baseOverride || (await getSlayerBase());
@@ -370,7 +377,7 @@ async function resolveSlayerStream(
     SLAYER_BLOCKED.has(blockedBase)
   ) {
     console.log(`[Slayer] No matching Arabic entry for ${slug}`);
-    return null;
+    return { url: null, definitive: true };
   }
   console.log(`[Slayer] Starting resolution: slug=${slug} ep=${epNum} base=${base}`);
 
@@ -450,6 +457,10 @@ async function resolveSlayerStream(
       );
     };
 
+    // A failed search request (403/429/timeout) is not proof that the show is
+    // absent, so it must not be cached as a definitive miss.
+    let providerSearchFailed = false;
+
     if (!slayerAnimeId) {
       // Smart Multi-Strategy Dynamic Search. The database title comes first,
       // the slug is the fallback for legacy links that have no database row.
@@ -476,6 +487,7 @@ async function resolveSlayerStream(
           { headers: SLAYER_HEADERS, signal: AbortSignal.timeout(6000) }
         );
         console.log(`[Slayer] Search "${cand}" => status=${searchRes.status}`);
+        if (!searchRes.ok) providerSearchFailed = true;
         if (searchRes.ok) {
           const json = await searchRes.json();
           const hits = json.response?.data || [];
@@ -569,7 +581,7 @@ async function resolveSlayerStream(
 
     if (!slayerAnimeId) {
       console.log(`[Slayer] FAILED: No anime ID found for slug=${slug}`);
-      return null;
+      return { url: null, definitive: !providerSearchFailed };
     }
 
     // Fetch episodes for this anime
@@ -581,7 +593,7 @@ async function resolveSlayerStream(
     console.log(`[Slayer] detailsRes status=${detailsRes.status}`);
     if (!detailsRes.ok) {
       console.log(`[Slayer] FAILED: details fetch not ok`);
-      return null;
+      return { url: null, definitive: false };
     }
     const detailsJson = await detailsRes.json();
     const detailsName = String(detailsJson.response?.anime_name || "");
@@ -602,13 +614,13 @@ async function resolveSlayerStream(
           matchesTitle(detailsName);
       if (!detailsOk) {
         console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" for slug=${slug}`);
-        return null;
+        return { url: null, definitive: true };
       }
     } else if (wantedSeason && !seasonCompatible(detailsName, detailsYear)) {
       // Curated ids are normally right, but a stale entry can point at another
       // season of the same show. Never stream a season the URL did not ask for.
       console.log(`[Slayer] REJECTED id=${slayerAnimeId} "${detailsName}" (season) for slug=${slug}`);
-      return null;
+      return { url: null, definitive: true };
     }
     const eps = detailsJson.response?.episodes?.data || detailsJson.response?.episodes || [];
     console.log(`[Slayer] Episodes count=${eps.length}`);
@@ -628,14 +640,14 @@ async function resolveSlayerStream(
       eps.find((e: any) => realNumberOf(e.episode_name) === Number(epNum));
     if (!targetEp) {
       console.log(`[Slayer] FAILED: ep ${epNum} not found in episodes list`);
-      return null;
+      return { url: null, definitive: true };
     }
     console.log(`[Slayer] Target ep found: ep_id=${targetEp.episode_id}`);
 
     const cdnUrl = targetEp.episode_urls?.find((u: any) => u.episode_server_name === "cdn")?.episode_url;
     if (!cdnUrl) {
       console.log(`[Slayer] FAILED: no cdn URL in ep urls:`, JSON.stringify(targetEp.episode_urls?.map((u:any)=>u.episode_server_name)));
-      return null;
+      return { url: null, definitive: false };
     }
     console.log(`[Slayer] CDN URL found: ${cdnUrl.substring(0, 80)}...`);
 
@@ -644,7 +656,7 @@ async function resolveSlayerStream(
     const eVal = parsed.searchParams.get("e");
     if (!fVal || !eVal) {
       console.log(`[Slayer] FAILED: missing f/e params in CDN URL`);
-      return null;
+      return { url: null, definitive: false };
     }
 
     // 1. Fetch dynamic google.php seed
@@ -656,7 +668,7 @@ async function resolveSlayerStream(
     console.log(`[Slayer] google.php status=${seedRes.status}`);
     if (!seedRes.ok) {
       console.log(`[Slayer] FAILED: google.php not ok`);
-      return null;
+      return { url: null, definitive: false };
     }
     const seed = (await seedRes.text()).trim();
     console.log(`[Slayer] seed="${seed}" len=${seed.length}`);
@@ -693,13 +705,13 @@ async function resolveSlayerStream(
     console.log(`[Slayer] v-qs.php status=${vqsRes.status}`);
     if (!vqsRes.ok) {
       console.log(`[Slayer] FAILED: v-qs.php not ok`);
-      return null;
+      return { url: null, definitive: false };
     }
     const rawB64 = (await vqsRes.text()).trim();
     console.log(`[Slayer] rawB64 length=${rawB64.length} preview=${rawB64.substring(0,30)}`);
     if (!rawB64) {
       console.log(`[Slayer] FAILED: empty v-qs response`);
-      return null;
+      return { url: null, definitive: false };
     }
 
     // 5. Decrypt RNCryptor v3 envelope
@@ -707,7 +719,7 @@ async function resolveSlayerStream(
     console.log(`[Slayer] envelope length=${envelope.length}`);
     if (envelope.length <= 66) {
       console.log(`[Slayer] FAILED: envelope too short`);
-      return null;
+      return { url: null, definitive: false };
     }
 
     const encSalt = envelope.subarray(2, 10);
@@ -729,7 +741,7 @@ async function resolveSlayerStream(
       if (highStream?.file) {
         console.log(`[Slayer] SUCCESS: stream URL=${highStream.file.substring(0,60)}...`);
         streamCache.set(cacheKey, { url: highStream.file, time: Date.now() });
-        return highStream.file;
+        return { url: highStream.file, definitive: true };
       }
     }
 
@@ -738,7 +750,7 @@ async function resolveSlayerStream(
     console.error(`[Slayer] EXCEPTION slug=${slug} ep=${epNum}:`, err?.message);
   }
 
-  return null;
+  return { url: null, definitive: false };
 }
 
 // Fallback: extract direct working video mirror from megamax if available
@@ -825,11 +837,17 @@ export async function GET(req: NextRequest) {
       const relayBase = await getSlayerBase();
       let res = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp, typeHint, yearHint);
       let usedBase = relayBase;
-      if (!res && relayBase !== SLAYER_DIRECT_BASE) {
+      if (!res.url && relayBase !== SLAYER_DIRECT_BASE) {
         usedBase = SLAYER_DIRECT_BASE;
         res = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp, typeHint, yearHint);
       }
-      return NextResponse.json({ success: !!res, result: res, base: usedBase, logs });
+      return NextResponse.json({
+        success: !!res.url,
+        result: res.url,
+        definitive: res.definitive,
+        base: usedBase,
+        logs,
+      });
     } finally {
       console.log = origLog;
       console.error = origErr;
@@ -886,22 +904,32 @@ export async function GET(req: NextRequest) {
 
   // 1. Try real Arabic Anime Slayer stream first (Exact, 1080p, Hardsubbed Arabic, Real Episode)
   if (!streamUrl && slug) {
-    const missedAt = slayerMiss.get(slug);
-    const recentlyMissed = missedAt && Date.now() - missedAt < SLAYER_MISS_TTL;
-    if (!recentlyMissed) {
-      const relayBase = await getSlayerBase();
-      let directSlayer = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp, typeHint, yearHint);
-      if (!directSlayer && relayBase !== SLAYER_DIRECT_BASE) {
-        directSlayer = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp, typeHint, yearHint);
-      }
-      if (directSlayer) {
-        streamUrl = directSlayer;
-        isDirectVideo = true;
-        slayerMiss.delete(slug);
-      } else {
-        // Remember the miss so a title Slayer does not have (or a temporary
-        // 403/429) does not trigger a fresh search on every page view.
-        slayerMiss.set(slug, Date.now());
+    // A previously resolved URL always wins over a stale miss flag: one
+    // transient failure must never hide a stream that is known to work.
+    const cacheKey = `slayer_${slug}_${ep}_${realEp}`;
+    const cachedStream = streamCache.get(cacheKey);
+    if (cachedStream && Date.now() - cachedStream.time < CACHE_TTL) {
+      streamUrl = cachedStream.url;
+      isDirectVideo = true;
+    } else {
+      const missKey = `${slug}_${realEp}`;
+      const missedAt = slayerMiss.get(missKey);
+      const recentlyMissed = missedAt && Date.now() - missedAt < SLAYER_MISS_TTL;
+      if (!recentlyMissed) {
+        const relayBase = await getSlayerBase();
+        let resolution = await resolveSlayerStream(slug, ep, relayBase, titleHint, realEp, typeHint, yearHint);
+        if (!resolution.url && relayBase !== SLAYER_DIRECT_BASE) {
+          resolution = await resolveSlayerStream(slug, ep, SLAYER_DIRECT_BASE, titleHint, realEp, typeHint, yearHint);
+        }
+        if (resolution.url) {
+          streamUrl = resolution.url;
+          isDirectVideo = true;
+          slayerMiss.delete(missKey);
+        } else if (resolution.definitive) {
+          // Only remember a real negative (wrong season, episode not in the
+          // provider's list). Network errors and 403/429 stay retryable.
+          slayerMiss.set(missKey, Date.now());
+        }
       }
     }
   }
