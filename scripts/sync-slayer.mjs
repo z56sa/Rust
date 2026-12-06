@@ -6,6 +6,10 @@
  * normal connection. This script fetches the episode lists locally and sends
  * them to the site's maintenance endpoint, which writes them to Neon.
  *
+ * With --ongoing (the relay timer) AniList also supplies the real broadcast
+ * schedule, so episodes the provider has not published yet are still added and
+ * seeded rows for episodes that have not aired are removed.
+ *
  * Usage:
  *   node scripts/sync-slayer.mjs --slug=one-piece            # dry-run
  *   node scripts/sync-slayer.mjs --slug=one-piece --apply
@@ -97,6 +101,9 @@ const slayerMap = JSON.parse(
 const runtimeMapped = new Set();
 const romajiMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/animeRomajiMap.json"), "utf8")
+);
+const malMap = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "src/data/animeMalMap.json"), "utf8")
 );
 
 function storedMaxOf(storedMap, anime) {
@@ -519,6 +526,175 @@ async function createAnimeFromSlayer(entry) {
   };
 }
 
+// Anime Slayer often publishes a subbed episode hours (or days) after it airs,
+// and some currently airing shows are not on the provider at all. AniList knows
+// the real broadcast schedule, so use it to append only episodes that have
+// actually aired and to drop seeded rows for episodes that have not aired yet.
+// Restricted to shows that already have rows: the catalogue has thousands of
+// entries with no episodes, and mass-creating placeholder rows for those would
+// flood the site.
+async function fetchAniListSchedule(storedMap) {
+  const idBySlug = new Map();
+  for (const [id, row] of Object.entries(storedMap || {})) {
+    const slug = id.replace(/^ani_wit_/, "");
+    const have = Number(row?.maxNumber || 0);
+    if (!slug || have <= 0) continue;
+    const current = idBySlug.get(slug);
+    if (!current || have > current.have) idBySlug.set(slug, { id, have });
+  }
+
+  // One AniList entry per MAL id. A few slugs are stored twice (with and
+  // without a trailing provider id); only reconcile the copy with more rows.
+  const byMal = new Map();
+  for (const [slug, malRaw] of Object.entries(malMap)) {
+    const mal = Number(malRaw);
+    const stored = idBySlug.get(slug);
+    if (!mal || !stored) continue;
+    const existing = byMal.get(mal);
+    if (!existing) {
+      byMal.set(mal, { mal, slug, ...stored });
+      continue;
+    }
+    const slugHasId = /-\d+$/.test(slug);
+    const existingHasId = /-\d+$/.test(existing.slug);
+    if (
+      stored.have > existing.have ||
+      (stored.have === existing.have && existingHasId && !slugHasId)
+    ) {
+      byMal.set(mal, { mal, slug, ...stored });
+    }
+  }
+
+  const entries = [...byMal.values()];
+  const schedule = [];
+  for (let start = 0; start < entries.length; start += 50) {
+    const chunk = entries.slice(start, start + 50);
+    const query =
+      `{ Page(perPage: 50) { media(idMal_in: [${chunk.map((entry) => entry.mal).join(",")}], type: ANIME) { ` +
+      `idMal status episodes nextAiringEpisode { episode } title { romaji } } } }`;
+    let media = [];
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      try {
+        const res = await fetch("https://graphql.anilist.co", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query }),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (res.status === 429) {
+          await sleep(3000);
+          continue;
+        }
+        if (!res.ok) {
+          await sleep(1500);
+          continue;
+        }
+        const json = await res.json();
+        media = json?.data?.Page?.media || [];
+        break;
+      } catch {
+        await sleep(1500);
+      }
+    }
+
+    const infoByMal = new Map(media.map((item) => [Number(item.idMal), item]));
+    for (const entry of chunk) {
+      const info = infoByMal.get(entry.mal);
+      if (!info || info.status !== "RELEASING" || !info.nextAiringEpisode?.episode) {
+        continue;
+      }
+      const aired = Math.max(0, Number(info.nextAiringEpisode.episode) - 1);
+      if (aired <= 0) continue;
+      schedule.push({
+        id: entry.id,
+        slug: entry.slug,
+        have: entry.have,
+        aired,
+        title: info.title?.romaji || entry.slug,
+      });
+    }
+
+    await sleep(400);
+  }
+
+  return schedule;
+}
+
+async function applyAniListSchedule(schedule, { apply }) {
+  const summary = { inserted: 0, trimmed: 0, shows: 0, skipped: 0 };
+  if (!schedule.length) return summary;
+
+  // Refresh the stored counts: the provider pass above may already have added
+  // or trimmed rows for some of these shows.
+  const progress = await httpJson(`${base}/api/admin/import-episodes?key=${KEY}`);
+  const storedNow = progress.json?.animes || {};
+
+  for (const entry of schedule) {
+    const have = Number(storedNow[entry.id]?.maxNumber || 0);
+    if (have <= 0) {
+      summary.skipped += 1;
+      continue;
+    }
+
+    if (entry.aired > have) {
+      const add = entry.aired - have;
+      if (add > 50) {
+        summary.skipped += 1;
+        console.log(
+          `[AniList] ${entry.slug}: skipped — +${add} episodes (stored ${have}, aired ${entry.aired})`
+        );
+        continue;
+      }
+      console.log(
+        `[AniList] ${entry.slug}: +${add} episode(s) (stored ${have} -> ${entry.aired}, ${entry.title})`
+      );
+      if (apply) {
+        const indexes = [];
+        for (let number = have + 1; number <= entry.aired; number += 1) indexes.push(number);
+        const result = await httpJson(`${base}/api/admin/import-episodes?key=${KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ animeId: entry.id, indexes }),
+        });
+        if (!result.ok || !result.json?.success) {
+          summary.skipped += 1;
+          console.log(`  insert failed: ${result.json?.error || `status ${result.status}`}`);
+        } else {
+          summary.inserted += Number(result.json.inserted || 0);
+          if (Number(result.json.inserted || 0) > 0) summary.shows += 1;
+        }
+      }
+    } else if (
+      entry.aired < have &&
+      !slayerMap[entry.slug] &&
+      // Seeded rows are at most a cour behind. A larger difference can mean
+      // the catalogue numbers the show continuously while AniList restarts at
+      // one for the cour, so trimming would delete real episodes.
+      have - entry.aired <= 6
+    ) {
+      console.log(
+        `[AniList] ${entry.slug}: trim ${have - entry.aired} unaired (stored ${have} -> ${entry.aired}, ${entry.title})`
+      );
+      if (apply) {
+        const result = await httpJson(
+          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&slug=${encodeURIComponent(entry.slug)}&max=${entry.aired}`
+        );
+        if (!result.ok || !result.json?.success) {
+          summary.skipped += 1;
+          console.log(`  trim failed: ${result.json?.error || `status ${result.status}`}`);
+        } else {
+          summary.trimmed +=
+            Number(result.json.removed || 0) + Number(result.json.duplicates || 0);
+        }
+      }
+    } else {
+      summary.skipped += 1;
+    }
+  }
+
+  return summary;
+}
+
 async function main() {
   console.log(`Site: ${base}`);
   console.log(`${apply ? "APPLY" : "DRY-RUN"} mode`);
@@ -701,6 +877,17 @@ async function main() {
     return;
   }
 
+  // Fetch AniList once: its aired counts drive both the provider trim decision
+  // and the trailing-episode import below.
+  let anilistSchedule = [];
+  let airedBySlug = new Map();
+  if ((ongoing || latestMode) && !slugArg) {
+    console.log("\nFetching AniList broadcast schedule...");
+    anilistSchedule = await fetchAniListSchedule(storedMap);
+    airedBySlug = new Map(anilistSchedule.map((entry) => [entry.slug, entry.aired]));
+    console.log(`AniList shows with rows: ${anilistSchedule.length}`);
+  }
+
   let checked = 0;
   let updatedAnime = 0;
   let insertedEpisodes = 0;
@@ -778,18 +965,25 @@ async function main() {
     const slayerMax = indexes[indexes.length - 1];
     let storedMax = stored ? Number(stored.maxNumber) : 0;
 
+    // The provider is not always the whole schedule: it can be a week behind,
+    // while AniList already knows the episode aired. Keep any episode AniList
+    // confirms, even when the provider has not published it yet; otherwise this
+    // pass deletes the row the AniList pass just added.
+    const airedMax = airedBySlug.get(anime.slug) || 0;
+    const keepMax = Math.max(slayerMax, airedMax);
+
     // Legacy imports seeded rows up to the planned episode count, so `storedMax`
-    // can be larger than the provider's real list. Those rows are pages for
-    // episodes that never aired. Remove them, otherwise every new episode is
-    // treated as "already stored" and the sync inserts nothing. Only trim a
-    // contiguous list, and never a large drop that would suggest a bad mapping.
-    if (storedMax > slayerMax && slayerMax > 0) {
-      const extra = storedMax - slayerMax;
+    // can be larger than the real list. Those rows are pages for episodes that
+    // never aired. Remove them, otherwise every new episode is treated as
+    // "already stored" and the sync inserts nothing. Only trim a contiguous
+    // list, and never a large drop that would suggest a bad mapping.
+    if (storedMax > keepMax && keepMax > 0) {
+      const extra = storedMax - keepMax;
       const contiguous = indexes.every((value, index) => value === index + 1);
       if (!contiguous || extra > 60) {
         skipped += 1;
         console.log(
-          `[${checked}/${targets.length}] ${anime.slug}: skipped — stored ${storedMax} vs provider ${slayerMax} (unsafe to trim)`
+          `[${checked}/${targets.length}] ${anime.slug}: skipped — stored ${storedMax} vs provider ${slayerMax}/aired ${airedMax} (unsafe to trim)`
         );
         await sleep(delay);
         continue;
@@ -797,7 +991,7 @@ async function main() {
 
       if (apply) {
         const result = await httpJson(
-          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&slug=${encodeURIComponent(anime.slug)}&max=${slayerMax}`
+          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&slug=${encodeURIComponent(anime.slug)}&max=${keepMax}`
         );
         if (!result.ok || !result.json?.success) {
           failed += 1;
@@ -807,14 +1001,14 @@ async function main() {
         }
         trimmedEpisodes += Number(result.json.removed || 0) + Number(result.json.duplicates || 0);
         console.log(
-          `[${checked}/${targets.length}] ${anime.slug}: trimmed ${extra} unaired episode(s) (stored ${storedMax} -> ${slayerMax}, ${details.name})`
+          `[${checked}/${targets.length}] ${anime.slug}: trimmed ${extra} unaired episode(s) (stored ${storedMax} -> ${keepMax}, ${details.name})`
         );
       } else {
         console.log(
-          `[${checked}/${targets.length}] ${anime.slug}: would trim ${extra} unaired episode(s) (stored ${storedMax} -> ${slayerMax}, ${details.name})`
+          `[${checked}/${targets.length}] ${anime.slug}: would trim ${extra} unaired episode(s) (stored ${storedMax} -> ${keepMax}, ${details.name})`
         );
       }
-      storedMax = slayerMax;
+      storedMax = keepMax;
     }
 
     const newCount = indexes.filter((index) => index > storedMax).length;
@@ -872,6 +1066,17 @@ async function main() {
     }
 
     await sleep(delay);
+  }
+
+  // The provider list is not the whole schedule. Run the AniList pass on the
+  // timer's ongoing sync so late subbed releases and provider-less shows still
+  // get only episodes that have really aired.
+  let anilist = { inserted: 0, trimmed: 0, shows: 0, skipped: 0 };
+  if (ongoing && !slugArg) {
+    console.log("\n=== AniList schedule ===");
+    anilist = await applyAniListSchedule(anilistSchedule, { apply });
+    console.log(`AniList inserted:  ${anilist.inserted}`);
+    console.log(`AniList trimmed:   ${anilist.trimmed}`);
   }
 
   console.log("\n=== Summary ===");
