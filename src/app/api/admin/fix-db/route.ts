@@ -215,7 +215,7 @@ export async function GET(req: NextRequest) {
       for (const group of groups) {
         const rows = (await sql`
           SELECT a.id, a.slug, a.poster, a.banner, a.created_at,
-                 (SELECT COUNT(*)::int FROM episodes e WHERE e.anime_id = a.id) AS episodes
+                 (SELECT COUNT(DISTINCT e.number)::int FROM episodes e WHERE e.anime_id = a.id) AS episodes
           FROM animes a
           WHERE a.slug = ${group.slug}
           ORDER BY episodes DESC, a.created_at ASC, a.id ASC
@@ -283,7 +283,33 @@ export async function GET(req: NextRequest) {
           });
         }
 
+        // The merged row can itself contain the same episode twice (the old
+        // seeder plus a provider import). Keep the newest row per number so the
+        // episode list has one entry per episode.
+        if (apply && extras.length > 0) {
+          const removedDupes = (await sql`
+            DELETE FROM episodes e
+            USING episodes newer
+            WHERE e.anime_id = ${canonical.id}
+              AND newer.anime_id = e.anime_id
+              AND newer.number = e.number
+              AND (
+                newer.created_at > e.created_at
+                OR (newer.created_at = e.created_at AND newer.id > e.id)
+              )
+            RETURNING e.id
+          `) as Array<{ id: string }>;
+          entry.duplicates_removed = removedDupes.length;
+        }
+
         report.push(entry);
+      }
+
+      if (apply && report.length > 0) {
+        // Removed episode rows can leave server/download links behind when the
+        // foreign key was created without ON DELETE CASCADE on the old schema.
+        await sql`DELETE FROM episode_servers WHERE episode_id NOT IN (SELECT id FROM episodes)`;
+        await sql`DELETE FROM download_links WHERE episode_id NOT IN (SELECT id FROM episodes)`;
       }
 
       return NextResponse.json({
