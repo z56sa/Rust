@@ -533,9 +533,12 @@ async function createAnimeFromSlayer(entry) {
 // Restricted to shows that already have rows: the catalogue has thousands of
 // entries with no episodes, and mass-creating placeholder rows for those would
 // flood the site.
-async function fetchAniListSchedule(storedMap, slugById) {
+async function fetchAniListSchedule(storedMap, slugById, candidateIds) {
   const idBySlug = new Map();
   for (const [id, row] of Object.entries(storedMap || {})) {
+    // Only airing shows need a schedule. The catalogue has thousands of
+    // finished entries; querying every one rate-limits AniList and is useless.
+    if (candidateIds && !candidateIds.has(id)) continue;
     // IDs are not always `ani_wit_<slug>` (the merged catalogue also uses
     // `ani_kt_*`, `ani_mv_*`, …), so resolve the real slug from the anime list.
     const slug = slugById?.get(id) || id.replace(/^ani_wit_/, "");
@@ -569,19 +572,23 @@ async function fetchAniListSchedule(storedMap, slugById) {
 
   const entries = [...byMal.values()];
   const schedule = [];
-  for (let start = 0; start < entries.length; start += 50) {
-    const chunk = entries.slice(start, start + 50);
+  let complete = true;
+  // Smaller batches keep each AniList query fast; a 50-id page occasionally
+  // times out and a timeout must not be read as "this episode never aired".
+  for (let start = 0; start < entries.length; start += 25) {
+    const chunk = entries.slice(start, start + 25);
     const query =
-      `{ Page(perPage: 50) { media(idMal_in: [${chunk.map((entry) => entry.mal).join(",")}], type: ANIME) { ` +
+      `{ Page(perPage: 25) { media(idMal_in: [${chunk.map((entry) => entry.mal).join(",")}], type: ANIME) { ` +
       `idMal status episodes nextAiringEpisode { episode } title { romaji } } } }`;
     let media = [];
-    for (let attempt = 0; attempt < 4; attempt += 1) {
+    let chunkOk = false;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
       try {
         const res = await fetch("https://graphql.anilist.co", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query }),
-          signal: AbortSignal.timeout(30000),
+          signal: AbortSignal.timeout(45000),
         });
         if (res.status === 429) {
           await sleep(3000);
@@ -593,10 +600,19 @@ async function fetchAniListSchedule(storedMap, slugById) {
         }
         const json = await res.json();
         media = json?.data?.Page?.media || [];
+        chunkOk = true;
         break;
       } catch {
         await sleep(1500);
       }
+    }
+    // A failed chunk means we do not know the schedule for those shows. Never
+    // use a partial answer to decide that a stored episode did not air.
+    if (!chunkOk) {
+      complete = false;
+      console.log(
+        `[AniList] batch ${start}-${start + chunk.length} failed; trims disabled this run`
+      );
     }
 
     const infoByMal = new Map(media.map((item) => [Number(item.idMal), item]));
@@ -619,7 +635,7 @@ async function fetchAniListSchedule(storedMap, slugById) {
     await sleep(400);
   }
 
-  return schedule;
+  return { schedule, complete };
 }
 
 async function applyAniListSchedule(schedule, { apply }) {
@@ -882,15 +898,29 @@ async function main() {
   // Fetch AniList once: its aired counts drive both the provider trim decision
   // and the trailing-episode import below.
   let anilistSchedule = [];
+  let anilistComplete = true;
   let airedBySlug = new Map();
   if ((ongoing || latestMode) && !slugArg) {
     console.log("\nFetching AniList broadcast schedule...");
-    anilistSchedule = await fetchAniListSchedule(
+    const scheduleResult = await fetchAniListSchedule(
       storedMap,
-      new Map(animes.map((anime) => [anime.id, anime.slug]))
+      new Map(animes.map((anime) => [anime.id, anime.slug])),
+      new Set([
+        ...animes
+          .filter((anime) => anime.status === "مستمر")
+          .map((anime) => anime.id),
+        // The latest feed can include a show whose status field is stale, so
+        // always cover the shows this run is actually about to check.
+        ...targets.map((target) => target.anime.id),
+      ])
     );
+    anilistSchedule = scheduleResult.schedule;
+    anilistComplete = scheduleResult.complete;
     airedBySlug = new Map(anilistSchedule.map((entry) => [entry.slug, entry.aired]));
-    console.log(`AniList shows with rows: ${anilistSchedule.length}`);
+    console.log(
+      `AniList shows with rows: ${anilistSchedule.length}` +
+        (anilistComplete ? "" : " (incomplete — trims disabled this run)")
+    );
   }
 
   let checked = 0;
@@ -981,8 +1011,15 @@ async function main() {
     // can be larger than the real list. Those rows are pages for episodes that
     // never aired. Remove them, otherwise every new episode is treated as
     // "already stored" and the sync inserts nothing. Only trim a contiguous
-    // list, and never a large drop that would suggest a bad mapping.
-    if (storedMax > keepMax && keepMax > 0) {
+    // list, and never a large drop that would suggest a bad mapping. When the
+    // AniList schedule is incomplete, leave the rows alone: a transient API
+    // failure must not delete an episode that really aired.
+    if (!anilistComplete && storedMax > keepMax && keepMax > 0) {
+      skipped += 1;
+      console.log(
+        `[${checked}/${targets.length}] ${anime.slug}: kept ${storedMax} episode(s) — AniList schedule incomplete`
+      );
+    } else if (storedMax > keepMax && keepMax > 0) {
       const extra = storedMax - keepMax;
       const contiguous = indexes.every((value, index) => value === index + 1);
       if (!contiguous || extra > 60) {
