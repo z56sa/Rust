@@ -113,6 +113,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const animeId = String(body?.animeId || "");
     const updatedAt = typeof body?.updatedAt === "string" ? body.updatedAt : "";
+    // Backfilling a known gap: insert numbers below the current maximum too,
+    // but date them historically so they never appear as "latest episodes".
+    const fillGaps = body?.fillGaps === true;
     const indexes: number[] = Array.isArray(body?.indexes)
       ? body.indexes.map((value: unknown) => Number(value)).filter((value: number) => Number.isFinite(value) && value > 0)
       : [];
@@ -160,7 +163,7 @@ export async function POST(req: NextRequest) {
     const offset = stored.length ? maxReal - maxStored : 0;
 
     const newIndexes = [...new Set(indexes)]
-      .filter((index) => index > maxStored)
+      .filter((index) => index > 0 && (fillGaps || index > maxStored))
       .sort((a, b) => a - b);
 
     const today = new Date().toISOString().split("T")[0];
@@ -178,8 +181,9 @@ export async function POST(req: NextRequest) {
         releaseDate: today,
         duration: "24 دقيقة",
         // New rows must sort above older imports in the "latest episodes"
-        // section, which orders by created_at.
-        createdAt: nowIso,
+        // section, which orders by created_at. Backfilled gap rows are old
+        // episodes, so date them in the past instead.
+        createdAt: index > maxStored ? nowIso : "2020-01-01T00:00:00.000Z",
       }));
 
       const result = await db
