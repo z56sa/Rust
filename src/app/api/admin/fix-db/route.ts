@@ -140,14 +140,17 @@ export async function GET(req: NextRequest) {
     // can never play. Key-protected and limited to one explicit slug.
     if (action === "trim-episodes") {
       const slug = (searchParams.get("slug") || "").trim();
+      const animeIdArg = (searchParams.get("animeId") || "").trim();
       const max = Number(searchParams.get("max"));
-      if (!slug || !Number.isFinite(max)) {
+      if ((!slug && !animeIdArg) || !Number.isFinite(max)) {
         return NextResponse.json(
-          { success: false, error: "slug and a numeric max are required" },
+          { success: false, error: "slug/animeId and a numeric max are required" },
           { status: 400 }
         );
       }
-      const animes = (await sql`SELECT id, slug FROM animes WHERE slug = ${slug} LIMIT 1`) as Array<{
+      const animes = (animeIdArg
+        ? await sql`SELECT id, slug FROM animes WHERE id = ${animeIdArg} LIMIT 1`
+        : await sql`SELECT id, slug FROM animes WHERE slug = ${slug} LIMIT 1`) as Array<{
         id: string;
         slug: string;
       }>;
@@ -193,6 +196,102 @@ export async function GET(req: NextRequest) {
         removed: removed.length,
         duplicates: duplicates.length,
         episodes: removed,
+      });
+    }
+
+    // Older seeders created a second `animes` row for shows that already
+    // existed, so the same slug was stored twice with wildly different episode
+    // lists (Attack on Titan had 5 and 25, Black Clover 1 and 170). The site
+    // resolves a slug with LIMIT 1 and could serve the sparse copy, which is why
+    // whole seasons looked missing. Merge every duplicate into the row with the
+    // most episodes, move the episode rows over, then delete the extras.
+    if (action === "dedupe-animes") {
+      const groups = (await sql`
+        SELECT slug FROM animes GROUP BY slug HAVING COUNT(*) > 1
+      `) as Array<{ slug: string }>;
+      const apply = searchParams.get("apply") === "1";
+      const report: Array<Record<string, unknown>> = [];
+
+      for (const group of groups) {
+        const rows = (await sql`
+          SELECT a.id, a.slug, a.poster, a.banner, a.created_at,
+                 (SELECT COUNT(*)::int FROM episodes e WHERE e.anime_id = a.id) AS episodes
+          FROM animes a
+          WHERE a.slug = ${group.slug}
+          ORDER BY episodes DESC, a.created_at ASC, a.id ASC
+        `) as Array<{
+          id: string;
+          slug: string;
+          poster: string | null;
+          banner: string | null;
+          created_at: string | null;
+          episodes: number;
+        }>;
+
+        const canonical = rows[0];
+        const extras = rows.slice(1);
+        const entry: Record<string, unknown> = {
+          slug: group.slug,
+          canonical: { id: canonical.id, episodes: canonical.episodes },
+          merged: [] as Array<Record<string, unknown>>,
+        };
+
+        for (const extra of extras) {
+          let moved = 0;
+          if (apply) {
+            // Keep the canonical copy's own rows and pull in episode numbers it
+            // does not have yet. `number` is the identity users navigate by, so
+            // matching on it avoids duplicating an episode.
+            const movedRows = (await sql`
+              UPDATE episodes e
+              SET anime_id = ${canonical.id}
+              WHERE e.anime_id = ${extra.id}
+                AND NOT EXISTS (
+                  SELECT 1 FROM episodes x
+                  WHERE x.anime_id = ${canonical.id} AND x.number = e.number
+                )
+              RETURNING e.id
+            `) as Array<{ id: string }>;
+            moved = movedRows.length;
+
+            await sql`DELETE FROM episodes WHERE anime_id = ${extra.id}`;
+            await sql`UPDATE user_lists SET anime_id = ${canonical.id} WHERE anime_id = ${extra.id}`;
+            // Prefer a real https cover if the canonical row was seeded with a
+            // placeholder and the duplicate has official art.
+            await sql`
+              UPDATE animes SET
+                poster = CASE
+                  WHEN (poster IS NULL OR poster = '' OR poster NOT LIKE 'https://%')
+                       AND ${extra.poster} LIKE 'https://%' THEN ${extra.poster}
+                  ELSE poster END,
+                banner = CASE
+                  WHEN (banner IS NULL OR banner = '' OR banner NOT LIKE 'https://%')
+                       AND ${extra.banner} LIKE 'https://%' THEN ${extra.banner}
+                  ELSE banner END,
+                total_episodes = CASE
+                  WHEN (total_episodes IS NULL OR total_episodes IN ('', '?'))
+                       AND ${extra.episodes} > 0 THEN ${String(extra.episodes)}
+                  ELSE total_episodes END
+              WHERE id = ${canonical.id}
+            `;
+            await sql`DELETE FROM animes WHERE id = ${extra.id}`;
+          }
+          (entry.merged as Array<Record<string, unknown>>).push({
+            id: extra.id,
+            episodes: extra.episodes,
+            moved,
+          });
+        }
+
+        report.push(entry);
+      }
+
+      return NextResponse.json({
+        success: true,
+        action,
+        apply,
+        groups: report.length,
+        report,
       });
     }
 

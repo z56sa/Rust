@@ -677,7 +677,7 @@ async function applyAniListSchedule(schedule, { apply }) {
       );
       if (apply) {
         const result = await httpJson(
-          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&slug=${encodeURIComponent(entry.slug)}&max=${entry.aired}`
+          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&animeId=${encodeURIComponent(entry.id)}&slug=${encodeURIComponent(entry.slug)}&max=${entry.aired}`
         );
         if (!result.ok || !result.json?.success) {
           summary.skipped += 1;
@@ -991,7 +991,7 @@ async function main() {
 
       if (apply) {
         const result = await httpJson(
-          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&slug=${encodeURIComponent(anime.slug)}&max=${keepMax}`
+          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&animeId=${encodeURIComponent(anime.id)}&slug=${encodeURIComponent(anime.slug)}&max=${keepMax}`
         );
         if (!result.ok || !result.json?.success) {
           failed += 1;
