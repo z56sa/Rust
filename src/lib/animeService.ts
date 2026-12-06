@@ -382,6 +382,7 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
 
     if (episodeList && episodeList.length > 0) {
       const seen = new Set<string>();
+      const seenShows = new Set<string>();
       const formatted: any[] = [];
 
       for (const row of episodeList) {
@@ -389,6 +390,11 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
         const key = `${row.anime.id}:${realNumber}`;
         if (seen.has(key)) continue;
         seen.add(key);
+
+        // One card per show: a batch import can add a dozen episodes at once,
+        // and without this the whole section fills with the same anime.
+        if (seenShows.has(row.anime.id)) continue;
+        seenShows.add(row.anime.id);
 
         formatted.push({
           anime: {

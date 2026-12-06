@@ -4,6 +4,21 @@ import { animes, episodes } from "@/db/schema";
 import { and, eq, like, sql } from "drizzle-orm";
 import { parseEpisodeNumber } from "@/lib/episodeNumber";
 
+// Anime Slayer reports timestamps as "2026-12-05  21:28:12" (two spaces), which
+// Date.parse does not accept verbatim. Normalise before comparing.
+function parseSlayerTime(value: string): number {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return 0;
+  const parsed = Date.parse(trimmed.replace(/\s+/g, "T"));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function parseStoredTime(value: unknown): number {
+  if (!value) return 0;
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -84,8 +99,11 @@ export async function DELETE(req: NextRequest) {
 }
 
 // POST /api/admin/import-episodes?key=...
-// Body: { animeId: string, indexes: number[] }
-// Inserts the Anime Slayer episodes that are newer than the stored ones.
+// Body: { animeId: string, indexes: number[], updatedAt?: string }
+// Inserts the Anime Slayer episodes that are newer than the stored ones. When
+// `updatedAt` (the provider's own "anime updated at" timestamp) is sent, the
+// newest episode row is refreshed if it was seeded before the episode actually
+// aired, so the homepage "latest episodes" feed can show it.
 export async function POST(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -94,6 +112,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const animeId = String(body?.animeId || "");
+    const updatedAt = typeof body?.updatedAt === "string" ? body.updatedAt : "";
     const indexes: number[] = Array.isArray(body?.indexes)
       ? body.indexes.map((value: unknown) => Number(value)).filter((value: number) => Number.isFinite(value) && value > 0)
       : [];
@@ -144,17 +163,6 @@ export async function POST(req: NextRequest) {
       .filter((index) => index > maxStored)
       .sort((a, b) => a - b);
 
-    if (newIndexes.length === 0) {
-      return NextResponse.json({
-        success: true,
-        anime: anime.slug,
-        inserted: 0,
-        skipped: indexes.length,
-        maxStored,
-        offset,
-      });
-    }
-
     const today = new Date().toISOString().split("T")[0];
     const nowIso = new Date().toISOString();
     let inserted = 0;
@@ -183,11 +191,41 @@ export async function POST(req: NextRequest) {
       inserted += result.length;
     }
 
+    // Older catalogue imports seeded rows up to the planned episode count. Once
+    // such an episode really airs, the provider bumps `anime_updated_at`, but the
+    // stored row still carries its old creation date, so it never appears in the
+    // "latest episodes" feed. Refresh just that newest row.
+    const providerMax = Math.max(...indexes);
+    const providerUpdated = parseSlayerTime(updatedAt);
+    let refreshed = false;
+
+    if (providerUpdated > 0) {
+      const newest = await db
+        .select({ id: episodes.id, createdAt: episodes.createdAt })
+        .from(episodes)
+        .where(
+          and(eq(episodes.animeId, animeId), eq(episodes.number, providerMax))
+        )
+        .limit(1);
+
+      if (
+        newest.length > 0 &&
+        parseStoredTime(newest[0].createdAt) < providerUpdated
+      ) {
+        await db
+          .update(episodes)
+          .set({ createdAt: nowIso, releaseDate: today })
+          .where(eq(episodes.id, newest[0].id));
+        refreshed = true;
+      }
+    }
+
     return NextResponse.json({
       success: true,
       anime: anime.slug,
       inserted,
       skipped: indexes.length - inserted,
+      refreshed,
       maxStored,
       offset,
     });

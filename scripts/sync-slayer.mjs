@@ -157,7 +157,11 @@ async function fetchSlayerEpisodes(animeId) {
       .filter((value) => Number.isFinite(value) && value > 0)
   )].sort((a, b) => a - b);
 
-  return { name: json.response?.anime_name || "", indexes };
+  return {
+    name: json.response?.anime_name || "",
+    indexes,
+    updatedAt: json.response?.anime_updated_at || "",
+  };
 }
 
 // Counts how many words the slug and the provider title share. Tokens are
@@ -503,7 +507,7 @@ async function createAnimeFromSlayer(entry) {
   console.log(`  created catalogue entry: ${name} (${slug}, ${indexes.length} episodes)`);
   return {
     anime: { id: result.json.id, slug, title: name, type, status: airing ? "مستمر" : "مكتمل" },
-    details: { name, indexes },
+    details: { name, indexes, updatedAt: entry.anime_updated_at || "" },
   };
 }
 
@@ -677,6 +681,8 @@ async function main() {
   let checked = 0;
   let updatedAnime = 0;
   let insertedEpisodes = 0;
+  let refreshedEpisodes = 0;
+  let trimmedEpisodes = 0;
   let failed = 0;
   let skipped = 0;
 
@@ -726,38 +732,84 @@ async function main() {
     }
 
     const slayerMax = indexes[indexes.length - 1];
+    let storedMax = stored ? Number(stored.maxNumber) : 0;
 
-    if (stored && slayerMax <= stored.maxNumber) {
-      await sleep(delay);
-      continue;
+    // Legacy imports seeded rows up to the planned episode count, so `storedMax`
+    // can be larger than the provider's real list. Those rows are pages for
+    // episodes that never aired. Remove them, otherwise every new episode is
+    // treated as "already stored" and the sync inserts nothing. Only trim a
+    // contiguous list, and never a large drop that would suggest a bad mapping.
+    if (storedMax > slayerMax && slayerMax > 0) {
+      const extra = storedMax - slayerMax;
+      const contiguous = indexes.every((value, index) => value === index + 1);
+      if (!contiguous || extra > 60) {
+        skipped += 1;
+        console.log(
+          `[${checked}/${targets.length}] ${anime.slug}: skipped — stored ${storedMax} vs provider ${slayerMax} (unsafe to trim)`
+        );
+        await sleep(delay);
+        continue;
+      }
+
+      if (apply) {
+        const result = await httpJson(
+          `${base}/api/admin/fix-db?key=${KEY}&action=trim-episodes&slug=${encodeURIComponent(anime.slug)}&max=${slayerMax}`
+        );
+        if (!result.ok || !result.json?.success) {
+          failed += 1;
+          console.log(`  trim failed: ${result.json?.error || `status ${result.status}`}`);
+          await sleep(delay);
+          continue;
+        }
+        trimmedEpisodes += Number(result.json.removed || 0) + Number(result.json.duplicates || 0);
+        console.log(
+          `[${checked}/${targets.length}] ${anime.slug}: trimmed ${extra} unaired episode(s) (stored ${storedMax} -> ${slayerMax}, ${details.name})`
+        );
+      } else {
+        console.log(
+          `[${checked}/${targets.length}] ${anime.slug}: would trim ${extra} unaired episode(s) (stored ${storedMax} -> ${slayerMax}, ${details.name})`
+        );
+      }
+      storedMax = slayerMax;
     }
 
-    const newCount = stored
-      ? indexes.filter((index) => index > stored.maxNumber).length
-      : indexes.length;
+    const newCount = indexes.filter((index) => index > storedMax).length;
 
     if (newCount > maxNew) {
       skipped += 1;
       console.log(
         `[${checked}/${targets.length}] ${anime.slug}: skipped — +${newCount} episodes exceeds --max-new=${maxNew} ` +
-          `(stored ${stored ? stored.maxNumber : 0}, slayer ${slayerMax}, ${details.name})`
+          `(stored ${storedMax}, slayer ${slayerMax}, ${details.name})`
       );
+      await sleep(delay);
+      continue;
+    }
+
+    // On the latest pass the provider tells us the show was updated. Even when
+    // the newest episode already exists as a seeded row, send that timestamp so
+    // the API can refresh the row and surface it in "latest episodes".
+    const reportUpdate = latestMode && Boolean(details.updatedAt);
+
+    if (newCount === 0 && !reportUpdate) {
       await sleep(delay);
       continue;
     }
 
     console.log(
       `[${checked}/${targets.length}] ${anime.slug}: +${newCount} episode(s) ` +
-        `(stored ${stored ? stored.maxNumber : 0}, slayer ${slayerMax})`
+        `(stored ${storedMax}, slayer ${slayerMax})`
     );
 
     if (apply) {
+      const payload = { animeId: anime.id, indexes };
+      if (reportUpdate) payload.updatedAt = details.updatedAt;
+
       const result = await httpJson(
         `${base}/api/admin/import-episodes?key=${KEY}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ animeId: anime.id, indexes }),
+          body: JSON.stringify(payload),
         }
       );
 
@@ -767,7 +819,11 @@ async function main() {
       } else {
         if (result.json.inserted > 0) updatedAnime += 1;
         insertedEpisodes += result.json.inserted || 0;
-        console.log(`  inserted ${result.json.inserted}`);
+        if (result.json.refreshed) refreshedEpisodes += 1;
+        console.log(
+          `  inserted ${result.json.inserted}` +
+            (result.json.refreshed ? ", refreshed latest episode" : "")
+        );
       }
     }
 
@@ -778,6 +834,8 @@ async function main() {
   console.log(`Anime checked:     ${checked}`);
   console.log(`Anime updated:     ${updatedAnime}`);
   console.log(`Episodes inserted: ${insertedEpisodes}`);
+  console.log(`Latest refreshed:  ${refreshedEpisodes}`);
+  console.log(`Unaired trimmed:   ${trimmedEpisodes}`);
   console.log(`Skipped:           ${skipped}`);
   console.log(`Failures:          ${failed}`);
   if (!apply) console.log("\nDry-run only. Re-run with --apply to write the changes.");
