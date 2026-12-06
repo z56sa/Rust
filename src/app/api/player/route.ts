@@ -478,6 +478,19 @@ async function resolveSlayerStream(
     const seasonCompatible = (name: string, year: number): boolean => {
       const got = seasonKey(name);
       if (got === wantedSeason) return true;
+      // Some providers keep one entry for the whole season ("… Second Season")
+      // while the catalogue names a specific cour ("…-second-season-cour-2").
+      // Accept that only when the season number matches and the provider has no
+      // cour marker; two different cour markers still mean different entries.
+      const baseOf = (key: string) => key.replace(/c\d+$/, "");
+      if (
+        /c\d+$/.test(wantedSeason) &&
+        !/c\d+$/.test(got) &&
+        baseOf(got) !== "" &&
+        baseOf(got) === baseOf(wantedSeason)
+      ) {
+        return true;
+      }
       return (
         got === "" &&
         wantedSeason !== "" &&
