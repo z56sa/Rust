@@ -305,11 +305,14 @@ export async function GET(req: NextRequest) {
         report.push(entry);
       }
 
-      if (apply && report.length > 0) {
+      if (apply) {
         // Removed episode rows can leave server/download links behind when the
         // foreign key was created without ON DELETE CASCADE on the old schema.
         await sql`DELETE FROM episode_servers WHERE episode_id NOT IN (SELECT id FROM episodes)`;
         await sql`DELETE FROM download_links WHERE episode_id NOT IN (SELECT id FROM episodes)`;
+        // Enforce one row per slug so a future import cannot recreate the
+        // duplicate-row problem this action just cleaned up.
+        await sql`CREATE UNIQUE INDEX IF NOT EXISTS animes_slug_uniq ON animes (slug)`;
       }
 
       return NextResponse.json({
