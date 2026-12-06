@@ -105,6 +105,83 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // Lists the stored episode rows for one show, with server counts, so a bad
+    // import can be verified before anything is removed.
+    if (action === "episodes-audit") {
+      const slug = (searchParams.get("slug") || "").trim();
+      if (!slug) {
+        return NextResponse.json({ success: false, error: "slug is required" }, { status: 400 });
+      }
+      const animes = (await sql`
+        SELECT id, slug, title, type, status, total_episodes
+        FROM animes WHERE slug = ${slug} LIMIT 1
+      `) as Array<Record<string, unknown>>;
+      if (animes.length === 0) {
+        return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+      }
+      const rows = (await sql`
+        SELECT e.id, e.number, e.title, e.created_at, e.thumbnail,
+               (SELECT COUNT(*)::int FROM episode_servers s WHERE s.episode_id = e.id) AS servers
+        FROM episodes e
+        WHERE e.anime_id = ${animes[0].id as string}
+        ORDER BY e.number
+      `) as Array<Record<string, unknown>>;
+      return NextResponse.json({
+        success: true,
+        action,
+        anime: animes[0],
+        count: rows.length,
+        episodes: rows,
+      });
+    }
+
+    // Removes episode rows above the highest episode the provider actually has.
+    // Old imports used to create pages for planned-but-unaired episodes, which
+    // can never play. Key-protected and limited to one explicit slug.
+    if (action === "trim-episodes") {
+      const slug = (searchParams.get("slug") || "").trim();
+      const max = Number(searchParams.get("max"));
+      if (!slug || !Number.isFinite(max)) {
+        return NextResponse.json(
+          { success: false, error: "slug and a numeric max are required" },
+          { status: 400 }
+        );
+      }
+      const animes = (await sql`SELECT id, slug FROM animes WHERE slug = ${slug} LIMIT 1`) as Array<{
+        id: string;
+        slug: string;
+      }>;
+      if (animes.length === 0) {
+        return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+      }
+      const animeId = animes[0].id;
+      await sql`
+        DELETE FROM episode_servers
+        WHERE episode_id IN (
+          SELECT id FROM episodes WHERE anime_id = ${animeId} AND number > ${max}
+        )
+      `;
+      await sql`
+        DELETE FROM download_links
+        WHERE episode_id IN (
+          SELECT id FROM episodes WHERE anime_id = ${animeId} AND number > ${max}
+        )
+      `;
+      const removed = (await sql`
+        DELETE FROM episodes
+        WHERE anime_id = ${animeId} AND number > ${max}
+        RETURNING id, number, title
+      `) as Array<Record<string, unknown>>;
+      return NextResponse.json({
+        success: true,
+        action,
+        slug: animes[0].slug,
+        max,
+        removed: removed.length,
+        episodes: removed,
+      });
+    }
+
     // Copies the curated AniList/MAL map into the database so every row stores
     // an official https cover instead of a frame or a placeholder.
     if (action === "sync-poster-map") {
