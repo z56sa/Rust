@@ -533,10 +533,12 @@ async function createAnimeFromSlayer(entry) {
 // Restricted to shows that already have rows: the catalogue has thousands of
 // entries with no episodes, and mass-creating placeholder rows for those would
 // flood the site.
-async function fetchAniListSchedule(storedMap) {
+async function fetchAniListSchedule(storedMap, slugById) {
   const idBySlug = new Map();
   for (const [id, row] of Object.entries(storedMap || {})) {
-    const slug = id.replace(/^ani_wit_/, "");
+    // IDs are not always `ani_wit_<slug>` (the merged catalogue also uses
+    // `ani_kt_*`, `ani_mv_*`, …), so resolve the real slug from the anime list.
+    const slug = slugById?.get(id) || id.replace(/^ani_wit_/, "");
     const have = Number(row?.maxNumber || 0);
     if (!slug || have <= 0) continue;
     const current = idBySlug.get(slug);
@@ -883,7 +885,10 @@ async function main() {
   let airedBySlug = new Map();
   if ((ongoing || latestMode) && !slugArg) {
     console.log("\nFetching AniList broadcast schedule...");
-    anilistSchedule = await fetchAniListSchedule(storedMap);
+    anilistSchedule = await fetchAniListSchedule(
+      storedMap,
+      new Map(animes.map((anime) => [anime.id, anime.slug]))
+    );
     airedBySlug = new Map(anilistSchedule.map((entry) => [entry.slug, entry.aired]));
     console.log(`AniList shows with rows: ${anilistSchedule.length}`);
   }
