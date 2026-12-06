@@ -92,6 +92,9 @@ if (!slugArg && !all && !unmapped && !ongoing && !latestMode) {
 const slayerMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/animeSlayerMap.json"), "utf8")
 );
+// Slugs whose mapping came from the runtime store (already validated by the
+// season-aware latest matcher), not from the bundled JSON.
+const runtimeMapped = new Set();
 const romajiMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/animeRomajiMap.json"), "utf8")
 );
@@ -268,7 +271,12 @@ async function resolveSlayer(anime, { strict = false } = {}) {
   if (mappedId) {
     try {
       const details = await fetchSlayerEpisodes(mappedId);
-      if (details.indexes.length > 0 && tokenOverlap(anime.slug, details.name) > 0) {
+      // Runtime mappings were written only after a season-aware feed match, so
+      // they do not need the loose token check (it fails for titles like
+      // "Ao Ashi" vs the slug "aoashi-season-2"). A stale bundled mapping still
+      // has to prove it belongs to this show.
+      const trusted = runtimeMapped.has(anime.slug);
+      if (details.indexes.length > 0 && (trusted || tokenOverlap(anime.slug, details.name) > 0)) {
         return { id: mappedId, ...details, source: "map" };
       }
     } catch {
@@ -538,6 +546,7 @@ async function main() {
     for (const [slug, id] of Object.entries(runtimeMap)) {
       if (!slayerMap[slug] && /^\d{1,10}$/.test(String(id))) {
         slayerMap[slug] = String(id);
+        runtimeMapped.add(slug);
       }
     }
   } catch {
