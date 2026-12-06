@@ -530,6 +530,20 @@ async function main() {
 
   const storedMap = progressRes.json.animes || {};
 
+  // Mappings discovered on previous runs live in the database so they survive
+  // without a redeploy. Merge them into the bundled map for this run.
+  try {
+    const runtimeMapRes = await httpJson(`${base}/api/admin/slayer-map`);
+    const runtimeMap = runtimeMapRes.ok ? runtimeMapRes.json?.map || {} : {};
+    for (const [slug, id] of Object.entries(runtimeMap)) {
+      if (!slayerMap[slug] && /^\d{1,10}$/.test(String(id))) {
+        slayerMap[slug] = String(id);
+      }
+    }
+  } catch {
+    // Older deployments may not expose the endpoint yet; continue with the file.
+  }
+
   // The catalog contains a few duplicate slug rows imported from different
   // sources. Keep one row per slug (the one with the most stored episodes) so a
   // scheduled run does not insert the same episodes into several copies.
@@ -729,6 +743,27 @@ async function main() {
       );
       await sleep(delay);
       continue;
+    }
+
+    // Remember the provider id for shows discovered through the latest feed or
+    // a strong title match. The player then resolves them directly instead of
+    // relying on a loose search (which used to fall back to MultiEmbed for
+    // titles like "Aoashi Season 2").
+    const resolvedId = String(details.id || target.slayerId || "");
+    const trustedMapping =
+      Boolean(target.slayerId) ||
+      (details.name ? isStrongMatch(anime.slug, details.name) : false);
+
+    if (apply && resolvedId && trustedMapping && !slayerMap[anime.slug]) {
+      const saved = await httpJson(`${base}/api/admin/slayer-map?key=${KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: anime.slug, id: resolvedId }),
+      });
+      if (saved.ok && saved.json?.success) {
+        slayerMap[anime.slug] = resolvedId;
+        console.log(`  saved mapping ${anime.slug} -> ${resolvedId}`);
+      }
     }
 
     const slayerMax = indexes[indexes.length - 1];

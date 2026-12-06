@@ -52,6 +52,33 @@ async function getSlayerBase(): Promise<string> {
   return base;
 }
 
+// Mappings discovered by the sync script are stored in `app_settings` instead of
+// animeSlayerMap.json, so a newly airing show can start playing immediately
+// without waiting for a redeploy. Cache for a minute like the relay URL.
+const RUNTIME_MAP_KEY = "slayer_anime_map";
+let runtimeMapCache: { map: Record<string, string>; at: number } | null = null;
+
+async function getRuntimeSlayerMap(): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (runtimeMapCache && now - runtimeMapCache.at < 60_000) return runtimeMapCache.map;
+
+  let map: Record<string, string> = runtimeMapCache?.map || {};
+  try {
+    const rows = await client`SELECT value FROM app_settings WHERE key = ${RUNTIME_MAP_KEY}`;
+    if (rows?.[0]?.value) {
+      const parsed = JSON.parse(String(rows[0].value));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        map = parsed as Record<string, string>;
+      }
+    }
+  } catch {
+    // app_settings may not exist yet; the bundled map still works.
+  }
+
+  runtimeMapCache = { map, at: now };
+  return map;
+}
+
 const SLAYER_HEADERS = {
   "Client-Id": SLAYER_CLIENT_ID,
   "Client-Secret": SLAYER_CLIENT_SECRET,
@@ -330,11 +357,11 @@ function formatsCompatible(wanted: string, got: string): boolean {
   return got === "tv" || got === "ona";
 }
 
-function mapLookup(slug: string): string | undefined {
+function mapLookup(slug: string, extra?: Record<string, string>): string | undefined {
   // "wo" and "o" are the same Japanese particle, and database slugs switch
   // between them ("…deai-o-motomeru…" vs "…deai-wo-motomeru…").
   for (const key of [slug, slug.replace(/-wo-/g, "-o-"), slug.replace(/-o-/g, "-wo-")]) {
-    const id = SLAYER_ANIME_MAP[key];
+    const id = extra?.[key] || SLAYER_ANIME_MAP[key];
     if (id) return id;
   }
   return undefined;
@@ -382,7 +409,10 @@ async function resolveSlayerStream(
   console.log(`[Slayer] Starting resolution: slug=${slug} ep=${epNum} base=${base}`);
 
   try {
-    let slayerAnimeId = mapLookup(slug) || (baseSlug !== slug ? mapLookup(baseSlug) : undefined);
+    const runtimeMap = await getRuntimeSlayerMap();
+    let slayerAnimeId =
+      mapLookup(slug, runtimeMap) ||
+      (baseSlug !== slug ? mapLookup(baseSlug, runtimeMap) : undefined);
     let foundDynamically = false;
     let relaxedAccept = false;
     console.log(`[Slayer] Direct map lookup: slayerAnimeId=${slayerAnimeId ?? "NOT FOUND"}`);
