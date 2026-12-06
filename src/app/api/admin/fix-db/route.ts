@@ -155,29 +155,43 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
       }
       const animeId = animes[0].id;
-      await sql`
-        DELETE FROM episode_servers
-        WHERE episode_id IN (
-          SELECT id FROM episodes WHERE anime_id = ${animeId} AND number > ${max}
-        )
-      `;
-      await sql`
-        DELETE FROM download_links
-        WHERE episode_id IN (
-          SELECT id FROM episodes WHERE anime_id = ${animeId} AND number > ${max}
-        )
-      `;
       const removed = (await sql`
         DELETE FROM episodes
         WHERE anime_id = ${animeId} AND number > ${max}
         RETURNING id, number, title
       `) as Array<Record<string, unknown>>;
+      // Older imports sometimes stored the same episode twice (the initial
+      // seed plus a later provider import). Keep the newest row per number.
+      const duplicates = (await sql`
+        DELETE FROM episodes e
+        USING episodes newer
+        WHERE e.anime_id = ${animeId}
+          AND newer.anime_id = e.anime_id
+          AND newer.number = e.number
+          AND e.number <= ${max}
+          AND (
+            newer.created_at > e.created_at
+            OR (newer.created_at = e.created_at AND newer.id > e.id)
+          )
+        RETURNING e.id, e.number, e.title
+      `) as Array<Record<string, unknown>>;
+      // Drop any server/download rows left behind for removed episodes, even
+      // if the foreign-key cascade was not created on an older database.
+      await sql`
+        DELETE FROM episode_servers
+        WHERE episode_id NOT IN (SELECT id FROM episodes WHERE anime_id = ${animeId})
+      `;
+      await sql`
+        DELETE FROM download_links
+        WHERE episode_id NOT IN (SELECT id FROM episodes WHERE anime_id = ${animeId})
+      `;
       return NextResponse.json({
         success: true,
         action,
         slug: animes[0].slug,
         max,
         removed: removed.length,
+        duplicates: duplicates.length,
         episodes: removed,
       });
     }
