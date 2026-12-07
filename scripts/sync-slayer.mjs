@@ -105,6 +105,48 @@ const romajiMap = JSON.parse(
 const malMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/animeMalMap.json"), "utf8")
 );
+// Hand-written Arabic titles/synopses for the hero strip, keyed by slug. The
+// relay reuses these when a show is picked; unknown shows get a generic line.
+const heroMeta = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "src/data/witHeroSlides.json"), "utf8")
+);
+const heroMetaBySlug = new Map(heroMeta.map((slide) => [slide.slug, slide]));
+
+// Ordered preference for the hero strip: recognised, currently-airing shows
+// first. Anything else is filled from AniList popularity.
+const HERO_PRIORITY = [
+  "one-piece",
+  "detective-conan",
+  "black-clover-2nd-season",
+  "kusuriya-no-hitorigoto-3rd-season-cour-1",
+  "ao-no-hako-season-2",
+  "tensei-shitara-ken-deshita-ii",
+  "hotaru-no-yomeiri",
+  "aoashi-season-2",
+  "tempal-item-no-chikara",
+  "koori-no-jouheki-2nd-season",
+];
+
+const GENRE_AR = new Map([
+  ["Action", "أكشن"],
+  ["Adventure", "مغامرة"],
+  ["Comedy", "كوميديا"],
+  ["Drama", "دراما"],
+  ["Fantasy", "فانتازيا"],
+  ["Mystery", "غموض"],
+  ["Romance", "رومانسي"],
+  ["Sci-Fi", "خيال علمي"],
+  ["Slice of Life", "شرائح من الحياة"],
+  ["Sports", "رياضة"],
+  ["Supernatural", "خارق للطبيعة"],
+  ["Thriller", "إثارة"],
+  ["Horror", "رعب"],
+  ["Music", "موسيقى"],
+  ["Mecha", "ميكا"],
+  ["Psychological", "نفسي"],
+  ["School", "مدرسي"],
+  ["Ecchi", "إيتشي"],
+]);
 
 function storedMaxOf(storedMap, anime) {
   return Number(storedMap[anime.id]?.maxNumber || 0);
@@ -579,7 +621,8 @@ async function fetchAniListSchedule(storedMap, slugById, candidateIds) {
     const chunk = entries.slice(start, start + 25);
     const query =
       `{ Page(perPage: 25) { media(idMal_in: [${chunk.map((entry) => entry.mal).join(",")}], type: ANIME) { ` +
-      `idMal status episodes nextAiringEpisode { episode } title { romaji } } } }`;
+      `idMal status episodes nextAiringEpisode { episode } popularity averageScore ` +
+      `bannerImage coverImage { extraLarge } genres startDate { year } title { romaji english } } } }`;
     let media = [];
     let chunkOk = false;
     for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -629,6 +672,13 @@ async function fetchAniListSchedule(storedMap, slugById, candidateIds) {
         have: entry.have,
         aired,
         title: info.title?.romaji || entry.slug,
+        popularity: Number(info.popularity) || 0,
+        score: Number(info.averageScore) || 0,
+        banner: info.bannerImage || null,
+        cover: info.coverImage?.extraLarge || null,
+        genres: Array.isArray(info.genres) ? info.genres : [],
+        year: Number(info.startDate?.year) || 0,
+        episodes: Number(info.episodes) || 0,
       });
     }
 
@@ -711,6 +761,83 @@ async function applyAniListSchedule(schedule, { apply }) {
   }
 
   return summary;
+}
+
+// Publish the top currently-airing shows to the homepage hero strip. Only
+// shows AniList reports as RELEASING this run are eligible, so a finished
+// series can never stay in the strip. Known shows come first (with their
+// hand-written Arabic copy); the rest are ranked by AniList popularity.
+function episodeLabel(count) {
+  if (count === 1) return "حلقة واحدة";
+  if (count === 2) return "حلقتان";
+  if (count >= 3 && count <= 10) return `${count} حلقات`;
+  return `${count} حلقة`;
+}
+
+function buildHeroSlides(schedule, animeBySlug, limit = 6) {
+  const seen = new Set();
+  const candidates = [];
+  for (const entry of schedule) {
+    if (seen.has(entry.slug)) continue;
+    const anime = animeBySlug.get(entry.slug);
+    const banner = entry.banner || anime?.banner || "";
+    if (!/^https:\/\//.test(banner)) continue;
+    seen.add(entry.slug);
+    const meta = heroMetaBySlug.get(entry.slug);
+    const priority = HERO_PRIORITY.indexOf(entry.slug);
+    const genres = (entry.genres || [])
+      .map((genre) => GENRE_AR.get(genre) || genre)
+      .filter(Boolean)
+      .join("، ");
+    candidates.push({
+      priority: priority === -1 ? Number.MAX_SAFE_INTEGER : priority,
+      popularity: entry.popularity || 0,
+      slide: {
+        title: meta?.title || entry.title,
+        fullTitle: meta?.fullTitle || entry.title,
+        slug: entry.slug,
+        banner,
+        type: meta?.type || "TV",
+        rating:
+          meta?.rating ||
+          (entry.score ? Number((entry.score / 10).toFixed(1)) : 0),
+        year: entry.year || anime?.releaseYear || 0,
+        episodes: `+${episodeLabel(entry.aired)}`,
+        status: "مستمر",
+        genres: meta?.genres || genres,
+        synopsis:
+          meta?.synopsis ||
+          `متابعة أحدث حلقات ${entry.title} المترجمة أولاً بأول.`,
+      },
+    });
+  }
+  candidates.sort(
+    (a, b) => a.priority - b.priority || b.popularity - a.popularity
+  );
+  return candidates.slice(0, limit).map((candidate, index) => ({
+    index: index + 1,
+    ...candidate.slide,
+  }));
+}
+
+async function publishHeroSlides(schedule, animeBySlug, { apply }) {
+  if (!schedule.length) return 0;
+  const slides = buildHeroSlides(schedule, animeBySlug);
+  if (!slides.length) return 0;
+  console.log(
+    `[Hero] ${slides.length} slide(s): ${slides.map((slide) => slide.slug).join(", ")}`
+  );
+  if (!apply) return 0;
+  const result = await httpJson(`${base}/api/admin/hero-slides?key=${KEY}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slides }),
+  });
+  if (!result.ok || !result.json?.success) {
+    console.log(`  hero publish failed: ${result.json?.error || `status ${result.status}`}`);
+    return 0;
+  }
+  return Number(result.json.count || slides.length);
 }
 
 async function main() {
@@ -1119,6 +1246,17 @@ async function main() {
     anilist = await applyAniListSchedule(anilistSchedule, { apply });
     console.log(`AniList inserted:  ${anilist.inserted}`);
     console.log(`AniList trimmed:   ${anilist.trimmed}`);
+  }
+
+  // Keep the hero strip on currently-airing shows only.
+  if (anilistSchedule.length > 0 && !slugArg) {
+    console.log("\n=== Hero slides ===");
+    const published = await publishHeroSlides(
+      anilistSchedule,
+      new Map(animes.map((anime) => [anime.slug, anime])),
+      { apply }
+    );
+    if (published) console.log(`Hero slides published: ${published}`);
   }
 
   console.log("\n=== Summary ===");

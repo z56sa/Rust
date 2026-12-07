@@ -8,11 +8,11 @@ import {
   getTopWatchedAnimes,
   getLatestMovies,
   getTopWatchedMovies,
+  getHeroSlides,
 } from "@/lib/animeService";
 import { EpisodeCard } from "@/components/AnimeCard";
 import { Star, ChevronLeft, ChevronRight, Film, Clock, Play } from "lucide-react";
 import { Anime } from "@/data/animeData";
-import witHeroSlides from "@/data/witHeroSlides.json";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ContinueWatching } from "@/components/ContinueWatching";
 import { RankedSliderSection } from "@/components/RankedSliderSection";
@@ -28,6 +28,7 @@ export default async function Home() {
     topWatchedAnimes,
     latestMovies,
     topWatchedMovies,
+    heroSlides,
   ] = await Promise.all([
     getAllAnimes(24),
     getLatestEpisodesWithAnime(18),
@@ -35,12 +36,13 @@ export default async function Home() {
     getTopWatchedAnimes(6),
     getLatestMovies(12),
     getTopWatchedMovies(6),
+    getHeroSlides(),
   ]);
 
   return (
     <div className="space-y-12">
       {/* 1. البانر الرئيسي - سلايدر هيرو عريض */}
-      <HeroSlider slides={witHeroSlides} />
+      <HeroSlider slides={heroSlides} />
 
       {/* 2. الهيكل ثنائي الأعمدة مطابقة كاملة لشاشة WitAnime:
           في اتجاه RTL:

@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { db, client } from "@/db";
 import { animes, episodes, episodeServers, downloadLinks } from "@/db/schema";
 import { eq, desc, sql, and, or, ne } from "drizzle-orm";
 import {
@@ -9,6 +9,7 @@ import episodeCountsData from "@/data/animeEpisodeCounts.json";
 import posterMapData from "@/data/animePosterMap.json";
 import posterOverridesData from "@/data/animePosterOverrides.json";
 import extraPostersData from "@/data/animeExtraPosters.json";
+import fallbackHeroSlides from "@/data/witHeroSlides.json";
 
 const POSTER_MAP = posterMapData as Record<string, string>;
 const POSTER_OVERRIDES = posterOverridesData as Record<string, string>;
@@ -228,6 +229,56 @@ export async function getOngoingAnimes(limitCount?: number) {
     console.error("Failed to fetch ongoing animes:", error);
     return [];
   }
+}
+
+// Hero slider data. The relay publishes the current top airing shows to
+// `app_settings.hero_slides` every 30 minutes, so a finished series can never
+// stay in the strip. When that row is missing the corrected static list is used.
+export type HeroSlideData = {
+  index: number;
+  title: string;
+  fullTitle?: string;
+  slug: string;
+  banner: string;
+  type: string;
+  rating: number;
+  year: number;
+  episodes?: string | null;
+  status: string;
+  genres: string;
+  synopsis: string;
+};
+
+export async function getHeroSlides(): Promise<HeroSlideData[]> {
+  try {
+    const rows = (await client`
+      SELECT value FROM app_settings WHERE key = 'hero_slides'
+    `) as Array<{ value: string }>;
+    if (rows?.[0]?.value) {
+      const parsed = JSON.parse(String(rows[0].value));
+      if (Array.isArray(parsed)) {
+        const slides = parsed.filter(
+          (slide): slide is HeroSlideData =>
+            Boolean(
+              slide &&
+                typeof slide.slug === "string" &&
+                typeof slide.title === "string" &&
+                typeof slide.banner === "string" &&
+                slide.banner.startsWith("https://")
+            )
+        );
+        if (slides.length > 0) {
+          return slides.map((slide, index) => ({ ...slide, index: index + 1 }));
+        }
+      }
+    }
+  } catch {
+    // app_settings may not exist on a fresh database.
+  }
+  return (fallbackHeroSlides as HeroSlideData[]).map((slide, index) => ({
+    ...slide,
+    index: index + 1,
+  }));
 }
 
 // Fetch seasonal popular animes (أشهر أنميات الموسم)
