@@ -294,6 +294,7 @@ export async function getRandomAnime(excludeSlug?: string): Promise<{
           SELECT a.slug, a.title
           FROM animes a
           WHERE a.slug <> ${excludeSlug}
+            AND a.type <> 'Movie'
             AND EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
           ORDER BY random()
           LIMIT 1
@@ -301,7 +302,8 @@ export async function getRandomAnime(excludeSlug?: string): Promise<{
       : await client`
           SELECT a.slug, a.title
           FROM animes a
-          WHERE EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
+          WHERE a.type <> 'Movie'
+            AND EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
           ORDER BY random()
           LIMIT 1
         `) as Array<{ slug: string; title: string }>;
