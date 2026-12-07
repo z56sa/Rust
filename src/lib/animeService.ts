@@ -281,6 +281,29 @@ export async function getHeroSlides(): Promise<HeroSlideData[]> {
   }));
 }
 
+// Pick a random catalogue entry that actually has at least one stored episode,
+// so the homepage "random anime" button always lands on something watchable.
+export async function getRandomAnime(): Promise<{
+  slug: string;
+  title: string;
+} | null> {
+  try {
+    const rows = (await client`
+      SELECT a.slug, a.title
+      FROM animes a
+      WHERE EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
+      ORDER BY random()
+      LIMIT 1
+    `) as Array<{ slug: string; title: string }>;
+    if (rows?.[0]?.slug && rows[0].title) {
+      return { slug: rows[0].slug, title: rows[0].title };
+    }
+  } catch (error) {
+    console.error("Failed to pick a random anime:", error);
+  }
+  return null;
+}
+
 // Fetch seasonal popular animes (أشهر أنميات الموسم)
 export async function getSeasonalPopularAnimes(limitCount = 20) {
   try {

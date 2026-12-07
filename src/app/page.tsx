@@ -9,9 +9,10 @@ import {
   getLatestMovies,
   getTopWatchedMovies,
   getHeroSlides,
+  getRandomAnime,
 } from "@/lib/animeService";
 import { EpisodeCard } from "@/components/AnimeCard";
-import { Star, ChevronLeft, ChevronRight, Film, Clock, Play } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Film, Clock, Play, Shuffle } from "lucide-react";
 import { Anime } from "@/data/animeData";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ContinueWatching } from "@/components/ContinueWatching";
@@ -29,6 +30,7 @@ export default async function Home() {
     latestMovies,
     topWatchedMovies,
     heroSlides,
+    randomAnime,
   ] = await Promise.all([
     getAllAnimes(24),
     getLatestEpisodesWithAnime(18),
@@ -37,12 +39,30 @@ export default async function Home() {
     getLatestMovies(12),
     getTopWatchedMovies(6),
     getHeroSlides(),
+    getRandomAnime(),
   ]);
 
   return (
     <div className="space-y-12">
       {/* 1. البانر الرئيسي - سلايدر هيرو عريض */}
       <HeroSlider slides={heroSlides} />
+
+      {/* زر أنمي عشوائي: يعرض اسم أنمي مختلف في كل زيارة وينقل إلى صفحته */}
+      {randomAnime && (
+        <div className="flex items-center justify-center gap-3">
+          <span className="text-xs sm:text-sm text-zinc-500 font-medium">
+            لا تعرف ماذا تشاهد؟ جرّب:
+          </span>
+          <Link
+            href={`/anime/${randomAnime.slug}`}
+            className="group inline-flex items-center gap-2 bg-gradient-to-l from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-lg shadow-rose-900/30 transition-all hover:scale-105 active:scale-95 max-w-[70vw]"
+            title={`أنمي عشوائي: ${randomAnime.title}`}
+          >
+            <Shuffle className="w-4 h-4 shrink-0 transition-transform group-hover:rotate-180" />
+            <span className="truncate">{randomAnime.title}</span>
+          </Link>
+        </div>
+      )}
 
       {/* 2. الهيكل ثنائي الأعمدة مطابقة كاملة لشاشة WitAnime:
           في اتجاه RTL:
