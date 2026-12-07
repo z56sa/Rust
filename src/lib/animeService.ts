@@ -283,18 +283,28 @@ export async function getHeroSlides(): Promise<HeroSlideData[]> {
 
 // Pick a random catalogue entry that actually has at least one stored episode,
 // so the homepage "random anime" button always lands on something watchable.
-export async function getRandomAnime(): Promise<{
+// `excludeSlug` keeps consecutive rolls from repeating the same show.
+export async function getRandomAnime(excludeSlug?: string): Promise<{
   slug: string;
   title: string;
 } | null> {
   try {
-    const rows = (await client`
-      SELECT a.slug, a.title
-      FROM animes a
-      WHERE EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
-      ORDER BY random()
-      LIMIT 1
-    `) as Array<{ slug: string; title: string }>;
+    const rows = (excludeSlug
+      ? await client`
+          SELECT a.slug, a.title
+          FROM animes a
+          WHERE a.slug <> ${excludeSlug}
+            AND EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
+          ORDER BY random()
+          LIMIT 1
+        `
+      : await client`
+          SELECT a.slug, a.title
+          FROM animes a
+          WHERE EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
+          ORDER BY random()
+          LIMIT 1
+        `) as Array<{ slug: string; title: string }>;
     if (rows?.[0]?.slug && rows[0].title) {
       return { slug: rows[0].slug, title: rows[0].title };
     }

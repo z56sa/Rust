@@ -12,9 +12,10 @@ import {
   getRandomAnime,
 } from "@/lib/animeService";
 import { EpisodeCard } from "@/components/AnimeCard";
-import { Star, ChevronLeft, ChevronRight, Film, Clock, Play, Shuffle } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Film, Clock, Play } from "lucide-react";
 import { Anime } from "@/data/animeData";
 import { HeroSlider } from "@/components/HeroSlider";
+import { RandomAnimeButton } from "@/components/RandomAnimeButton";
 import { ContinueWatching } from "@/components/ContinueWatching";
 import { RankedSliderSection } from "@/components/RankedSliderSection";
 import { LatestMoviesSection } from "@/components/LatestMoviesSection";
@@ -47,22 +48,8 @@ export default async function Home() {
       {/* 1. البانر الرئيسي - سلايدر هيرو عريض */}
       <HeroSlider slides={heroSlides} />
 
-      {/* زر أنمي عشوائي: يعرض اسم أنمي مختلف في كل زيارة وينقل إلى صفحته */}
-      {randomAnime && (
-        <div className="flex items-center justify-center gap-3">
-          <span className="text-xs sm:text-sm text-zinc-500 font-medium">
-            لا تعرف ماذا تشاهد؟ جرّب:
-          </span>
-          <Link
-            href={`/anime/${randomAnime.slug}`}
-            className="group inline-flex items-center gap-2 bg-gradient-to-l from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-lg shadow-rose-900/30 transition-all hover:scale-105 active:scale-95 max-w-[70vw]"
-            title={`أنمي عشوائي: ${randomAnime.title}`}
-          >
-            <Shuffle className="w-4 h-4 shrink-0 transition-transform group-hover:rotate-180" />
-            <span className="truncate">{randomAnime.title}</span>
-          </Link>
-        </div>
-      )}
+      {/* زر أنمي عشوائي: اسم عشوائي، وكل ضغطة تفتح أنميًا مختلفًا */}
+      <RandomAnimeButton initial={randomAnime} />
 
       {/* 2. الهيكل ثنائي الأعمدة مطابقة كاملة لشاشة WitAnime:
           في اتجاه RTL:
