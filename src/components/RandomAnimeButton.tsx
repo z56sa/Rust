@@ -1,18 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Shuffle, Loader2 } from "lucide-react";
 
 type Pick = { slug: string; title: string };
 
-// A "random anime" button whose label is the name of a random show. Every
-// click fetches a fresh pick and opens it, so it never keeps sending you to the
-// same anime even when the homepage is restored from the back-forward cache.
+// A "random anime name" button. Every click replaces the label with a
+// different random show *in place* — it never navigates away from the page.
 export function RandomAnimeButton({ initial }: { initial: Pick | null }) {
-  const router = useRouter();
   const [current, setCurrent] = useState<Pick | null>(initial);
   const [loading, setLoading] = useState(false);
+  const [pulse, setPulse] = useState(0);
 
   async function roll() {
     if (loading) return;
@@ -26,15 +24,13 @@ export function RandomAnimeButton({ initial }: { initial: Pick | null }) {
       const data = (await res.json()) as Pick & { success?: boolean };
       if (data?.slug) {
         setCurrent({ slug: data.slug, title: data.title });
-        router.push(`/anime/${data.slug}`);
-        return;
+        setPulse((value) => value + 1);
       }
     } catch {
-      // Fall through to the already-known pick.
+      // Keep the current name if the request fails.
     } finally {
       setLoading(false);
     }
-    if (current?.slug) router.push(`/anime/${current.slug}`);
   }
 
   return (
@@ -48,18 +44,19 @@ export function RandomAnimeButton({ initial }: { initial: Pick | null }) {
         disabled={loading}
         aria-busy={loading}
         className="group inline-flex items-center gap-2 bg-gradient-to-l from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 disabled:opacity-70 text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-lg shadow-rose-900/30 transition-all hover:scale-105 active:scale-95 max-w-[70vw]"
-        title={
-          current
-            ? `اضغط لأنمي عشوائي آخر (الحالي: ${current.title})`
-            : "أنمي عشوائي"
-        }
+        title="اضغط لعرض اسم أنمي عشوائي آخر"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
         ) : (
           <Shuffle className="w-4 h-4 shrink-0 transition-transform group-hover:rotate-180" />
         )}
-        <span className="truncate">{current?.title || "أنمي عشوائي"}</span>
+        <span
+          key={pulse}
+          className="truncate animate-[fadeIn_.25s_ease-out]"
+        >
+          {current?.title || "أنمي عشوائي"}
+        </span>
       </button>
     </div>
   );
