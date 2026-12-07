@@ -1,36 +1,55 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Shuffle, Loader2 } from "lucide-react";
 
 type Pick = { slug: string; title: string };
 
-// A "random anime name" button. Every click replaces the label with a
-// different random show *in place* — it never navigates away from the page.
-export function RandomAnimeButton({ initial }: { initial: Pick | null }) {
-  const [current, setCurrent] = useState<Pick | null>(initial);
-  const [loading, setLoading] = useState(false);
-  const [pulse, setPulse] = useState(0);
+const LAST_KEY = "lastRandomAnime";
 
-  async function roll() {
+// A button labelled "أنمي عشوائي". Pressing it fetches a random show and opens
+// it immediately. The last opened slug is remembered (localStorage) and sent as
+// `exclude`, so pressing it again always lands on a different anime.
+export function RandomAnimeButton({ initial }: { initial: Pick | null }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  async function openRandom() {
     if (loading) return;
     setLoading(true);
     try {
+      let exclude = "";
+      try {
+        exclude = window.localStorage.getItem(LAST_KEY) || "";
+      } catch {
+        // localStorage can be blocked; random still works without exclusion.
+      }
+
       const params = new URLSearchParams({ t: String(Date.now()) });
-      if (current?.slug) params.set("exclude", current.slug);
+      if (exclude) params.set("exclude", exclude);
+
       const res = await fetch(`/api/random-anime?${params.toString()}`, {
         cache: "no-store",
       });
       const data = (await res.json()) as Pick & { success?: boolean };
       if (data?.slug) {
-        setCurrent({ slug: data.slug, title: data.title });
-        setPulse((value) => value + 1);
+        try {
+          window.localStorage.setItem(LAST_KEY, data.slug);
+        } catch {
+          // Ignore storage errors.
+        }
+        router.push(`/anime/${data.slug}`);
+        return;
       }
     } catch {
-      // Keep the current name if the request fails.
-    } finally {
-      setLoading(false);
+      // Fall back to the server-rendered pick below.
     }
+    if (initial?.slug) {
+      router.push(`/anime/${initial.slug}`);
+      return;
+    }
+    setLoading(false);
   }
 
   return (
@@ -40,23 +59,18 @@ export function RandomAnimeButton({ initial }: { initial: Pick | null }) {
       </span>
       <button
         type="button"
-        onClick={roll}
+        onClick={openRandom}
         disabled={loading}
         aria-busy={loading}
-        className="group inline-flex items-center gap-2 bg-gradient-to-l from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 disabled:opacity-70 text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-lg shadow-rose-900/30 transition-all hover:scale-105 active:scale-95 max-w-[70vw]"
-        title="اضغط لعرض اسم أنمي عشوائي آخر"
+        className="group inline-flex items-center gap-2 bg-gradient-to-l from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 disabled:opacity-70 text-white px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-lg shadow-rose-900/30 transition-all hover:scale-105 active:scale-95"
+        title="افتح أنميًا عشوائيًا"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
         ) : (
           <Shuffle className="w-4 h-4 shrink-0 transition-transform group-hover:rotate-180" />
         )}
-        <span
-          key={pulse}
-          className="truncate animate-[fadeIn_.25s_ease-out]"
-        >
-          {current?.title || "أنمي عشوائي"}
-        </span>
+        <span>أنمي عشوائي</span>
       </button>
     </div>
   );
