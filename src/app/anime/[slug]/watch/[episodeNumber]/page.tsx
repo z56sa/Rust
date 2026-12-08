@@ -56,9 +56,11 @@ export default async function WatchEpisodePage({
   // while the old `number` column is the source index used by Anime Slayer
   // (it numbers episodes sequentially, skipping gaps). Send both: `ep` for the
   // Slayer resolver and `real` for TMDB/IMDb players, which use real numbers.
+  // `pv` versions the player document so a cached iframe from an older build
+  // cannot keep serving a retired source.
   const playerEpisodeNumber = data.episode.dbNumber ?? data.episode.number;
   const realEpisodeNumber = data.episode.number;
-  const playerQuery = `slug=${data.anime.slug}&ep=${playerEpisodeNumber}&real=${realEpisodeNumber}&t=${encodeURIComponent(
+  const playerQuery = `slug=${data.anime.slug}&ep=${playerEpisodeNumber}&real=${realEpisodeNumber}&pv=2&t=${encodeURIComponent(
     data.anime.title || ""
   )}&ty=${encodeURIComponent(data.anime.type || "")}&y=${data.anime.releaseYear ?? ""}`;
 
