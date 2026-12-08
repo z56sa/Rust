@@ -42,7 +42,8 @@
  "dragon-ball-super-beerus": {
   "tmdb": 312359,
   "season": 1,
-  "kind": "tv"
+  "kind": "tv",
+  "player": "vidfast"
  },
  "koori-no-jouheki-2nd-season": {
   "tmdb": 283428,
@@ -232,7 +233,8 @@
  "shinja-zero-no-megami-sama-to-hajimeru-isekai-kouryaku": {
   "tmdb": 288588,
   "season": 1,
-  "kind": "tv"
+  "kind": "tv",
+  "player": "vidfast"
  },
  "tank-chair": {
   "tmdb": 320377,
@@ -257,7 +259,8 @@
  "mahou-shoujo-ikusei-keikaku-restart": {
   "tmdb": 337277,
   "season": 1,
-  "kind": "tv"
+  "kind": "tv",
+  "player": "vidfast"
  },
  "kyoufu-collector": {
   "tmdb": 307903,
@@ -19794,5 +19797,38 @@
   "tmdb": 85937,
   "season": 3,
   "kind": "tv"
+ },
+ "chitose-kun-wa-ramune-bin-no-naka-2nd-cour": {
+  "tmdb": 261343,
+  "season": 1,
+  "kind": "tv",
+  "offset": 13,
+  "player": "vidfast"
+ },
+ "dark-machine-the-animation": {
+  "tmdb": 306565,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "diamond-no-ace-act-ii-second-season-cour-2": {
+  "tmdb": 60761,
+  "season": 4,
+  "kind": "tv",
+  "offset": 13,
+  "player": "vidfast"
+ },
+ "yozakura-san-chi-no-daisakusen-2nd-season-cour-2": {
+  "tmdb": 216467,
+  "season": 2,
+  "kind": "tv",
+  "offset": 12,
+  "player": "vidfast"
+ },
+ "aoki-denshou-welsh-shedar": {
+  "tmdb": 335788,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
  }
 }

@@ -160,7 +160,17 @@ const SLAYER_BLOCKED = new Set<string>([
   "5-toubun-no-hanayome",
 ]);
 
-type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string; player?: string };
+type TmdbEntry = {
+  tmdb?: number;
+  season?: number;
+  kind?: string;
+  imdb?: string;
+  player?: string;
+  // Second cour/season entries share one TMDB season with the first part, so
+  // the site's episode 1 is TMDB episode 1 + offset. The offset comes from
+  // Fribb/anime-lists ("episode_offset").
+  offset?: number;
+};
 
 function tmdbEntryFor(slug: string): TmdbEntry | null {
   const entry = (animeTmdbMap as Record<string, TmdbEntry>)[slug];
@@ -176,9 +186,10 @@ function tmdbEntryFor(slug: string): TmdbEntry | null {
 function multiEmbedUrl(entry: TmdbEntry, ep: number): string {
   // A few titles are not carried by MultiEmbed. Their mapping can name another
   // public TMDB player; VidFast is used for shows it streams in HD.
+  const tmdbEp = ep + (Number(entry.offset) || 0);
   if (entry.player === "vidfast") {
     if (entry.kind === "movie") return `https://vidfast.pro/movie/${entry.tmdb}`;
-    return `https://vidfast.pro/tv/${entry.tmdb}/${entry.season ?? 1}/${ep}`;
+    return `https://vidfast.pro/tv/${entry.tmdb}/${entry.season ?? 1}/${tmdbEp}`;
   }
   if (entry.kind === "imdb") {
     return `https://multiembed.mov/?video_id=${entry.imdb}`;
@@ -186,15 +197,16 @@ function multiEmbedUrl(entry: TmdbEntry, ep: number): string {
   if (entry.kind === "movie") {
     return `https://multiembed.mov/?video_id=${entry.tmdb}&tmdb=1`;
   }
-  return `https://multiembed.mov/?video_id=${entry.tmdb}&tmdb=1&s=${entry.season}&e=${ep}`;
+  return `https://multiembed.mov/?video_id=${entry.tmdb}&tmdb=1&s=${entry.season}&e=${tmdbEp}`;
 }
 
 function vidSrcUrl(entry: TmdbEntry, ep: number): string | null {
   if (entry.kind === "imdb") return null;
+  const tmdbEp = ep + (Number(entry.offset) || 0);
   if (entry.kind === "movie") {
     return `https://vidsrc.pm/embed/movie/${entry.tmdb}`;
   }
-  return `https://vidsrc.pm/embed/tv/${entry.tmdb}/${entry.season}-${ep}`;
+  return `https://vidsrc.pm/embed/tv/${entry.tmdb}/${entry.season}-${tmdbEp}`;
 }
 
 function pkcs7Pad(buf: Buffer, blockSize: number): Buffer {
