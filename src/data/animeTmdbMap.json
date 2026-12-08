@@ -2,7 +2,8 @@
  "dreamland": {
   "tmdb": 204084,
   "season": 1,
-  "kind": "tv"
+  "kind": "tv",
+  "player": "vidfast"
  },
  "86": {
   "tmdb": 100565,

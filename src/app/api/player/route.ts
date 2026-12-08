@@ -160,7 +160,7 @@ const SLAYER_BLOCKED = new Set<string>([
   "5-toubun-no-hanayome",
 ]);
 
-type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string };
+type TmdbEntry = { tmdb?: number; season?: number; kind?: string; imdb?: string; player?: string };
 
 function tmdbEntryFor(slug: string): TmdbEntry | null {
   const entry = (animeTmdbMap as Record<string, TmdbEntry>)[slug];
@@ -174,6 +174,12 @@ function tmdbEntryFor(slug: string): TmdbEntry | null {
 // are addressed as season + episode. Films whose TMDB mapping pointed at the
 // parent series use their IMDb id instead.
 function multiEmbedUrl(entry: TmdbEntry, ep: number): string {
+  // A few titles are not carried by MultiEmbed. Their mapping can name another
+  // public TMDB player; VidFast is used for shows it streams in HD.
+  if (entry.player === "vidfast") {
+    if (entry.kind === "movie") return `https://vidfast.pro/movie/${entry.tmdb}`;
+    return `https://vidfast.pro/tv/${entry.tmdb}/${entry.season ?? 1}/${ep}`;
+  }
   if (entry.kind === "imdb") {
     return `https://multiembed.mov/?video_id=${entry.imdb}`;
   }
