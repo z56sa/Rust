@@ -135,6 +135,22 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // Returns the full stored row for one show so a repair can be written
+    // against the real current values instead of guessed ones.
+    if (action === "anime-row") {
+      const slug = (searchParams.get("slug") || "").trim();
+      if (!slug) {
+        return NextResponse.json({ success: false, error: "slug is required" }, { status: 400 });
+      }
+      const rows = (await sql`
+        SELECT * FROM animes WHERE slug = ${slug} LIMIT 1
+      `) as Array<Record<string, unknown>>;
+      if (rows.length === 0) {
+        return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, action, anime: rows[0] });
+    }
+
     // Removes episode rows above the highest episode the provider actually has.
     // Old imports used to create pages for planned-but-unaired episodes, which
     // can never play. Key-protected and limited to one explicit slug.
@@ -621,5 +637,182 @@ export async function GET(req: NextRequest) {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ success: false, error: msg, report }, { status: 500 });
+  }
+}
+
+// POST /api/admin/fix-db?key=...
+// Body: {
+//   slug: string,
+//   anime?: { title, japaneseTitle, synopsis, poster, banner, rating, genres,
+//             status, type, season, releaseYear, totalEpisodes, studio },
+//   episodes?: { max, title, thumbnail, duration }
+// }
+// Patches one catalogue row in place. When `episodes.max` is given, rows above
+// that number are removed and any hole from 1..max is filled, so a show seeded
+// with a planned-episode list ends up with exactly the episodes that exist.
+export async function POST(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  if (searchParams.get("key") !== SECRET_KEY) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const NEON_URL = process.env.NEON_DATABASE_URL;
+  if (!NEON_URL) {
+    return NextResponse.json({ error: "NEON_DATABASE_URL not set" }, { status: 500 });
+  }
+
+  try {
+    const body = (await req.json()) as Record<string, unknown>;
+    const slug = String(body?.slug || "").trim().toLowerCase();
+    if (!slug) {
+      return NextResponse.json({ success: false, error: "slug is required" }, { status: 400 });
+    }
+
+    const sql = neon(NEON_URL);
+    const meta =
+      body?.anime && typeof body.anime === "object"
+        ? (body.anime as Record<string, unknown>)
+        : {};
+
+    const text = (value: unknown) =>
+      typeof value === "string" && value.trim() ? value.trim() : null;
+    const number = (value: unknown) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    };
+    const genres = Array.isArray(meta.genres)
+      ? JSON.stringify(meta.genres.map((value) => String(value)).filter(Boolean))
+      : typeof meta.genres === "string" && meta.genres.trim()
+      ? meta.genres
+      : null;
+
+    const rows = (await sql`
+      UPDATE animes SET
+        title = COALESCE(${text(meta.title)}, title),
+        japanese_title = COALESCE(${text(meta.japaneseTitle)}, japanese_title),
+        synopsis = COALESCE(${text(meta.synopsis)}, synopsis),
+        poster = COALESCE(${text(meta.poster)}, poster),
+        banner = COALESCE(${text(meta.banner)}, banner),
+        rating = COALESCE(${number(meta.rating)}, rating),
+        genres = COALESCE(${genres}, genres),
+        status = COALESCE(${text(meta.status)}, status),
+        type = COALESCE(${text(meta.type)}, type),
+        season = COALESCE(${text(meta.season)}, season),
+        release_year = COALESCE(${number(meta.releaseYear)}, release_year),
+        total_episodes = COALESCE(${text(meta.totalEpisodes)}, total_episodes),
+        studio = COALESCE(${text(meta.studio)}, studio)
+      WHERE slug = ${slug}
+      RETURNING id, slug, title, type, status, total_episodes, poster
+    `) as Array<Record<string, unknown>>;
+
+    if (rows.length === 0) {
+      return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+    }
+
+    const animeId = String(rows[0].id);
+    const episodeMeta =
+      body?.episodes && typeof body.episodes === "object"
+        ? (body.episodes as Record<string, unknown>)
+        : null;
+    let episodeReport: Record<string, unknown> | undefined;
+
+    if (episodeMeta) {
+      const max = Math.floor(Number(episodeMeta.max));
+      if (!Number.isFinite(max) || max < 1 || max > 5000) {
+        return NextResponse.json(
+          { success: false, error: "episodes.max must be between 1 and 5000" },
+          { status: 400 }
+        );
+      }
+
+      const removed = (await sql`
+        DELETE FROM episodes
+        WHERE anime_id = ${animeId} AND number > ${max}
+        RETURNING id, number
+      `) as Array<Record<string, unknown>>;
+
+      // Legacy imports can contain the same episode twice; keep the newest row
+      // per number, exactly like trim-episodes does.
+      const duplicates = (await sql`
+        DELETE FROM episodes e
+        USING episodes newer
+        WHERE e.anime_id = ${animeId}
+          AND newer.anime_id = e.anime_id
+          AND newer.number = e.number
+          AND e.number <= ${max}
+          AND (
+            newer.created_at > e.created_at
+            OR (newer.created_at = e.created_at AND newer.id > e.id)
+          )
+        RETURNING e.id, e.number
+      `) as Array<Record<string, unknown>>;
+
+      const titleTemplate = text(episodeMeta.title) || "الحلقة {n}";
+      const thumbnail = text(episodeMeta.thumbnail) || text(meta.poster);
+      const duration = text(episodeMeta.duration) || "23 دقيقة";
+
+      const stored = (await sql`
+        SELECT number FROM episodes WHERE anime_id = ${animeId}
+      `) as Array<{ number: number }>;
+      const present = new Set(
+        stored.map((row) => Number(row.number)).filter((value) => Number.isFinite(value))
+      );
+
+      let inserted = 0;
+      for (let numberValue = 1; numberValue <= max; numberValue += 1) {
+        if (present.has(numberValue)) continue;
+        const created = (await sql`
+          INSERT INTO episodes (id, anime_id, number, title, thumbnail, duration)
+          VALUES (
+            ${`ep_${slug}_${numberValue}`},
+            ${animeId},
+            ${numberValue},
+            ${titleTemplate.replace(/\{n\}/g, String(numberValue))},
+            ${thumbnail},
+            ${duration}
+          )
+          ON CONFLICT (id) DO NOTHING
+          RETURNING id
+        `) as Array<Record<string, unknown>>;
+        inserted += created.length;
+      }
+
+      // Keep every episode card on the same official artwork.
+      if (thumbnail) {
+        await sql`UPDATE episodes SET thumbnail = ${thumbnail} WHERE anime_id = ${animeId}`;
+      }
+
+      await sql`
+        DELETE FROM episode_servers
+        WHERE episode_id NOT IN (SELECT id FROM episodes WHERE anime_id = ${animeId})
+      `;
+      await sql`
+        DELETE FROM download_links
+        WHERE episode_id NOT IN (SELECT id FROM episodes WHERE anime_id = ${animeId})
+      `;
+
+      const finalRows = (await sql`
+        SELECT number FROM episodes WHERE anime_id = ${animeId} ORDER BY number
+      `) as Array<{ number: number }>;
+
+      episodeReport = {
+        max,
+        removed: removed.length,
+        duplicates: duplicates.length,
+        inserted,
+        count: finalRows.length,
+        numbers: finalRows.map((row) => Number(row.number)),
+      };
+    }
+
+    return NextResponse.json({
+      success: true,
+      action: "patch-anime",
+      anime: rows[0],
+      episodes: episodeReport,
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }

@@ -688,6 +688,66 @@ async function fetchAniListSchedule(storedMap, slugById, candidateIds) {
   return { schedule, complete };
 }
 
+// A few airing shows are not indexed on AniList (for example the 2026 French
+// series Dreamland). TVMaze publishes their weekly air dates, so use those to
+// count only the episodes that have actually aired. A failed request is simply
+// skipped: it must never be read as "no episode aired" and trim real rows.
+async function fetchExtraSchedule(animes, storedMap) {
+  const file = path.join(process.cwd(), "src/data/extraSchedule.json");
+  let config = [];
+  try {
+    config = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return [];
+  }
+
+  const bySlug = new Map(animes.map((anime) => [anime.slug, anime]));
+  const now = Date.now();
+  const out = [];
+
+  for (const item of Array.isArray(config) ? config : []) {
+    const anime = bySlug.get(item?.slug);
+    if (!anime) continue;
+
+    try {
+      if (item.source !== "tvmaze") continue;
+      const res = await fetch(`https://api.tvmaze.com/shows/${Number(item.id)}/episodes`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`TVMaze status ${res.status}`);
+      const list = await res.json();
+      const episodesList = Array.isArray(list) ? list : [];
+      const aired = episodesList.filter((episode) => {
+        const stamp = episode?.airstamp ? Date.parse(episode.airstamp) : NaN;
+        if (Number.isFinite(stamp)) return stamp <= now;
+        const date = episode?.airdate ? Date.parse(`${episode.airdate}T23:59:59Z`) : NaN;
+        return Number.isFinite(date) && date <= now;
+      }).length;
+
+      if (aired <= 0) continue;
+      out.push({
+        id: anime.id,
+        slug: anime.slug,
+        have: Number(storedMap[anime.id]?.maxNumber || 0),
+        aired,
+        title: item.title || anime.title || anime.slug,
+        popularity: 0,
+        score: 0,
+        banner: anime.banner || null,
+        cover: anime.poster || null,
+        genres: [],
+        year: Number(anime.releaseYear) || 0,
+        episodes: episodesList.length,
+      });
+    } catch (error) {
+      console.log(`[Extra] ${item.slug}: ${error.message}`);
+    }
+  }
+
+  return out;
+}
+
 async function applyAniListSchedule(schedule, { apply }) {
   const summary = { inserted: 0, trimmed: 0, shows: 0, skipped: 0 };
   if (!schedule.length) return summary;
@@ -1048,6 +1108,22 @@ async function main() {
       `AniList shows with rows: ${anilistSchedule.length}` +
         (anilistComplete ? "" : " (incomplete — trims disabled this run)")
     );
+
+    // Merge the non-AniList schedule (TVMaze) into the same list, so the
+    // existing reconciliation adds a new episode once it airs and trims seeded
+    // rows that never existed.
+    const extraSchedule = await fetchExtraSchedule(animes, storedMap);
+    if (extraSchedule.length > 0) {
+      const knownSlugs = new Set(anilistSchedule.map((entry) => entry.slug));
+      let added = 0;
+      for (const entry of extraSchedule) {
+        if (knownSlugs.has(entry.slug)) continue;
+        anilistSchedule.push(entry);
+        airedBySlug.set(entry.slug, entry.aired);
+        added += 1;
+      }
+      if (added > 0) console.log(`Extra schedule shows: ${added}`);
+    }
   }
 
   let checked = 0;
