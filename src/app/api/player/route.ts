@@ -244,12 +244,10 @@ async function anikotoEpisodeIds(animeId: number, ep: number, slug: string): Pro
   const json = (await res.json()) as { result?: string };
   const html = String(json?.result || "");
   const episodes = [...html.matchAll(/data-id="\d+"[^>]*?data-num="(\d+)"[^>]*?data-ids="([^"]+)"/g)];
+  // Match the provider's own episode number only. Falling back to a positional
+  // guess could play a different episode when the list has gaps.
   const direct = episodes.find((match) => Number(match[1]) === ep);
-  if (direct) return direct[2];
-  // Some shows number their list from zero or use a sparse range; fall back to
-  // the episode at the same position (episode 1 → first item).
-  const positional = episodes[ep - 1];
-  return positional ? positional[2] : null;
+  return direct ? direct[2] : null;
 }
 
 async function anikotoStreamUrl(animeId: number, ep: number, slug: string): Promise<string | null> {
