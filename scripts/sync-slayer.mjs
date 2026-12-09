@@ -105,6 +105,13 @@ const romajiMap = JSON.parse(
 const malMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/animeMalMap.json"), "utf8")
 );
+// Shows whose episodes are only streamed by Anikoto (slug -> {id}). AniList may
+// already count an episode as aired while the provider still has not released a
+// subtitled file, so the provider's list caps how many episodes the site shows.
+const anikotoMap = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "src/data/anikotoMap.json"), "utf8")
+);
+const anikotoCountCache = new Map();
 // Hand-written Arabic titles/synopses for the hero strip, keyed by slug. The
 // relay reuses these when a show is picked; unknown shows get a generic line.
 const heroMeta = JSON.parse(
@@ -575,6 +582,36 @@ async function createAnimeFromSlayer(entry) {
 // Restricted to shows that already have rows: the catalogue has thousands of
 // entries with no episodes, and mass-creating placeholder rows for those would
 // flood the site.
+// Highest episode number Anikoto actually publishes for a show. Zero means the
+// lookup failed (network hiccup, provider change) and must never cap anything.
+async function anikotoEpisodeCount(animeId) {
+  if (!animeId) return 0;
+  if (anikotoCountCache.has(animeId)) return anikotoCountCache.get(animeId);
+  let count = 0;
+  try {
+    const res = await fetch(`https://anikoto.cz/ajax/episode/list/${animeId}`, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+        Accept: "application/json, text/javascript, */*; q=0.01",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const numbers = [...String(json?.result || "").matchAll(/data-num="(\d+)"/g)]
+        .map((match) => Number(match[1]))
+        .filter((number) => number > 0);
+      if (numbers.length) count = Math.max(...numbers);
+    }
+  } catch {
+    count = 0;
+  }
+  if (count > 0) anikotoCountCache.set(animeId, count);
+  return count;
+}
+
 async function fetchAniListSchedule(storedMap, slugById, candidateIds) {
   const idBySlug = new Map();
   for (const [id, row] of Object.entries(storedMap || {})) {
@@ -664,7 +701,17 @@ async function fetchAniListSchedule(storedMap, slugById, candidateIds) {
       if (!info || info.status !== "RELEASING" || !info.nextAiringEpisode?.episode) {
         continue;
       }
-      const aired = Math.max(0, Number(info.nextAiringEpisode.episode) - 1);
+      let aired = Math.max(0, Number(info.nextAiringEpisode.episode) - 1);
+      // AniList counts the broadcast, not the subtitled release. If the only
+      // provider for this show has fewer episodes ready, do not invent rows the
+      // player cannot stream. A failed provider lookup (0) leaves `aired` alone.
+      const anikotoCap = await anikotoEpisodeCount(anikotoMap[entry.slug]?.id);
+      if (anikotoCap > 0 && aired > anikotoCap) {
+        console.log(
+          `[Anikoto] ${entry.slug}: aired ${aired}, provider has ${anikotoCap} — capping`
+        );
+        aired = anikotoCap;
+      }
       if (aired <= 0) continue;
       schedule.push({
         id: entry.id,

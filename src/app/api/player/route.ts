@@ -166,6 +166,10 @@ type TmdbEntry = {
   kind?: string;
   imdb?: string;
   player?: string;
+  // Some catalogue entries are carried by Anikoto (a Zoro-style provider with
+  // Arabic-friendly hardsubbed releases). `anikotoId` is the provider's own show
+  // id; the embed URL is resolved per episode at request time.
+  anikotoId?: number;
   // Second cour/season entries share one TMDB season with the first part, so
   // the site's episode 1 is TMDB episode 1 + offset. The offset comes from
   // Fribb/anime-lists ("episode_offset").
@@ -207,6 +211,91 @@ function vidSrcUrl(entry: TmdbEntry, ep: number): string | null {
     return `https://vidsrc.pm/embed/movie/${entry.tmdb}`;
   }
   return `https://vidsrc.pm/embed/tv/${entry.tmdb}/${entry.season}-${tmdbEp}`;
+}
+
+// ── Anikoto ──────────────────────────────────────────────────────────────────
+// Anikoto publishes the same shows as the Zoro/aniwatch family. Its API hands
+// out a provider episode id, a server link id and finally an embeddable
+// MegaPlay URL. Titles that MultiEmbed/VidFast do not carry (for example
+// "Aoki Denshou: Welsh & Shedar") are streamed through it.
+const ANIKOTO_BASE = "https://anikoto.cz";
+const ANIKOTO_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36";
+const ANIKOTO_CACHE_TTL = 1000 * 60 * 30;
+const anikotoCache = new Map<string, { url: string; time: number }>();
+
+function anikotoHeaders(slug: string) {
+  return {
+    "User-Agent": ANIKOTO_UA,
+    Accept: "application/json, text/javascript, */*; q=0.01",
+    "X-Requested-With": "XMLHttpRequest",
+    Referer: `${ANIKOTO_BASE}/watch/${slug}/ep-1`,
+  };
+}
+
+// Episode list → the encrypted `data-ids` payload of the requested episode.
+async function anikotoEpisodeIds(animeId: number, ep: number, slug: string): Promise<string | null> {
+  const res = await fetch(`${ANIKOTO_BASE}/ajax/episode/list/${animeId}`, {
+    headers: anikotoHeaders(slug),
+    signal: AbortSignal.timeout(20000),
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { result?: string };
+  const html = String(json?.result || "");
+  const episodes = [...html.matchAll(/data-id="\d+"[^>]*?data-num="(\d+)"[^>]*?data-ids="([^"]+)"/g)];
+  const direct = episodes.find((match) => Number(match[1]) === ep);
+  if (direct) return direct[2];
+  // Some shows number their list from zero or use a sparse range; fall back to
+  // the episode at the same position (episode 1 → first item).
+  const positional = episodes[ep - 1];
+  return positional ? positional[2] : null;
+}
+
+async function anikotoStreamUrl(animeId: number, ep: number, slug: string): Promise<string | null> {
+  const key = `${animeId}_${ep}`;
+  const cached = anikotoCache.get(key);
+  if (cached && Date.now() - cached.time < ANIKOTO_CACHE_TTL) return cached.url;
+
+  try {
+    const ids = await anikotoEpisodeIds(animeId, ep, slug);
+    if (!ids) return null;
+
+    const listRes = await fetch(
+      `${ANIKOTO_BASE}/ajax/server/list?servers=${encodeURIComponent(ids)}`,
+      { headers: anikotoHeaders(slug), signal: AbortSignal.timeout(20000), cache: "no-store" }
+    );
+    if (!listRes.ok) return null;
+    const listJson = (await listRes.json()) as { result?: string };
+    const listHtml = String(listJson?.result || "");
+    // Prefer a subtitled server. Only the sub block is considered so an Arabic
+    // or English dub is never mixed into the subbed episode list by accident.
+    const subStart = listHtml.indexOf('data-type="sub"');
+    const dubStart = listHtml.indexOf('data-type="dub"');
+    const subHtml =
+      subStart >= 0 ? listHtml.slice(subStart, dubStart > subStart ? dubStart : undefined) : listHtml;
+    const linkId = /data-link-id="([^"]+)"/.exec(subHtml)?.[1];
+    if (!linkId) return null;
+
+    const srcRes = await fetch(`${ANIKOTO_BASE}/ajax/server?get=${encodeURIComponent(linkId)}`, {
+      headers: anikotoHeaders(slug),
+      signal: AbortSignal.timeout(20000),
+      cache: "no-store",
+    });
+    if (!srcRes.ok) return null;
+    const srcJson = (await srcRes.json()) as { result?: { url?: string } };
+    let url = String(srcJson?.result?.url || "");
+    if (!url) return null;
+    // MegaPlay serves an embeddable player under /videojs/stream/. The bare
+    // /stream/ path answers "file not found" in a browser.
+    if (/megaplay\./i.test(url) && !url.includes("/videojs/stream/")) {
+      url = url.replace("/stream/", "/videojs/stream/");
+    }
+    anikotoCache.set(key, { url, time: Date.now() });
+    return url;
+  } catch {
+    return null;
+  }
 }
 
 function pkcs7Pad(buf: Buffer, blockSize: number): Buffer {
@@ -922,7 +1011,11 @@ export async function GET(req: NextRequest) {
   if (srv === "2") {
     // MultiEmbed (Fast, high-uptime multi-source player with Japanese/Arabic/English)
     const tmdbEntry = tmdbEntryFor(slug);
-    if (tmdbEntry) {
+    if (tmdbEntry?.player === "anikoto" && tmdbEntry.anikotoId) {
+      streamUrl =
+        (await anikotoStreamUrl(tmdbEntry.anikotoId, realEp, slug)) ||
+        multiEmbedUrl({ ...tmdbEntry, player: "vidfast" }, realEp);
+    } else if (tmdbEntry) {
       streamUrl = multiEmbedUrl(tmdbEntry, realEp);
     } else {
       let malId: number | undefined = rawMal ? Number(rawMal) : undefined;
@@ -963,8 +1056,13 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // Shows that are only carried by Anikoto skip the Anime Slayer search: the
+  // provider has no entry for them, so every search is a guaranteed slow miss.
+  const earlyTmdbEntry = tmdbEntryFor(slug);
+  const anikotoOnly = earlyTmdbEntry?.player === "anikoto";
+
   // 1. Try real Arabic Anime Slayer stream first (Exact, 1080p, Hardsubbed Arabic, Real Episode)
-  if (!streamUrl && slug) {
+  if (!streamUrl && slug && !anikotoOnly) {
     // A previously resolved URL always wins over a stale miss flag: one
     // transient failure must never hide a stream that is known to work.
     const cacheKey = `slayer_${slug}_${ep}_${realEp}`;
@@ -1017,7 +1115,10 @@ export async function GET(req: NextRequest) {
       if (mappedMal) malId = mappedMal;
     }
 
-    if (tmdbEntry) {
+    if (tmdbEntry?.player === "anikoto" && tmdbEntry.anikotoId) {
+      const anikoto = await anikotoStreamUrl(tmdbEntry.anikotoId, realEp, slug);
+      streamUrl = anikoto || multiEmbedUrl({ ...tmdbEntry, player: "vidfast" }, realEp);
+    } else if (tmdbEntry) {
       streamUrl = multiEmbedUrl(tmdbEntry, realEp);
     } else if (malId) {
       streamUrl = `https://www.2embed.cc/embed/anime/${malId}/${realEp}`;
