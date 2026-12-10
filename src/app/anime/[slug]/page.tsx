@@ -208,15 +208,24 @@ export default async function AnimeDetailPage({
                 ومشاهدة الأنمي متاحة من قائمة الحلقات في الأسفل.
               </p>
 
-              <a
-                href={mangaSource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 hover:text-rose-200 transition-colors"
-              >
-                تفاصيل المانجا على AniList
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href={`/manga/${mangaSource.id}`}
+                  className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  صفحة المانجا
+                </Link>
+                <a
+                  href={mangaSource.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 hover:text-rose-200 transition-colors"
+                >
+                  تفاصيل على AniList
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </section>

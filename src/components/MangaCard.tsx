@@ -13,11 +13,13 @@ const STATUS_AR: Record<string, string> = {
 
 export const MangaCard = ({ manga }: { manga: MangaEntry }) => {
   const status = manga.status ? STATUS_AR[manga.status] || manga.status : "";
+  const adaptationCount = manga.animeRefs.length;
+
   return (
     <Link
-      href={`/anime/${manga.animeSlug}`}
+      href={`/manga/${manga.id}`}
       className="group relative flex flex-col bg-[#131722] rounded-xl overflow-hidden border border-gray-800/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-600/10 transition-all duration-300"
-      title={`${manga.title} — المانجا الأصلية لأنمي ${manga.animeTitle}`}
+      title={`${manga.title} — المانجا الأصلية`}
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-gray-900">
         <Image
@@ -60,7 +62,11 @@ export const MangaCard = ({ manga }: { manga: MangaEntry }) => {
         </h3>
         <p className="text-[11px] text-gray-400 mt-2 flex items-center gap-1.5 min-w-0">
           <Layers className="w-3 h-3 shrink-0 text-gray-500" />
-          <span className="truncate">{manga.animeTitle}</span>
+          <span className="truncate">
+            {adaptationCount > 1
+              ? `مقتبسة في ${adaptationCount} أنميات`
+              : manga.animeRefs[0]?.title || "مانجا أصلية"}
+          </span>
         </p>
         <div className="flex items-center justify-between mt-1.5 text-[10px] text-gray-500 font-mono">
           <span>{manga.volumes ? `${manga.volumes} مجلد` : manga.chapters ? "" : "—"}</span>

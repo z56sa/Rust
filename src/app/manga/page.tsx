@@ -32,7 +32,8 @@ export default async function MangaPage({
           <h1 className="text-2xl sm:text-3xl font-black text-white">المانجا الأصلية للأنميات</h1>
           <p className="text-xs sm:text-sm text-gray-400 mt-2 max-w-2xl leading-relaxed">
             لكل أنمي اقتبس من مانجا، تجد هنا غلاف المانجا الأصلية واسم العمل وعدد الفصول
-            والمجلدات. اضغط على أي بطاقة للانتقال إلى صفحة الأنمي ومشاهدة حلقاته.
+            والمجلدات. تظهر كل مانجا مرة واحدة فقط مهما تعددت مواسم الأنمي المقتبسة منها،
+            واضغط على أي بطاقة للانتقال إلى صفحة المانجا نفسها.
           </p>
         </div>
 
@@ -61,7 +62,7 @@ export default async function MangaPage({
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {items.map((manga) => (
-            <MangaCard key={manga.animeSlug} manga={manga} />
+            <MangaCard key={manga.id} manga={manga} />
           ))}
         </div>
       )}
