@@ -19831,5 +19831,23 @@
   "kind": "tv",
   "player": "anikoto",
   "anikotoId": 9097
+ },
+ "dark-summoner-to-dekiteiru": {
+  "tmdb": 335790,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "tensei-shita-dai-seijo-wa-seijo-de-aru-koto-wo-hita-kakusu": {
+  "tmdb": 285899,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "kanojo-no-tomodachi": {
+  "tmdb": 336654,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
  }
 }
