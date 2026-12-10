@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/`, changeFrequency: "daily", priority: 1.0 },
     { url: `${BASE_URL}/anime`, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE_URL}/movies`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE_URL}/manga`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/seasonal`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/schedule`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/genres`, changeFrequency: "weekly", priority: 0.7 },

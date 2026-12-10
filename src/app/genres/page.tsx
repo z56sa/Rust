@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { getAllGenresWithCount } from "@/lib/animeService";
-import { Layers, Flame, Sparkles } from "lucide-react";
+import { getMangaCount } from "@/lib/mangaService";
+import { Layers, BookOpen, Sparkles } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export const metadata = {
 
 export default async function GenresPage() {
   const genres = await getAllGenresWithCount();
+  const mangaCount = getMangaCount();
 
   return (
     <div className="space-y-8 py-4">
@@ -41,6 +43,20 @@ export default async function GenresPage() {
 
       {/* Genres Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+        <Link
+          href="/manga"
+          className="group col-span-2 sm:col-span-1 bg-gradient-to-l from-rose-950/60 to-[#181d2e] border border-rose-900/60 hover:border-rose-500 p-4 rounded-xl flex items-center justify-between transition-all shadow-sm hover:shadow-md hover:shadow-rose-950/40"
+        >
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="w-4 h-4 text-rose-300 group-hover:scale-110 transition-transform" />
+            <span className="text-sm font-bold text-rose-100 group-hover:text-white transition-colors">
+              مانجا
+            </span>
+          </div>
+          <span className="text-xs font-mono bg-black/40 text-rose-200 px-2 py-0.5 rounded-md border border-rose-900/70 group-hover:border-rose-500 group-hover:text-white">
+            {mangaCount}
+          </span>
+        </Link>
         {genres.map((g) => (
           <Link
             key={g.name}

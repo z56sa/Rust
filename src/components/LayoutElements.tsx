@@ -34,6 +34,9 @@ export const Navbar = () => {
             <Link href="/movies" className="hover:text-white transition-colors">
               أفلام
             </Link>
+            <Link href="/manga" className="hover:text-white transition-colors">
+              مانجا
+            </Link>
             <Link href="/seasonal" className="hover:text-white transition-colors">
               أنميات الموسم
             </Link>
@@ -70,6 +73,7 @@ export const Footer = () => {
         <div className="flex flex-wrap justify-center gap-6 text-xs font-medium">
           <Link href="/anime" className="hover:text-white transition-colors">قائمة الأنمي</Link>
           <Link href="/movies" className="hover:text-white transition-colors">أفلام</Link>
+          <Link href="/manga" className="hover:text-white transition-colors">مانجا</Link>
           <Link href="/seasonal" className="hover:text-white transition-colors">أنميات الموسم</Link>
           <Link href="/schedule" className="hover:text-white transition-colors">مواعيد الحلقات</Link>
           <Link href="#" className="hover:text-white transition-colors">اتصل بنا</Link>
