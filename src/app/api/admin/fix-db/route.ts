@@ -710,12 +710,59 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as Record<string, unknown>;
+    const sql = neon(NEON_URL);
+
+    // Bulk removal for moderation sweeps. One request deletes the child rows
+    // first, then the catalogue rows, so no orphan servers/downloads remain.
+    if (searchParams.get("action") === "delete-animes") {
+      const raw = Array.isArray(body?.slugs) ? (body.slugs as unknown[]) : [];
+      const slugs = [
+        ...new Set(
+          raw
+            .filter((value): value is string => typeof value === "string" && !!value.trim())
+            .map((value) => value.trim().toLowerCase())
+        ),
+      ];
+      if (slugs.length === 0) {
+        return NextResponse.json({ success: false, error: "slugs is required" }, { status: 400 });
+      }
+      const found = (await sql`
+        SELECT id, slug FROM animes WHERE slug = ANY(${slugs}::text[])
+      `) as Array<{ id: string; slug: string }>;
+      const ids = found.map((row) => row.id);
+      let episodes = 0;
+      if (ids.length > 0) {
+        await sql`
+          DELETE FROM episode_servers
+          WHERE episode_id IN (SELECT id FROM episodes WHERE anime_id = ANY(${ids}::text[]))
+        `;
+        await sql`
+          DELETE FROM download_links
+          WHERE episode_id IN (SELECT id FROM episodes WHERE anime_id = ANY(${ids}::text[]))
+        `;
+        const removedEpisodes = (await sql`
+          DELETE FROM episodes WHERE anime_id = ANY(${ids}::text[]) RETURNING id
+        `) as Array<{ id: string }>;
+        episodes = removedEpisodes.length;
+        await sql`DELETE FROM user_lists WHERE anime_id = ANY(${ids}::text[])`;
+        await sql`DELETE FROM animes WHERE id = ANY(${ids}::text[])`;
+      }
+      return NextResponse.json({
+        success: true,
+        action: "delete-animes",
+        requested: slugs.length,
+        removed: found.length,
+        episodes,
+        missing: slugs.length - found.length,
+        animes: found,
+      });
+    }
+
     const slug = String(body?.slug || "").trim().toLowerCase();
     if (!slug) {
       return NextResponse.json({ success: false, error: "slug is required" }, { status: 400 });
     }
 
-    const sql = neon(NEON_URL);
     const meta =
       body?.anime && typeof body.anime === "object"
         ? (body.anime as Record<string, unknown>)

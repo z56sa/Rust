@@ -111,6 +111,21 @@ const malMap = JSON.parse(
 const anikotoMap = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "src/data/anikotoMap.json"), "utf8")
 );
+// Titles removed for explicit/ecchi content. Matching strips the numeric Slayer
+// suffix so a re-import cannot sneak the same show back under a new slug.
+const contentBlocklist = new Set(
+  JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), "src/data/contentBlocklist.json"), "utf8")
+  )
+);
+const isContentBlocked = (slug) => {
+  if (!slug) return false;
+  const value = String(slug).toLowerCase();
+  return (
+    contentBlocklist.has(value) ||
+    contentBlocklist.has(value.replace(/-\d{3,6}$/, ""))
+  );
+};
 const anikotoCountCache = new Map();
 // Hand-written Arabic titles/synopses for the hero strip, keyed by slug. The
 // relay reuses these when a show is picked; unknown shows get a generic line.
@@ -527,6 +542,10 @@ async function createAnimeFromSlayer(entry) {
   }
 
   const slug = `${slugify(name)}-${slayerId}`;
+  if (isContentBlocked(slug) || isContentBlocked(slugify(name))) {
+    console.log(`  skipped new entry ${name}: blocked content`);
+    return null;
+  }
   const airing = /currently airing/i.test(info.anime_status || entry.anime_status || "");
   const type = /^movie$/i.test(info.anime_type || entry.anime_type || "") ? "Movie" : "TV";
   const genres = String(info.anime_genres || entry.anime_genres || "")
@@ -1047,6 +1066,7 @@ async function main() {
       }
 
       if (anime) {
+        if (isContentBlocked(anime.slug)) continue;
         const key = `a:${anime.id}`;
         if (!seen.has(key)) {
           seen.add(key);
