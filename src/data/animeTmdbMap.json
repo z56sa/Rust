@@ -1,14 +1,14 @@
 {
+ "86": {
+  "tmdb": 100565,
+  "season": 1,
+  "kind": "tv"
+ },
  "dreamland": {
   "tmdb": 204084,
   "season": 1,
   "kind": "tv",
   "player": "vidfast"
- },
- "86": {
-  "tmdb": 100565,
-  "season": 1,
-  "kind": "tv"
  },
  "ansatsu-kyoushitsu-minna-no-jikan": {
   "tmdb": 1542877,
@@ -85,11 +85,6 @@
   "season": 1,
   "kind": "tv"
  },
- "seitokai-ni-mo-ana-wa-aru": {
-  "tmdb": 283938,
-  "season": 1,
-  "kind": "tv"
- },
  "psyren": {
   "tmdb": 297903,
   "season": 1,
@@ -132,11 +127,6 @@
  },
  "genso-suikoden": {
   "tmdb": 285710,
-  "season": 1,
-  "kind": "tv"
- },
- "magicalexplorer": {
-  "tmdb": 335194,
   "season": 1,
   "kind": "tv"
  },
@@ -318,11 +308,6 @@
  },
  "jujutsu-kaisen-0-movie": {
   "tmdb": 810693,
-  "season": 0,
-  "kind": "movie"
- },
- "konosuba-gods-blessing-on-this-wonderful-world-legend-of-crimson": {
-  "tmdb": 532067,
   "season": 0,
   "kind": "movie"
  },
@@ -719,11 +704,6 @@
   "tmdb": 1311031,
   "season": 0,
   "kind": "movie"
- },
- "mushoku-tensei-iii-isekai-ittara-honki-dasu": {
-  "tmdb": 94664,
-  "season": 3,
-  "kind": "tv"
  },
  "black-clover": {
   "tmdb": 73223,
@@ -1715,11 +1695,6 @@
   "season": 1,
   "kind": "tv"
  },
- "futarigurashi-5484": {
-  "tmdb": 84259,
-  "season": 1,
-  "kind": "tv"
- },
  "popolocrois-547": {
   "tmdb": 23791,
   "season": 2,
@@ -1737,11 +1712,6 @@
  },
  "wonderful-precure-48275": {
   "tmdb": 243216,
-  "season": 1,
-  "kind": "tv"
- },
- "monkey-punch-manga-katsudou-daishashin-4065": {
-  "tmdb": 49280,
   "season": 1,
   "kind": "tv"
  },
@@ -2300,11 +2270,6 @@
   "season": 4,
   "kind": "tv"
  },
- "esper-mami-2731": {
-  "tmdb": 44997,
-  "season": 1,
-  "kind": "tv"
- },
  "kerokko-demetan-9016": {
   "tmdb": 13213,
   "season": 1,
@@ -2815,11 +2780,6 @@
   "season": 1,
   "kind": "tv"
  },
- "magicaltaruruuto-kun-4027": {
-  "tmdb": 44303,
-  "season": 1,
-  "kind": "tv"
- },
  "the-kabocha-wine-2830": {
   "tmdb": 34110,
   "season": 1,
@@ -3225,11 +3185,6 @@
   "season": 1,
   "kind": "tv"
  },
- "dash-kappei-2508": {
-  "tmdb": 37468,
-  "season": 1,
-  "kind": "tv"
- },
  "haou-taikei-ryuu-knight-1665": {
   "tmdb": 104283,
   "season": 1,
@@ -3302,11 +3257,6 @@
  },
  "makiba-no-shoujo-katri-2832": {
   "tmdb": 43702,
-  "season": 1,
-  "kind": "tv"
- },
- "cream-lemon-lemon-angel-2856": {
-  "tmdb": 68928,
   "season": 1,
   "kind": "tv"
  },
@@ -3490,11 +3440,6 @@
   "season": 1,
   "kind": "tv"
  },
- "maicching-machiko-sensei-2978": {
-  "tmdb": 44650,
-  "season": 1,
-  "kind": "tv"
- },
  "yoru-wa-neko-to-issho-46090": {
   "tmdb": 199928,
   "season": 1,
@@ -3555,21 +3500,6 @@
   "season": 1,
   "kind": "tv"
  },
- "battle-programmer-shirase-535": {
-  "tmdb": 9284,
-  "season": 1,
-  "kind": "tv"
- },
- "inu-ni-nattara-suki-na-hito-ni-hirowareta-45967": {
-  "tmdb": 195081,
-  "season": 1,
-  "kind": "tv"
- },
- "gokujo-gokurakuin-joshikou-ryou-monogatari-6594": {
-  "tmdb": 73395,
-  "season": 1,
-  "kind": "tv"
- },
  "papa-to-kiss-in-the-dark-668": {
   "tmdb": 81655,
   "season": 1,
@@ -3600,11 +3530,6 @@
   "season": 1,
   "kind": "tv"
  },
- "futari-ecchi-349": {
-  "tmdb": 26563,
-  "season": 1,
-  "kind": "tv"
- },
  "on-your-mark-937": {
   "tmdb": 10840,
   "season": 0,
@@ -3612,11 +3537,6 @@
  },
  "cyborg-009-the-cyborg-soldier-1508": {
   "tmdb": 69113,
-  "season": 1,
-  "kind": "tv"
- },
- "nozo-x-kimi-8567": {
-  "tmdb": 94756,
   "season": 1,
   "kind": "tv"
  },
@@ -3670,11 +3590,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kite-liberator-2935": {
-  "tmdb": 80219,
-  "season": 1,
-  "kind": "tv"
- },
  "jungle-wa-itsumo-hare-nochi-guu-228": {
   "tmdb": 34812,
   "season": 1,
@@ -3705,11 +3620,6 @@
   "season": 1,
   "kind": "tv"
  },
- "mahou-sensei-negima-shiroki-tsubasa-ala-alba-3510": {
-  "tmdb": 16950,
-  "season": 1,
-  "kind": "tv"
- },
  "the-world-ends-with-you-the-animation-43251": {
   "tmdb": 105249,
   "season": 1,
@@ -3720,18 +3630,8 @@
   "season": 1,
   "kind": "tv"
  },
- "dirty-pair-388": {
-  "tmdb": 9161,
-  "season": 1,
-  "kind": "tv"
- },
  "level-1-dakedo-unique-skill-de-saikyou-desu-46099": {
   "tmdb": 201363,
-  "season": 1,
-  "kind": "tv"
- },
- "kenkou-zenrakei-suieibu-umishou-2366": {
-  "tmdb": 79041,
   "season": 1,
   "kind": "tv"
  },
@@ -3785,11 +3685,6 @@
   "season": 3,
   "kind": "tv"
  },
- "kyou-no-5-no-2-742": {
-  "tmdb": 67256,
-  "season": 1,
-  "kind": "tv"
- },
  "hyouge-mono-5985": {
   "tmdb": 77401,
   "season": 1,
@@ -3798,11 +3693,6 @@
  "hoozuki-no-reitetsu-2nd-season-13226": {
   "tmdb": 61529,
   "season": 2,
-  "kind": "tv"
- },
- "dogeza-de-tanondemita-43589": {
-  "tmdb": 106691,
-  "season": 1,
   "kind": "tv"
  },
  "fantasista-doll-7332": {
@@ -3825,11 +3715,6 @@
   "season": 1,
   "kind": "tv"
  },
- "bastard-ankoku-no-hakaishin-371": {
-  "tmdb": 43798,
-  "season": 1,
-  "kind": "tv"
- },
  "kekkai-sensen-ousama-no-restaurant-no-ousama-11772": {
   "tmdb": 62327,
   "season": 1,
@@ -3847,21 +3732,6 @@
  },
  "haiyoru-nyaruani-5046": {
   "tmdb": 56106,
-  "season": 1,
-  "kind": "tv"
- },
- "okusama-ga-seitokaichou-seitokaichou-to-ofuro-asobi-11669": {
-  "tmdb": 63330,
-  "season": 1,
-  "kind": "tv"
- },
- "holy-knight-6437": {
-  "tmdb": 44883,
-  "season": 1,
-  "kind": "tv"
- },
- "kishin-houkou-demonbane-tv-954": {
-  "tmdb": 44509,
   "season": 1,
   "kind": "tv"
  },
@@ -4030,16 +3900,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kamen-no-maid-guy-3143": {
-  "tmdb": 36360,
-  "season": 1,
-  "kind": "tv"
- },
- "eiken-eikenbu-yori-ai-wo-komete-703": {
-  "tmdb": 34840,
-  "season": 1,
-  "kind": "tv"
- },
  "kurau-phantom-memory-444": {
   "tmdb": 31692,
   "season": 1,
@@ -4055,16 +3915,6 @@
   "season": 1,
   "kind": "tv"
  },
- "hensemi-5196": {
-  "tmdb": 74411,
-  "season": 1,
-  "kind": "tv"
- },
- "renkin-san-kyuu-magical-pokaan-837": {
-  "tmdb": 33728,
-  "season": 1,
-  "kind": "tv"
- },
  "ninja-kamui-46224": {
   "tmdb": 202284,
   "season": 1,
@@ -4072,11 +3922,6 @@
  },
  "ragnark-the-animation-381": {
   "tmdb": 45615,
-  "season": 1,
-  "kind": "tv"
- },
- "megami-no-caf-terrace-46458": {
-  "tmdb": 209707,
   "season": 1,
   "kind": "tv"
  },
@@ -4127,11 +3972,6 @@
  },
  "ore-wa-subete-wo-parry-suru-gyaku-kanchigai-no-sekai-saikyou-wa-boukensha-ni-naritai-48202": {
   "tmdb": 238892,
-  "season": 1,
-  "kind": "tv"
- },
- "kemeko-deluxe-3029": {
-  "tmdb": 46171,
   "season": 1,
   "kind": "tv"
  },
@@ -4195,16 +4035,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kyou-no-5-no-2-tv-3842": {
-  "tmdb": 67256,
-  "season": 1,
-  "kind": "tv"
- },
- "cyclops-shoujo-saipuu-7655": {
-  "tmdb": 49307,
-  "season": 1,
-  "kind": "tv"
- },
  "majutsushi-orphen-907": {
   "tmdb": 61337,
   "season": 1,
@@ -4220,28 +4050,13 @@
   "season": 1,
   "kind": "tv"
  },
- "astarotte-no-omocha-ex-6251": {
-  "tmdb": 42508,
-  "season": 1,
-  "kind": "tv"
- },
  "seiken-gakuin-no-makentsukai-45350": {
   "tmdb": 136840,
   "season": 1,
   "kind": "tv"
  },
- "fatekaleid-liner-prismaillya-2wei-mahou-shoujo-in-onsen-ryokou-8831": {
-  "tmdb": 63576,
-  "season": 1,
-  "kind": "tv"
- },
  "digimon-xros-wars-5404": {
   "tmdb": 37851,
-  "season": 1,
-  "kind": "tv"
- },
- "wagamama-high-spec-11332": {
-  "tmdb": 66298,
   "season": 1,
   "kind": "tv"
  },
@@ -4262,11 +4077,6 @@
  },
  "shonan-junai-gumi-1723": {
   "tmdb": 43017,
-  "season": 1,
-  "kind": "tv"
- },
- "bokutachi-wa-benkyou-ga-dekinai-nagisa-ni-usemono-arite-senjin-wa-enzen-to-x-suru-42356": {
-  "tmdb": 87432,
   "season": 1,
   "kind": "tv"
  },
@@ -4307,21 +4117,6 @@
  },
  "do-it-yourself-44237": {
   "tmdb": 121702,
-  "season": 1,
-  "kind": "tv"
- },
- "tonagura-1095": {
-  "tmdb": 34664,
-  "season": 1,
-  "kind": "tv"
- },
- "strike-the-blood-iv-42606": {
-  "tmdb": 61440,
-  "season": 4,
-  "kind": "tv"
- },
- "boku-no-kanojo-ga-majimesugiru-sho-bitch-na-ken-ova-40570": {
-  "tmdb": 74083,
   "season": 1,
   "kind": "tv"
  },
@@ -4370,11 +4165,6 @@
   "season": 1,
   "kind": "tv"
  },
- "momo-kyun-sword-8557": {
-  "tmdb": 70722,
-  "season": 1,
-  "kind": "tv"
- },
  "maou-no-ore-ga-dorei-elf-wo-yome-ni-shitanda-ga-dou-medereba-ii-46687": {
   "tmdb": 238848,
   "season": 1,
@@ -4393,11 +4183,6 @@
  "world-trigger-3-44396": {
   "tmdb": 61628,
   "season": 3,
-  "kind": "tv"
- },
- "ikkitousen-xtreme-xecutor-5037": {
-  "tmdb": 37584,
-  "season": 4,
   "kind": "tv"
  },
  "cardcaptor-sakura-clear-card-hen-prologue-sakura-to-futatsu-no-kuma-13318": {
@@ -4475,11 +4260,6 @@
   "season": 1,
   "kind": "tv"
  },
- "tengen-toppa-gurren-lagann-kiramekiyoko-box-pieces-of-sweet-stars-4605": {
-  "tmdb": 21729,
-  "season": 1,
-  "kind": "tv"
- },
  "tengen-toppa-gurren-lagann-ore-no-gurren-wa-pikka-pika-6267": {
   "tmdb": 21729,
   "season": 1,
@@ -4487,11 +4267,6 @@
  },
  "black-clover-jump-festa-2016-special-12625": {
   "tmdb": 73223,
-  "season": 1,
-  "kind": "tv"
- },
- "yuusha-ga-shinda-46087": {
-  "tmdb": 200750,
   "season": 1,
   "kind": "tv"
  },
@@ -4575,11 +4350,6 @@
   "season": 1,
   "kind": "tv"
  },
- "macademi-wasshoi-3172": {
-  "tmdb": 29577,
-  "season": 1,
-  "kind": "tv"
- },
  "magicalstar-kanon-100-7688": {
   "tmdb": 56351,
   "season": 1,
@@ -4603,11 +4373,6 @@
  "isekai-wa-smartphone-to-tomo-ni-2nd-season-46057": {
   "tmdb": 72505,
   "season": 2,
-  "kind": "tv"
- },
- "kanamemo-4333": {
-  "tmdb": 73396,
-  "season": 1,
   "kind": "tv"
  },
  "kagewani-10860": {
@@ -4770,11 +4535,6 @@
   "season": 1,
   "kind": "tv"
  },
- "mahou-shoujo-ni-akogarete-47185": {
-  "tmdb": 236338,
-  "season": 1,
-  "kind": "tv"
- },
  "star-wars-visions-43804": {
   "tmdb": 114478,
   "season": 1,
@@ -4860,11 +4620,6 @@
   "season": 2,
   "kind": "tv"
  },
- "nazo-no-kanojo-x-nazo-no-natsu-matsuri-6882": {
-  "tmdb": 42556,
-  "season": 1,
-  "kind": "tv"
- },
  "noblesse-pamyeol-ui-sijak-11763": {
   "tmdb": 384698,
   "season": 0,
@@ -4890,11 +4645,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kanokon-manatsu-no-dai-shanikusai-4715": {
-  "tmdb": 46414,
-  "season": 1,
-  "kind": "tv"
- },
  "shikanoko-nokonoko-koshitantan-48618": {
   "tmdb": 248866,
   "season": 1,
@@ -4905,28 +4655,13 @@
   "season": 2,
   "kind": "tv"
  },
- "rio-rainbow-gate-5262": {
-  "tmdb": 38532,
-  "season": 1,
-  "kind": "tv"
- },
  "spy-kyoushitsu-45966": {
   "tmdb": 194986,
   "season": 1,
   "kind": "tv"
  },
- "amaenaide-yo-katsu-786": {
-  "tmdb": 42786,
-  "season": 2,
-  "kind": "tv"
- },
  "jidou-hanbaiki-ni-umarekawatta-ore-wa-meikyuu-wo-samayou-46311": {
   "tmdb": 207564,
-  "season": 1,
-  "kind": "tv"
- },
- "ganbare-douki-chan-44977": {
-  "tmdb": 131168,
   "season": 1,
   "kind": "tv"
  },
@@ -5030,11 +4765,6 @@
   "season": 1,
   "kind": "tv"
  },
- "renai-flops-46002": {
-  "tmdb": 195990,
-  "season": 1,
-  "kind": "tv"
- },
  "hayate-no-gotoku-atsu-ga-natsuize-mizugi-hen-4133": {
   "tmdb": 56355,
   "season": 1,
@@ -5062,11 +4792,6 @@
  },
  "gakuen-heaven-752": {
   "tmdb": 8799,
-  "season": 1,
-  "kind": "tv"
- },
- "nanatsu-no-bitoku-14131": {
-  "tmdb": 76138,
   "season": 1,
   "kind": "tv"
  },
@@ -5160,11 +4885,6 @@
   "season": 2,
   "kind": "tv"
  },
- "kuttsukiboshi-5576": {
-  "tmdb": 44595,
-  "season": 1,
-  "kind": "tv"
- },
  "yama-no-susume-second-season-8201": {
   "tmdb": 53918,
   "season": 2,
@@ -5195,11 +4915,6 @@
   "season": 1,
   "kind": "tv"
  },
- "nora-to-oujo-to-noraneko-heart-11811": {
-  "tmdb": 72513,
-  "season": 1,
-  "kind": "tv"
- },
  "tenjou-tenge-the-ultimate-fight-411": {
   "tmdb": 34732,
   "season": 1,
@@ -5208,11 +4923,6 @@
  "alien-9-1057": {
   "tmdb": 43086,
   "season": 1,
-  "kind": "tv"
- },
- "queens-blade-rebellion-6620": {
-  "tmdb": 45502,
-  "season": 3,
   "kind": "tv"
  },
  "black-jack-1364": {
@@ -5319,11 +5029,6 @@
   "season": 1,
   "kind": "tv"
  },
- "sengoku-otome-momoiro-paradox-6123": {
-  "tmdb": 38313,
-  "season": 1,
-  "kind": "tv"
- },
  "yugioh-arc-v-8126": {
   "tmdb": 67460,
   "season": 1,
@@ -5374,28 +5079,13 @@
   "season": 1,
   "kind": "tv"
  },
- "oruchuban-ebichu-949": {
-  "tmdb": 19238,
-  "season": 1,
-  "kind": "tv"
- },
  "gintama-futon-ni-haitte-kara-buki-nokoshi-ni-kizuite-neru-ni-nerenai-toki-mo-aru-8627": {
   "tmdb": 57041,
   "season": 1,
   "kind": "tv"
  },
- "tsugu-tsugumomo-42180": {
-  "tmdb": 71000,
-  "season": 2,
-  "kind": "tv"
- },
  "wakako-zake-10844": {
   "tmdb": 77237,
-  "season": 1,
-  "kind": "tv"
- },
- "school-days-magical-heart-kokoro-chan-2940": {
-  "tmdb": 28061,
   "season": 1,
   "kind": "tv"
  },
@@ -5477,11 +5167,6 @@
   "season": 1,
   "kind": "tv"
  },
- "hajimete-no-gal-ova-13254": {
-  "tmdb": 72296,
-  "season": 1,
-  "kind": "tv"
- },
  "lv2-kara-cheat-datta-moto-yuusha-kouho-no-mattari-isekai-life-48125": {
   "tmdb": 237233,
   "season": 1,
@@ -5532,11 +5217,6 @@
   "season": 0,
   "kind": "movie"
  },
- "kyou-no-asuka-show-7196": {
-  "tmdb": 55589,
-  "season": 1,
-  "kind": "tv"
- },
  "gintama-shinyaku-benizakura-hen-5842": {
   "tmdb": 57041,
   "season": 1,
@@ -5544,11 +5224,6 @@
  },
  "iwa-kakeru-sport-climbing-girls-43535": {
   "tmdb": 102518,
-  "season": 1,
-  "kind": "tv"
- },
- "kiddy-grade-249": {
-  "tmdb": 9319,
   "season": 1,
   "kind": "tv"
  },
@@ -5568,16 +5243,6 @@
  },
  "girls-panzer-kore-ga-hontou-no-anzio-sen-desu-7981": {
   "tmdb": 43967,
-  "season": 1,
-  "kind": "tv"
- },
- "military-8850": {
-  "tmdb": 72823,
-  "season": 1,
-  "kind": "tv"
- },
- "onii-chan-wa-oshimai-46077": {
-  "tmdb": 198152,
   "season": 1,
   "kind": "tv"
  },
@@ -5646,11 +5311,6 @@
   "season": 1,
   "kind": "tv"
  },
- "koisuru-boukun-5410": {
-  "tmdb": 45226,
-  "season": 1,
-  "kind": "tv"
- },
  "hetalia-axis-powers-movie-paint-it-white-4946": {
   "kind": "imdb",
   "imdb": "tt1356878"
@@ -5704,10 +5364,6 @@
   "season": 0,
   "kind": "movie"
  },
- "crayon-shin-chan-movie-04-henderland-no-daibouken-5308": {
-  "kind": "imdb",
-  "imdb": "tt12853970"
- },
  "andersen-douwa-ningyohime-2747": {
   "tmdb": 59593,
   "season": 0,
@@ -5740,11 +5396,6 @@
  },
  "shakunetsu-no-takkyuu-musume-12009": {
   "tmdb": 68089,
-  "season": 1,
-  "kind": "tv"
- },
- "chu-bra-4648": {
-  "tmdb": 42409,
   "season": 1,
   "kind": "tv"
  },
@@ -5878,11 +5529,6 @@
   "season": 1,
   "kind": "tv"
  },
- "koihimemusou-3541": {
-  "tmdb": 42917,
-  "season": 1,
-  "kind": "tv"
- },
  "kidou-senshi-gundam-suisei-no-majo-45217": {
   "tmdb": 196400,
   "season": 1,
@@ -5897,11 +5543,6 @@
   "kind": "imdb",
   "imdb": "tt1147522"
  },
- "chika-gentou-gekiga-shoujo-tsubaki-2696": {
-  "tmdb": 53064,
-  "season": 0,
-  "kind": "movie"
- },
  "isekai-shoukan-wa-nidome-desu-45387": {
   "tmdb": 137391,
   "season": 1,
@@ -5915,11 +5556,6 @@
  "kingdom-3rd-season-43037": {
   "tmdb": 46437,
   "season": 3,
-  "kind": "tv"
- },
- "queens-blade-gyokuza-wo-tsugu-mono-4642": {
-  "tmdb": 45502,
-  "season": 2,
   "kind": "tv"
  },
  "kidou-keisatsu-patlabor-the-movie-980": {
@@ -5967,11 +5603,6 @@
  "doraemon-movie-19-nobita-no-nankai-daibouken-2427": {
   "kind": "imdb",
   "imdb": "tt1147519"
- },
- "yuragi-sou-no-yuuna-san-ova-14091": {
-  "tmdb": 80504,
-  "season": 1,
-  "kind": "tv"
  },
  "tonari-no-seki-kun-ova-8198": {
   "tmdb": 70036,
@@ -6029,27 +5660,8 @@
   "season": 1,
   "kind": "tv"
  },
- "asobi-ni-iku-yo-asobi-ni-oide-5811": {
-  "tmdb": 37806,
-  "season": 1,
-  "kind": "tv"
- },
- "ikkitousen-great-guardians-3516": {
-  "tmdb": 37584,
-  "season": 3,
-  "kind": "tv"
- },
  "bishounen-tanteidan-42764": {
   "tmdb": 113042,
-  "season": 1,
-  "kind": "tv"
- },
- "strike-witches-movie-5851": {
-  "kind": "imdb",
-  "imdb": "tt2322603"
- },
- "ange-vierge-11593": {
-  "tmdb": 67054,
   "season": 1,
   "kind": "tv"
  },
@@ -6057,11 +5669,6 @@
   "tmdb": 739360,
   "season": 0,
   "kind": "movie"
- },
- "aoi-sekai-no-chuushin-de-7220": {
-  "tmdb": 46227,
-  "season": 1,
-  "kind": "tv"
  },
  "arion-706": {
   "tmdb": 22679,
@@ -6108,11 +5715,6 @@
  },
  "boushoku-no-berserk-46688": {
   "tmdb": 213331,
-  "season": 1,
-  "kind": "tv"
- },
- "nihon-animator-mihonichi-10012": {
-  "tmdb": 103927,
   "season": 1,
   "kind": "tv"
  },
@@ -6173,11 +5775,6 @@
   "season": 1,
   "kind": "tv"
  },
- "toaru-kagaku-no-railgun-entenka-no-satsuei-model-mo-raku-ja-arimasen-wa-ne-5592": {
-  "tmdb": 30977,
-  "season": 1,
-  "kind": "tv"
- },
  "zan-sayonara-zetsubou-sensei-bangaichi-4847": {
   "tmdb": 42887,
   "season": 1,
@@ -6202,10 +5799,6 @@
   "tmdb": 209649,
   "season": 1,
   "kind": "tv"
- },
- "crayon-shin-chan-movie-02-buriburi-oukoku-no-hihou-3226": {
-  "kind": "imdb",
-  "imdb": "tt0477602"
  },
  "ginga-eiyuu-densetsu-waga-yuku-wa-hoshi-no-taikai-2724": {
   "kind": "imdb",
@@ -6256,11 +5849,6 @@
  "ao-oni-the-animation-movie-12478": {
   "kind": "imdb",
   "imdb": "tt6355700"
- },
- "grenadier-hohoemi-no-senshi-272": {
-  "tmdb": 24722,
-  "season": 1,
-  "kind": "tv"
  },
  "kamui-no-ken-456": {
   "tmdb": 48215,
@@ -6345,11 +5933,6 @@
   "kind": "imdb",
   "imdb": "tt1147513"
  },
- "nobunaga-sensei-no-osanazuma-42093": {
-  "tmdb": 87476,
-  "season": 1,
-  "kind": "tv"
- },
  "smile-precure-movie-ehon-no-naka-wa-minna-chiguhagu-7237": {
   "tmdb": 179883,
   "season": 0,
@@ -6368,10 +5951,6 @@
  "pokemon-pichu-to-pikachu-3787": {
   "kind": "imdb",
   "imdb": "tt0235680"
- },
- "koukaku-no-pandora-ghost-urn-11465": {
-  "kind": "imdb",
-  "imdb": "tt5432596"
  },
  "metal-fight-beyblade-4365": {
   "tmdb": 37807,
@@ -6455,11 +6034,6 @@
   "season": 2,
   "kind": "tv"
  },
- "hensemi-tv-6067": {
-  "tmdb": 74411,
-  "season": 1,
-  "kind": "tv"
- },
  "love-live-school-idol-project-ova-8055": {
   "tmdb": 53721,
   "season": 1,
@@ -6473,11 +6047,6 @@
  "yugioh-the-dark-side-of-dimensions-10092": {
   "kind": "imdb",
   "imdb": "tt4273562"
- },
- "shinmai-maou-no-testament-departures-13993": {
-  "tmdb": 507732,
-  "season": 0,
-  "kind": "movie"
  },
  "doraemon-movie-34-shin-nobita-no-daimakyou-peko-to-5-nin-no-tankentai-7902": {
   "kind": "imdb",
@@ -6512,11 +6081,6 @@
   "season": 0,
   "kind": "movie"
  },
- "mato-seihei-no-slave-45512": {
-  "tmdb": 139060,
-  "season": 1,
-  "kind": "tv"
- },
  "doraemon-movie-01-nobita-no-kyouryuu-3215": {
   "kind": "imdb",
   "imdb": "tt1147517"
@@ -6528,11 +6092,6 @@
  },
  "ayashi-no-ceres-83": {
   "tmdb": 26935,
-  "season": 1,
-  "kind": "tv"
- },
- "koukaku-no-pandora-11587": {
-  "tmdb": 72838,
   "season": 1,
   "kind": "tv"
  },
@@ -6566,11 +6125,6 @@
   "season": 1,
   "kind": "tv"
  },
- "mahoutsukai-reimeiki-44511": {
-  "tmdb": 124363,
-  "season": 1,
-  "kind": "tv"
- },
  "toriko-3d-kaimaku-gourmet-adventure-6021": {
   "kind": "imdb",
   "imdb": "tt1865541"
@@ -6597,15 +6151,6 @@
   "tmdb": 626767,
   "season": 0,
   "kind": "movie"
- },
- "crayon-shin-chan-movie-01-action-kamen-vs-haigure-maou-5307": {
-  "kind": "imdb",
-  "imdb": "tt0409848"
- },
- "hacka-doll-the-animation-10906": {
-  "tmdb": 73839,
-  "season": 1,
-  "kind": "tv"
  },
  "carnival-phantasm-ex-season-6685": {
   "tmdb": 43295,
@@ -6639,11 +6184,6 @@
  },
  "mayonaka-no-occult-koumuin-41465": {
   "tmdb": 85935,
-  "season": 1,
-  "kind": "tv"
- },
- "shuffle-memories-1653": {
-  "tmdb": 93872,
   "season": 1,
   "kind": "tv"
  },
@@ -6718,18 +6258,8 @@
   "kind": "imdb",
   "imdb": "tt1133559"
  },
- "asa-made-jugyou-chu-6768": {
-  "tmdb": 288737,
-  "season": 0,
-  "kind": "movie"
- },
  "girlfriend-kari-8632": {
   "tmdb": 61485,
-  "season": 1,
-  "kind": "tv"
- },
- "namiuchigiwa-no-muromi-san-7549": {
-  "tmdb": 53808,
   "season": 1,
   "kind": "tv"
  },
@@ -6848,11 +6378,6 @@
   "season": 0,
   "kind": "movie"
  },
- "maken-ki-ova-6474": {
-  "tmdb": 60732,
-  "season": 1,
-  "kind": "tv"
- },
  "kubo-san-wa-mob-wo-yurusanai-46110": {
   "tmdb": 201889,
   "season": 1,
@@ -6868,18 +6393,8 @@
   "season": 1,
   "kind": "tv"
  },
- "brave-witches-11887": {
-  "tmdb": 68102,
-  "season": 1,
-  "kind": "tv"
- },
  "petshop-of-horrors-293": {
   "tmdb": 45462,
-  "season": 1,
-  "kind": "tv"
- },
- "kmpfer-fr-die-liebe-6023": {
-  "tmdb": 36025,
   "season": 1,
   "kind": "tv"
  },
@@ -6965,11 +6480,6 @@
   "season": 0,
   "kind": "movie"
  },
- "tachibanakan-triangle-41016": {
-  "tmdb": 77724,
-  "season": 1,
-  "kind": "tv"
- },
  "gintama-the-final-43683": {
   "tmdb": 732203,
   "season": 0,
@@ -7008,11 +6518,6 @@
  },
  "tsuki-to-laika-to-nosferatu-44192": {
   "tmdb": 121017,
-  "season": 1,
-  "kind": "tv"
- },
- "val-x-love-42344": {
-  "tmdb": 91027,
   "season": 1,
   "kind": "tv"
  },
@@ -7249,10 +6754,6 @@
   "kind": "imdb",
   "imdb": "tt9497146"
  },
- "shin-kimagure-orangeroad-soshite-ano-natsu-no-hajimari-1897": {
-  "kind": "imdb",
-  "imdb": "tt0160865"
- },
  "urusei-yatsura-movie-5-final-1734": {
   "tmdb": 150027,
   "season": 0,
@@ -7333,11 +6834,6 @@
   "season": 0,
   "kind": "movie"
  },
- "kaminaki-sekai-no-kamisama-katsudou-46089": {
-  "tmdb": 199920,
-  "season": 1,
-  "kind": "tv"
- },
  "youkai-apartment-no-yuuga-na-nichijou-13260": {
   "tmdb": 72514,
   "season": 1,
@@ -7415,11 +6911,6 @@
  "doraemon-movie-24-nobita-to-fushigi-kaze-tsukai-2170": {
   "kind": "imdb",
   "imdb": "tt0473474"
- },
- "trinity-seven-movie-2-42057": {
-  "tmdb": 570269,
-  "season": 0,
-  "kind": "movie"
  },
  "aa-megami-sama-sorezore-no-tsubasa-7775": {
   "tmdb": 912,
@@ -7521,10 +7012,6 @@
   "tmdb": 72696,
   "season": 0,
   "kind": "movie"
- },
- "dirty-pair-the-movie-1616": {
-  "kind": "imdb",
-  "imdb": "tt0385668"
  },
  "pokemon-odoru-pokemon-himitsu-kichi-4137": {
   "kind": "imdb",
@@ -7802,11 +7289,6 @@
   "season": 0,
   "kind": "movie"
  },
- "kyochuu-rettou-movie-42941": {
-  "tmdb": 658558,
-  "season": 0,
-  "kind": "movie"
- },
  "windaria-1013": {
   "tmdb": 52439,
   "season": 0,
@@ -8014,10 +7496,6 @@
   "season": 0,
   "kind": "movie"
  },
- "inukami-the-movie-tokumei-reiteki-sousakan-karina-shirou-1929": {
-  "kind": "imdb",
-  "imdb": "tt0984049"
- },
  "kappa-no-coo-to-natsuyasumi-2598": {
   "tmdb": 17234,
   "season": 0,
@@ -8204,10 +7682,6 @@
   "tmdb": 56362,
   "season": 0,
   "kind": "movie"
- },
- "ranma-kessen-tougenkyou-hanayome-wo-torimodose-707": {
-  "kind": "imdb",
-  "imdb": "tt0104604"
  },
  "kimi-wo-aishita-hitori-no-boku-e-45219": {
   "tmdb": 874745,
@@ -8547,11 +8021,6 @@
   "kind": "imdb",
   "imdb": "tt3257582"
  },
- "nanatsu-no-taizai-movie-2-hikari-ni-norowareshi-mono-tachi-44164": {
-  "tmdb": 843241,
-  "season": 0,
-  "kind": "movie"
- },
  "pokemon-xy-hakai-no-mayu-to-diancie-8149": {
   "kind": "imdb",
   "imdb": "tt3918368"
@@ -8857,11 +8326,6 @@
   "kind": "imdb",
   "imdb": "tt7089882"
  },
- "youjuu-toshi-992": {
-  "tmdb": 21453,
-  "season": 0,
-  "kind": "movie"
- },
  "mahou-shoujo-lyrical-nanoha-the-movie-1st-3874": {
   "tmdb": 50716,
   "season": 0,
@@ -8921,11 +8385,6 @@
   "season": 0,
   "kind": "movie"
  },
- "sekai-de-ichiban-tsuyoku-naritai": {
-  "tmdb": 76721,
-  "season": 1,
-  "kind": "tv"
- },
  "kono-minikuku-mo-utsukushii-sekai": {
   "tmdb": 34148,
   "season": 1,
@@ -8966,11 +8425,6 @@
   "season": 2,
   "kind": "tv"
  },
- "aishen-qiaokeli-ing": {
-  "tmdb": 69203,
-  "season": 1,
-  "kind": "tv"
- },
  "sore-ga-seiyuu": {
   "tmdb": 80878,
   "season": 1,
@@ -8991,27 +8445,12 @@
   "season": 1,
   "kind": "tv"
  },
- "gantzo": {
-  "tmdb": 396263,
-  "season": 0,
-  "kind": "movie"
- },
- "iya-na-kao-sare-nagara-opantsu-misete-moraitai": {
-  "tmdb": 80867,
-  "season": 1,
-  "kind": "tv"
- },
  "detective-conan-movie-01-the-timed-skyscraper": {
   "kind": "imdb",
   "imdb": "tt0131479"
  },
  "code-geass-lelouch-of-the-rebellion-r2-special-edition-zero-requiem": {
   "tmdb": 31724,
-  "season": 1,
-  "kind": "tv"
- },
- "mahou-shoujo-tokushusen-asuka": {
-  "tmdb": 83104,
   "season": 1,
   "kind": "tv"
  },
@@ -9073,18 +8512,8 @@
   "season": 1,
   "kind": "tv"
  },
- "inukami": {
-  "tmdb": 34808,
-  "season": 1,
-  "kind": "tv"
- },
  "sukitte-ii-na-yo-dareka-ga": {
   "tmdb": 52878,
-  "season": 1,
-  "kind": "tv"
- },
- "air-gear-kuro-no-hane-to-nemuri-no-mori-break-on-the-sky": {
-  "tmdb": 31670,
   "season": 1,
   "kind": "tv"
  },
@@ -9105,11 +8534,6 @@
  },
  "nobunaga-concerto": {
   "tmdb": 62911,
-  "season": 1,
-  "kind": "tv"
- },
- "shinmai-maou-no-testament-burst-ova": {
-  "tmdb": 64163,
   "season": 1,
   "kind": "tv"
  },
@@ -9222,11 +8646,6 @@
   "season": 5,
   "kind": "tv"
  },
- "dakara-boku-wa-h-ga-dekinai-mie-sugi-mizugi-contest": {
-  "tmdb": 45234,
-  "season": 1,
-  "kind": "tv"
- },
  "senyuu-2": {
   "tmdb": 52883,
   "season": 2,
@@ -9270,11 +8689,6 @@
   "kind": "imdb",
   "imdb": "tt4869896"
  },
- "amaenaide-yo": {
-  "tmdb": 42786,
-  "season": 1,
-  "kind": "tv"
- },
  "shiroi-suna-no-aquatope": {
   "tmdb": 116724,
   "season": 1,
@@ -9312,11 +8726,6 @@
  },
  "tsubasa-shunraiki": {
   "tmdb": 37565,
-  "season": 1,
-  "kind": "tv"
- },
- "is-infinite-stratos-2-world-purge-hen": {
-  "tmdb": 46025,
   "season": 1,
   "kind": "tv"
  },
@@ -9378,11 +8787,6 @@
   "tmdb": 256765,
   "season": 0,
   "kind": "movie"
- },
- "mahoromatic-automatic-maiden": {
-  "tmdb": 42722,
-  "season": 1,
-  "kind": "tv"
  },
  "ayakashi-japanese-classic-horror": {
   "tmdb": 42963,
@@ -9507,11 +8911,6 @@
   "season": 0,
   "kind": "movie"
  },
- "nogizaka-haruka-no-himitsu-purezza": {
-  "tmdb": 36067,
-  "season": 2,
-  "kind": "tv"
- },
  "ao-no-exorcist-kyoto-fujouou-hen-ova": {
   "tmdb": 38464,
   "season": 1,
@@ -9520,11 +8919,6 @@
  "appleseed-movie": {
   "kind": "imdb",
   "imdb": "tt0401233"
- },
- "kimi-no-koto-ga-dai-dai-dai-dai-daisuki-na-100-nin-no-kanojo": {
-  "tmdb": 223564,
-  "season": 1,
-  "kind": "tv"
  },
  "saikyou-onmyouji-no-isekai-tenseiki": {
   "tmdb": 156563,
@@ -9556,11 +8950,6 @@
   "season": 1,
   "kind": "tv"
  },
- "ikkitousen-dragon-destiny": {
-  "tmdb": 37584,
-  "season": 2,
-  "kind": "tv"
- },
  "lupin-sansei-part-4": {
   "tmdb": 31572,
   "season": 4,
@@ -9581,18 +8970,8 @@
   "season": 7,
   "kind": "tv"
  },
- "bakuon": {
-  "tmdb": 65926,
-  "season": 1,
-  "kind": "tv"
- },
  "paniponi-dash": {
   "tmdb": 89086,
-  "season": 1,
-  "kind": "tv"
- },
- "crayon-shin-chan": {
-  "tmdb": 30623,
   "season": 1,
   "kind": "tv"
  },
@@ -9626,11 +9005,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kenzen-robo-daimidaler": {
-  "tmdb": 60817,
-  "season": 1,
-  "kind": "tv"
- },
  "isekai-yakkyoku": {
   "tmdb": 129195,
   "season": 1,
@@ -9638,16 +9012,6 @@
  },
  "romantic-killer": {
   "tmdb": 208730,
-  "season": 1,
-  "kind": "tv"
- },
- "aki-sora-yume-no-naka": {
-  "tmdb": 73108,
-  "season": 1,
-  "kind": "tv"
- },
- "manyuu-hikenchou": {
-  "tmdb": 71834,
   "season": 1,
   "kind": "tv"
  },
@@ -9713,11 +9077,6 @@
  },
  "kannazuki-no-miko": {
   "tmdb": 46423,
-  "season": 1,
-  "kind": "tv"
- },
- "megami-ryou-no-ryoubo-kun": {
-  "tmdb": 103962,
   "season": 1,
   "kind": "tv"
  },
@@ -9806,11 +9165,6 @@
   "season": 2,
   "kind": "tv"
  },
- "dokyuu-hentai-hxeros": {
-  "tmdb": 96120,
-  "season": 1,
-  "kind": "tv"
- },
  "harmony": {
   "tmdb": 357411,
   "season": 0,
@@ -9849,11 +9203,6 @@
   "tmdb": 508422,
   "season": 0,
   "kind": "movie"
- },
- "uzaki-chan-wa-asobitai-": {
-  "tmdb": 98986,
-  "season": 2,
-  "kind": "tv"
  },
  "arata-kangatari": {
   "tmdb": 50093,
@@ -10023,11 +9372,6 @@
   "kind": "imdb",
   "imdb": "tt7283066"
  },
- "miru-tights": {
-  "tmdb": 86823,
-  "season": 1,
-  "kind": "tv"
- },
  "endride": {
   "tmdb": 65933,
   "season": 1,
@@ -10041,11 +9385,6 @@
  "le-portrait-de-petit-cossette": {
   "tmdb": 73501,
   "season": 1,
-  "kind": "tv"
- },
- "strike-the-blood-iii": {
-  "tmdb": 61440,
-  "season": 3,
   "kind": "tv"
  },
  "skip-to-loafer": {
@@ -10065,11 +9404,6 @@
  },
  "toji-no-miko": {
   "tmdb": 75864,
-  "season": 1,
-  "kind": "tv"
- },
- "lupin-the-third-the-woman-called-fujiko-mine": {
-  "tmdb": 45860,
   "season": 1,
   "kind": "tv"
  },
@@ -10121,11 +9455,6 @@
   "season": 3,
   "kind": "tv"
  },
- "eromanga-sensei-ova": {
-  "tmdb": 70878,
-  "season": 1,
-  "kind": "tv"
- },
  "minami-ke-okawari": {
   "tmdb": 56354,
   "season": 2,
@@ -10153,11 +9482,6 @@
  },
  "watashi-no-shiawase-na-kekkon": {
   "tmdb": 196944,
-  "season": 1,
-  "kind": "tv"
- },
- "strike-the-blood-valkyria-no-oukoku-hen": {
-  "tmdb": 61440,
   "season": 1,
   "kind": "tv"
  },
@@ -10320,11 +9644,6 @@
   "season": 0,
   "kind": "movie"
  },
- "kore-ga-watashi-no-goshujinsama": {
-  "tmdb": 24411,
-  "season": 1,
-  "kind": "tv"
- },
  "kemono-friends": {
   "tmdb": 69288,
   "season": 1,
@@ -10362,11 +9681,6 @@
  },
  "tokyo-revengers-seiya-kessen-hen": {
   "tmdb": 105009,
-  "season": 1,
-  "kind": "tv"
- },
- "kinsou-no-vermeil-gakeppuchi-majutsushi-wa-saikyou-no-yakusai-to-mahou-sekai-wo-tsukisusumu": {
-  "tmdb": 194774,
   "season": 1,
   "kind": "tv"
  },
@@ -10435,11 +9749,6 @@
   "season": 1,
   "kind": "tv"
  },
- "isekai-meikyuu-de-harem-wo": {
-  "tmdb": 114477,
-  "season": 1,
-  "kind": "tv"
- },
  "sekaiichi-hatsukoi-ova": {
   "tmdb": 42554,
   "season": 1,
@@ -10454,11 +9763,6 @@
   "tmdb": 11049,
   "season": 0,
   "kind": "movie"
- },
- "oniichan-no-koto-nanka-zenzen-suki-ja-nai-n-da-kara-ne": {
-  "tmdb": 46170,
-  "season": 1,
-  "kind": "tv"
  },
  "nomad-megalo-box-2": {
   "tmdb": 77939,
@@ -10529,11 +9833,6 @@
   "season": 1,
   "kind": "tv"
  },
- "ueno-san-wa-bukiyou": {
-  "tmdb": 83116,
-  "season": 1,
-  "kind": "tv"
- },
  "that-time-i-got-reincarnated-as-a-slime-the-movie-scarlet-bond": {
   "tmdb": 876792,
   "season": 0,
@@ -10596,11 +9895,6 @@
  "case-closed-the-phantom-of-baker-street": {
   "kind": "imdb",
   "imdb": "tt0990372"
- },
- "date-a-live-iv": {
-  "tmdb": 46004,
-  "season": 4,
-  "kind": "tv"
  },
  "junjou-romantica-ova": {
   "tmdb": 37548,
@@ -10769,11 +10063,6 @@
   "season": 2,
   "kind": "tv"
  },
- "jinsei": {
-  "tmdb": 60993,
-  "season": 1,
-  "kind": "tv"
- },
  "piano-no-mori-tv": {
   "tmdb": 78471,
   "season": 1,
@@ -10791,16 +10080,6 @@
  },
  "tensei-shitara-ken-deshita": {
   "tmdb": 134667,
-  "season": 1,
-  "kind": "tv"
- },
- "ore-ga-suki-nano-wa-imouto-dakedo-imouto-ja-nai": {
-  "tmdb": 83019,
-  "season": 1,
-  "kind": "tv"
- },
- "maburaho": {
-  "tmdb": 42442,
   "season": 1,
   "kind": "tv"
  },
@@ -10829,16 +10108,6 @@
   "season": 2,
   "kind": "tv"
  },
- "monster-musume-no-iru-nichijou-ova": {
-  "tmdb": 63187,
-  "season": 1,
-  "kind": "tv"
- },
- "kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen-ova": {
-  "tmdb": 83121,
-  "season": 1,
-  "kind": "tv"
- },
  "kaguya-sama-wa-kokurasetai-first-kiss-wa-owaranai": {
   "tmdb": 997317,
   "season": 0,
@@ -10847,11 +10116,6 @@
  "jojo-no-kimyou-na-bouken-phantom-blood": {
   "kind": "imdb",
   "imdb": "tt0248119"
- },
- "hatsukoi-limited": {
-  "tmdb": 34744,
-  "season": 1,
-  "kind": "tv"
  },
  "5-toubun-no-hanayome": {
   "tmdb": 820067,
@@ -10928,16 +10192,6 @@
   "season": 0,
   "kind": "movie"
  },
- "majimoji-rurumo": {
-  "tmdb": 79208,
-  "season": 1,
-  "kind": "tv"
- },
- "higurashi-no-naku-koro-ni-kira": {
-  "tmdb": 25760,
-  "season": 1,
-  "kind": "tv"
- },
  "sabikui-bisco": {
   "tmdb": 120142,
   "season": 1,
@@ -10973,11 +10227,6 @@
   "season": 1,
   "kind": "tv"
  },
- "bikini-warriors": {
-  "tmdb": 70716,
-  "season": 1,
-  "kind": "tv"
- },
  "gunslinger-stratos-the-animation": {
   "tmdb": 62323,
   "season": 1,
@@ -10985,11 +10234,6 @@
  },
  "kamisama-dolls": {
   "tmdb": 42141,
-  "season": 1,
-  "kind": "tv"
- },
- "mushibugyou": {
-  "tmdb": 53809,
   "season": 1,
   "kind": "tv"
  },
@@ -11037,11 +10281,6 @@
   "season": 1,
   "kind": "tv"
  },
- "fuufu-ijou-koibito-miman": {
-  "tmdb": 139287,
-  "season": 1,
-  "kind": "tv"
- },
  "seitokai-yakuindomo-ova": {
   "tmdb": 36697,
   "season": 1,
@@ -11065,11 +10304,6 @@
  "naka-no-hito-genome-jikkyouchuu": {
   "tmdb": 88048,
   "season": 1,
-  "kind": "tv"
- },
- "girls-bravo-second-season": {
-  "tmdb": 34793,
-  "season": 2,
   "kind": "tv"
  },
  "black-blood-brothers": {
@@ -11150,16 +10384,6 @@
   "season": 0,
   "kind": "movie"
  },
- "shijou-saikyou-no-daimaou-murabito-a-ni-tensei-suru": {
-  "tmdb": 120155,
-  "season": 1,
-  "kind": "tv"
- },
- "nekopara-tv": {
-  "tmdb": 95317,
-  "season": 1,
-  "kind": "tv"
- },
  "tian-guan-ci-fu": {
   "tmdb": 112398,
   "season": 1,
@@ -11204,11 +10428,6 @@
   "season": 6,
   "kind": "tv"
  },
- "goshuushou-sama-ninomiya-kun": {
-  "tmdb": 35472,
-  "season": 1,
-  "kind": "tv"
- },
  "bakuten-shoot-beyblade": {
   "tmdb": 54728,
   "season": 1,
@@ -11223,11 +10442,6 @@
   "tmdb": 100271,
   "season": 0,
   "kind": "movie"
- },
- "azur-lane": {
-  "tmdb": 91455,
-  "season": 1,
-  "kind": "tv"
  },
  "blame-movie": {
   "kind": "imdb",
@@ -11282,11 +10496,6 @@
   "season": 1,
   "kind": "tv"
  },
- "high-school-dxd-born-yomigaeranai-fushichou": {
-  "tmdb": 45950,
-  "season": 1,
-  "kind": "tv"
- },
  "kono-yo-no-hate-de-koi-wo-utau-shoujo-yu-no": {
   "tmdb": 87142,
   "season": 1,
@@ -11297,11 +10506,6 @@
   "season": 0,
   "kind": "movie"
  },
- "strike-witches-2": {
-  "tmdb": 35464,
-  "season": 2,
-  "kind": "tv"
- },
  "infinite-dendrogram": {
   "tmdb": 94649,
   "season": 1,
@@ -11309,16 +10513,6 @@
  },
  "major-s1": {
   "tmdb": 29602,
-  "season": 1,
-  "kind": "tv"
- },
- "kyuukyoku-shinka-shita-full-dive-rpg-ga-genjitsu-yori-mo-kusogee-dattara": {
-  "tmdb": 114198,
-  "season": 1,
-  "kind": "tv"
- },
- "shokugeki-no-souma-ova": {
-  "tmdb": 62273,
   "season": 1,
   "kind": "tv"
  },
@@ -11331,11 +10525,6 @@
   "kind": "imdb",
   "imdb": "tt0301082"
  },
- "soniani-super-sonico-the-animation": {
-  "tmdb": 77175,
-  "season": 1,
-  "kind": "tv"
- },
  "hakushaku-to-yousei": {
   "tmdb": 34139,
   "season": 1,
@@ -11344,11 +10533,6 @@
  "kure-nai": {
   "tmdb": 35989,
   "season": 1,
-  "kind": "tv"
- },
- "mushoku-tensei-ii-isekai-ittara-honki-dasu-part-2": {
-  "tmdb": 94664,
-  "season": 2,
   "kind": "tv"
  },
  "loveless": {
@@ -11373,21 +10557,6 @@
  },
  "mitsuboshi-colors": {
   "tmdb": 76134,
-  "season": 1,
-  "kind": "tv"
- },
- "hyakka-ryouran-samurai-bride": {
-  "tmdb": 46440,
-  "season": 2,
-  "kind": "tv"
- },
- "murenase-shiiton-gakuen": {
-  "tmdb": 96150,
-  "season": 1,
-  "kind": "tv"
- },
- "vividred-operation": {
-  "tmdb": 52895,
   "season": 1,
   "kind": "tv"
  },
@@ -11436,11 +10605,6 @@
   "season": 2,
   "kind": "tv"
  },
- "peter-grill-to-kenja-no-jikan": {
-  "tmdb": 99080,
-  "season": 1,
-  "kind": "tv"
- },
  "steinsgate-soumei-eichi-no-cognitive-computing": {
   "tmdb": 42509,
   "season": 1,
@@ -11451,11 +10615,6 @@
   "season": 1,
   "kind": "tv"
  },
- "abenobashi-mahoushoutengai": {
-  "tmdb": 12144,
-  "season": 1,
-  "kind": "tv"
- },
  "osananajimi-ga-zettai-ni-makenai-love-comedy": {
   "tmdb": 110975,
   "season": 1,
@@ -11463,11 +10622,6 @@
  },
  "ghost-in-the-shell-stand-alone-complex-the-laughing-man": {
   "tmdb": 1095,
-  "season": 1,
-  "kind": "tv"
- },
- "nagasarete-airantou": {
-  "tmdb": 34717,
   "season": 1,
   "kind": "tv"
  },
@@ -11495,18 +10649,8 @@
   "season": 1,
   "kind": "tv"
  },
- "ro-kyu-bu": {
-  "tmdb": 45953,
-  "season": 1,
-  "kind": "tv"
- },
  "saintoniisan": {
   "tmdb": 102500,
-  "season": 1,
-  "kind": "tv"
- },
- "harukana-receive": {
-  "tmdb": 80546,
   "season": 1,
   "kind": "tv"
  },
@@ -11525,17 +10669,8 @@
   "season": 1,
   "kind": "tv"
  },
- "sora-no-otoshimono-final-eternal-my-master": {
-  "kind": "imdb",
-  "imdb": "tt3438514"
- },
  "karakuri-circus": {
   "tmdb": 83054,
-  "season": 1,
-  "kind": "tv"
- },
- "negima": {
-  "tmdb": 16950,
   "season": 1,
   "kind": "tv"
  },
@@ -11569,16 +10704,6 @@
   "season": 1,
   "kind": "tv"
  },
- "sounan-desu-ka": {
-  "tmdb": 88805,
-  "season": 1,
-  "kind": "tv"
- },
- "r-15": {
-  "tmdb": 42510,
-  "season": 1,
-  "kind": "tv"
- },
  "h2o-footprints-in-the-sand": {
   "tmdb": 30631,
   "season": 1,
@@ -11592,11 +10717,6 @@
  "zombieland-saga-revenge": {
   "tmdb": 82822,
   "season": 2,
-  "kind": "tv"
- },
- "oretachi-ni-tsubasa-wa-nai-under-the-innocent-sky": {
-  "tmdb": 45235,
-  "season": 1,
   "kind": "tv"
  },
  "rinne-no-lagrange": {
@@ -11644,11 +10764,6 @@
   "season": 1,
   "kind": "tv"
  },
- "monster-musume-no-oisha-san": {
-  "tmdb": 98685,
-  "season": 1,
-  "kind": "tv"
- },
  "yami-shibai": {
   "tmdb": 56559,
   "season": 1,
@@ -11671,11 +10786,6 @@
  },
  "high-school-fleet": {
   "tmdb": 66105,
-  "season": 1,
-  "kind": "tv"
- },
- "ichigo-100": {
-  "tmdb": 42873,
   "season": 1,
   "kind": "tv"
  },
@@ -11732,19 +10842,9 @@
   "season": 2,
   "kind": "tv"
  },
- "getsuyoubi-no-tawawa": {
-  "tmdb": 68455,
-  "season": 1,
-  "kind": "tv"
- },
  "flcl-alternative": {
   "tmdb": 5895,
   "season": 3,
-  "kind": "tv"
- },
- "sunoharasou-no-kanrinin-san": {
-  "tmdb": 80662,
-  "season": 1,
   "kind": "tv"
  },
  "bodacious-space-pirates": {
@@ -11796,18 +10896,8 @@
   "kind": "imdb",
   "imdb": "tt0142234"
  },
- "kimi-ga-aruji-de-shitsuji-ga-ore-de": {
-  "tmdb": 79044,
-  "season": 1,
-  "kind": "tv"
- },
  "hatsukoi-monster": {
   "tmdb": 66949,
-  "season": 1,
-  "kind": "tv"
- },
- "shinmai-maou-no-testament-ova": {
-  "tmdb": 64163,
   "season": 1,
   "kind": "tv"
  },
@@ -11861,11 +10951,6 @@
   "season": 0,
   "kind": "movie"
  },
- "back-street-girls-gokudolls": {
-  "tmdb": 80613,
-  "season": 1,
-  "kind": "tv"
- },
  "kyou-kara-maou": {
   "tmdb": 43232,
   "season": 1,
@@ -11874,16 +10959,6 @@
  "hetalia-world-series": {
   "tmdb": 35138,
   "season": 3,
-  "kind": "tv"
- },
- "shuumatsu-no-harem": {
-  "tmdb": 103409,
-  "season": 1,
-  "kind": "tv"
- },
- "bokusatsu-tenshi-dokuro-chan-2": {
-  "tmdb": 42870,
-  "season": 2,
   "kind": "tv"
  },
  "ai-yori-aoshi": {
@@ -11902,11 +10977,6 @@
  },
  "kurozuka": {
   "tmdb": 34861,
-  "season": 1,
-  "kind": "tv"
- },
- "green-green": {
-  "tmdb": 21897,
   "season": 1,
   "kind": "tv"
  },
@@ -11964,19 +11034,9 @@
   "season": 1,
   "kind": "tv"
  },
- "fatekaleid-liner-prismaillya-3rei": {
-  "tmdb": 63576,
-  "season": 4,
-  "kind": "tv"
- },
  "saintoniisan-movie": {
   "kind": "imdb",
   "imdb": "tt2431934"
- },
- "queens-blade-rurou-no-senshi": {
-  "tmdb": 45502,
-  "season": 1,
-  "kind": "tv"
  },
  "genshiken-2": {
   "tmdb": 34708,
@@ -12083,11 +11143,6 @@
   "season": 2,
   "kind": "tv"
  },
- "prison-school-ova": {
-  "tmdb": 64706,
-  "season": 1,
-  "kind": "tv"
- },
  "kimi-to-boku-2": {
   "tmdb": 45195,
   "season": 2,
@@ -12115,11 +11170,6 @@
  },
  "tokyo-mew-mew": {
   "tmdb": 46345,
-  "season": 1,
-  "kind": "tv"
- },
- "koe-de-oshigoto-the-animation": {
-  "tmdb": 38605,
   "season": 1,
   "kind": "tv"
  },
@@ -12195,16 +11245,6 @@
  "quanzhi-gaoshou-specials": {
   "tmdb": 71194,
   "season": 1,
-  "kind": "tv"
- },
- "problem-children-are-coming-from-another-world-arent-they-ova": {
-  "tmdb": 56090,
-  "season": 1,
-  "kind": "tv"
- },
- "kono-subarashii-sekai-ni-shukufuku-wo-3": {
-  "tmdb": 65844,
-  "season": 3,
   "kind": "tv"
  },
  "maoujou-de-oyasumi": {
@@ -12379,11 +11419,6 @@
   "season": 1,
   "kind": "tv"
  },
- "akikan": {
-  "tmdb": 43634,
-  "season": 1,
-  "kind": "tv"
- },
  "blood-lad-wagahai-wa-neko-de-wa-nai": {
   "tmdb": 57577,
   "season": 1,
@@ -12419,11 +11454,6 @@
   "season": 1,
   "kind": "tv"
  },
- "aki-sora": {
-  "tmdb": 73108,
-  "season": 1,
-  "kind": "tv"
- },
  "ahiru-no-sora": {
   "tmdb": 92892,
   "season": 1,
@@ -12432,11 +11462,6 @@
  "dragon-ball-z-movie-02-kono-yo-de-ichiban-tsuyoi-yatsu": {
   "kind": "imdb",
   "imdb": "tt0142240"
- },
- "seikon-no-qwaser-ii": {
-  "tmdb": 38112,
-  "season": 2,
-  "kind": "tv"
  },
  "saraiya-goyou": {
   "tmdb": 53352,
@@ -12468,11 +11493,6 @@
   "season": 2,
   "kind": "tv"
  },
- "mitsudomoe": {
-  "tmdb": 35532,
-  "season": 1,
-  "kind": "tv"
- },
  "druaga-no-tou-the-aegis-of-uruk": {
   "tmdb": 37517,
   "season": 1,
@@ -12498,11 +11518,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kodomo-no-jikan-tv": {
-  "tmdb": 46179,
-  "season": 1,
-  "kind": "tv"
- },
  "umi-ga-kikoeru": {
   "tmdb": 21057,
   "season": 0,
@@ -12514,11 +11529,6 @@
  },
  "naruto-narutimate-hero-3-tsuini-gekitotsu-jounin-vs-genin-musabetsu-dairansen-taikai-kaisai": {
   "tmdb": 46260,
-  "season": 1,
-  "kind": "tv"
- },
- "sankarea-ova": {
-  "tmdb": 62742,
   "season": 1,
   "kind": "tv"
  },
@@ -12686,11 +11696,6 @@
   "season": 1,
   "kind": "tv"
  },
- "heavens-lost-property-ova": {
-  "tmdb": 37437,
-  "season": 1,
-  "kind": "tv"
- },
  "macross": {
   "tmdb": 21734,
   "season": 1,
@@ -12736,11 +11741,6 @@
   "season": 1,
   "kind": "tv"
  },
- "trinity-seven-nanatsu-no-taizai-to-nana-madoushi": {
-  "tmdb": 61460,
-  "season": 1,
-  "kind": "tv"
- },
  "alice-to-zouroku": {
   "tmdb": 70594,
   "season": 1,
@@ -12783,11 +11783,6 @@
  "ushio-to-tora-tv-2nd-season": {
   "tmdb": 63085,
   "season": 2,
-  "kind": "tv"
- },
- "fatekaleid-liner-prismaillya-2wei-herz": {
-  "tmdb": 63576,
-  "season": 3,
   "kind": "tv"
  },
  "ookiku-furikabutte": {
@@ -12894,11 +11889,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kanojo-mo-kanojo": {
-  "tmdb": 113137,
-  "season": 1,
-  "kind": "tv"
- },
  "pokemon-xy": {
   "tmdb": 60572,
   "season": 16,
@@ -12948,11 +11938,6 @@
   "kind": "imdb",
   "imdb": "tt0347791"
  },
- "speed-grapher": {
-  "tmdb": 20432,
-  "season": 1,
-  "kind": "tv"
- },
  "zombie-loan": {
   "tmdb": 46314,
   "season": 1,
@@ -12988,11 +11973,6 @@
   "season": 1,
   "kind": "tv"
  },
- "photokano": {
-  "tmdb": 56081,
-  "season": 1,
-  "kind": "tv"
- },
  "slayers": {
   "tmdb": 26318,
   "season": 1,
@@ -13006,11 +11986,6 @@
  "hataraku-saibou": {
   "tmdb": 80671,
   "season": 2,
-  "kind": "tv"
- },
- "high-school-dxd-new-oppai-tsutsumimasu": {
-  "tmdb": 45950,
-  "season": 1,
   "kind": "tv"
  },
  "kimi-to-boku-no-saigo-no-senjou-aruiwa-sekai-ga-hajimaru-seisen": {
@@ -13037,18 +12012,8 @@
   "season": 1,
   "kind": "tv"
  },
- "kore-wa-zombie-desu-ka-of-the-dead-hai-minotake-ni-attemasu": {
-  "tmdb": 38420,
-  "season": 1,
-  "kind": "tv"
- },
  "digimon-frontier": {
   "tmdb": 8991,
-  "season": 1,
-  "kind": "tv"
- },
- "desert-punk": {
-  "tmdb": 29616,
   "season": 1,
   "kind": "tv"
  },
@@ -13068,16 +12033,6 @@
  },
  "100-man-no-inochi-no-ue-ni-ore-wa-tatteiru": {
   "tmdb": 99995,
-  "season": 1,
-  "kind": "tv"
- },
- "hyakuren-no-haou-to-seiyaku-no-valkyria": {
-  "tmdb": 80670,
-  "season": 1,
-  "kind": "tv"
- },
- "yarichinbitch-bu": {
-  "tmdb": 99466,
   "season": 1,
   "kind": "tv"
  },
@@ -13106,11 +12061,6 @@
   "season": 1,
   "kind": "tv"
  },
- "walkure-romanze": {
-  "tmdb": 60868,
-  "season": 1,
-  "kind": "tv"
- },
  "kakuriyo-no-yadomeshi": {
   "tmdb": 78483,
   "season": 1,
@@ -13123,11 +12073,6 @@
  },
  "zetman": {
   "tmdb": 61384,
-  "season": 1,
-  "kind": "tv"
- },
- "itsuka-tenma-no-kuro-usagi": {
-  "tmdb": 45203,
   "season": 1,
   "kind": "tv"
  },
@@ -13151,16 +12096,6 @@
   "season": 1,
   "kind": "tv"
  },
- "okusama-ga-seitokaichou": {
-  "tmdb": 63330,
-  "season": 2,
-  "kind": "tv"
- },
- "valkyrie-drive-mermaid": {
-  "tmdb": 66926,
-  "season": 1,
-  "kind": "tv"
- },
  "wwwworking": {
   "tmdb": 68070,
   "season": 1,
@@ -13176,11 +12111,6 @@
   "season": 1,
   "kind": "tv"
  },
- "nogizaka-haruka-no-himitsu": {
-  "tmdb": 36067,
-  "season": 1,
-  "kind": "tv"
- },
  "blade-soul": {
   "tmdb": 60814,
   "season": 1,
@@ -13188,11 +12118,6 @@
  },
  "donten-ni-warau": {
   "tmdb": 61742,
-  "season": 1,
-  "kind": "tv"
- },
- "to-love-ru-darkness-ova": {
-  "tmdb": 34742,
   "season": 1,
   "kind": "tv"
  },
@@ -13216,11 +12141,6 @@
   "season": 1,
   "kind": "tv"
  },
- "maken-ki-two": {
-  "tmdb": 60732,
-  "season": 2,
-  "kind": "tv"
- },
  "tsubasa-tokyo-revelations": {
   "tmdb": 37565,
   "season": 1,
@@ -13230,11 +12150,6 @@
   "tmdb": 36157,
   "season": 1,
   "kind": "tv"
- },
- "trinity-seven-yuukyuu-toshokan-to-rekinjutsu-shoujo": {
-  "tmdb": 428292,
-  "season": 0,
-  "kind": "movie"
  },
  "zan-sayonara-zetsubou-sensei": {
   "tmdb": 42887,
@@ -13260,11 +12175,6 @@
   "tmdb": 916224,
   "season": 0,
   "kind": "movie"
- },
- "himegoto": {
-  "tmdb": 70718,
-  "season": 1,
-  "kind": "tv"
  },
  "island": {
   "tmdb": 80535,
@@ -13311,11 +12221,6 @@
   "season": 1,
   "kind": "tv"
  },
- "strike-the-blood-ii": {
-  "tmdb": 61440,
-  "season": 2,
-  "kind": "tv"
- },
  "star-driver-kagayaki-no-takuto": {
   "tmdb": 37101,
   "season": 1,
@@ -13344,11 +12249,6 @@
  "lupin-iii-the-castle-of-cagliostro": {
   "kind": "imdb",
   "imdb": "tt0079833"
- },
- "akibas-trip-the-animation": {
-  "tmdb": 69230,
-  "season": 1,
-  "kind": "tv"
  },
  "senjou-no-valkyria": {
   "tmdb": 24392,
@@ -13379,11 +12279,6 @@
   "season": 3,
   "kind": "tv"
  },
- "sin-nanatsu-no-taizai": {
-  "tmdb": 71018,
-  "season": 1,
-  "kind": "tv"
- },
  "kara-no-kyoukai-mirai-fukuin": {
   "kind": "imdb",
   "imdb": "tt2983564"
@@ -13407,18 +12302,8 @@
   "season": 1,
   "kind": "tv"
  },
- "girls-bravo-first-season": {
-  "tmdb": 34793,
-  "season": 1,
-  "kind": "tv"
- },
  "kimi-no-iru-machi": {
   "tmdb": 70228,
-  "season": 1,
-  "kind": "tv"
- },
- "needless": {
-  "tmdb": 34806,
   "season": 1,
   "kind": "tv"
  },
@@ -13480,23 +12365,8 @@
   "season": 1,
   "kind": "tv"
  },
- "dears": {
-  "tmdb": 30180,
-  "season": 1,
-  "kind": "tv"
- },
  "hakata-tonkotsu-ramens": {
   "tmdb": 76126,
-  "season": 1,
-  "kind": "tv"
- },
- "bokutachi-wa-benkyou-ga-dekinai": {
-  "tmdb": 87432,
-  "season": 1,
-  "kind": "tv"
- },
- "juuou-mujin-no-fafnir": {
-  "tmdb": 66863,
   "season": 1,
   "kind": "tv"
  },
@@ -13505,18 +12375,9 @@
   "season": 1,
   "kind": "tv"
  },
- "heavens-lost-property-the-movie-the-angeloid-of-clockwork": {
-  "kind": "imdb",
-  "imdb": "tt1974262"
- },
  "junjou-romantica-3": {
   "tmdb": 37548,
   "season": 3,
-  "kind": "tv"
- },
- "netsuzou-trap": {
-  "tmdb": 72510,
-  "season": 1,
   "kind": "tv"
  },
  "hoshiai-no-sora": {
@@ -13559,11 +12420,6 @@
   "season": 1,
   "kind": "tv"
  },
- "nanatsu-no-taizai-fundo-no-shinpan": {
-  "tmdb": 62104,
-  "season": 4,
-  "kind": "tv"
- },
  "noblesse": {
   "tmdb": 99779,
   "season": 1,
@@ -13604,16 +12460,6 @@
   "season": 1,
   "kind": "tv"
  },
- "senran-kagura": {
-  "tmdb": 46065,
-  "season": 1,
-  "kind": "tv"
- },
- "mahou-sensei-negima": {
-  "tmdb": 8859,
-  "season": 1,
-  "kind": "tv"
- },
  "hitoribocchi-no-marumaru-seikatsu": {
   "tmdb": 85990,
   "season": 1,
@@ -13631,11 +12477,6 @@
  },
  "senyuu": {
   "tmdb": 52883,
-  "season": 1,
-  "kind": "tv"
- },
- "killing-bites": {
-  "tmdb": 76130,
   "season": 1,
   "kind": "tv"
  },
@@ -13684,16 +12525,6 @@
   "season": 2,
   "kind": "tv"
  },
- "isuca": {
-  "tmdb": 64831,
-  "season": 1,
-  "kind": "tv"
- },
- "choujin-koukousei-tachi-wa-isekai-demo-yoyuu-de-ikinuku-you-desu": {
-  "tmdb": 91269,
-  "season": 1,
-  "kind": "tv"
- },
  "ryuuou-no-oshigoto": {
   "tmdb": 76141,
   "season": 1,
@@ -13714,11 +12545,6 @@
   "season": 1,
   "kind": "tv"
  },
- "sentouin-hakenshimasu": {
-  "tmdb": 100567,
-  "season": 1,
-  "kind": "tv"
- },
  "hakuouki": {
   "tmdb": 44318,
   "season": 1,
@@ -13726,11 +12552,6 @@
  },
  "hitori-no-shita-the-outcast": {
   "tmdb": 67063,
-  "season": 1,
-  "kind": "tv"
- },
- "ikkitousen": {
-  "tmdb": 37584,
   "season": 1,
   "kind": "tv"
  },
@@ -13763,16 +12584,6 @@
   "kind": "imdb",
   "imdb": "tt11151982"
  },
- "tsugumomo": {
-  "tmdb": 71000,
-  "season": 1,
-  "kind": "tv"
- },
- "clockwork-planet": {
-  "tmdb": 70636,
-  "season": 1,
-  "kind": "tv"
- },
  "boku-wa-tomodachi-ga-sukunai-episode-0": {
   "tmdb": 60730,
   "season": 1,
@@ -13785,11 +12596,6 @@
  },
  "uq-holder-mahou-sensei-negima-2": {
   "tmdb": 74189,
-  "season": 1,
-  "kind": "tv"
- },
- "astarotte-no-omocha": {
-  "tmdb": 42508,
   "season": 1,
   "kind": "tv"
  },
@@ -13808,19 +12614,10 @@
   "season": 1,
   "kind": "tv"
  },
- "triage-x": {
-  "tmdb": 62227,
-  "season": 1,
-  "kind": "tv"
- },
  "ranpo-kitan-game-of-laplace": {
   "tmdb": 69891,
   "season": 1,
   "kind": "tv"
- },
- "date-a-live-movie-mayuri-judgment": {
-  "kind": "imdb",
-  "imdb": "tt5331768"
  },
  "denpa-kyoushi-tv": {
   "tmdb": 62283,
@@ -13862,11 +12659,6 @@
   "season": 1,
   "kind": "tv"
  },
- "midori-no-hibi": {
-  "tmdb": 42824,
-  "season": 1,
-  "kind": "tv"
- },
  "ghost-in-the-shell-stand-alone-complex-solid-state-society": {
   "tmdb": 1095,
   "season": 1,
@@ -13904,11 +12696,6 @@
  },
  "shinreigari-ghost-hound": {
   "tmdb": 36024,
-  "season": 1,
-  "kind": "tv"
- },
- "midara-na-ao-chan-wa-benkyou-ga-dekinai": {
-  "tmdb": 87462,
   "season": 1,
   "kind": "tv"
  },
@@ -14014,11 +12801,6 @@
   "season": 1,
   "kind": "tv"
  },
- "ore-dake-haireru-kakushi-dungeon": {
-  "tmdb": 103157,
-  "season": 1,
-  "kind": "tv"
- },
  "initial-d-second-stage": {
   "tmdb": 40424,
   "season": 2,
@@ -14041,11 +12823,6 @@
  },
  "karin": {
   "tmdb": 24318,
-  "season": 1,
-  "kind": "tv"
- },
- "tejina-senpai": {
-  "tmdb": 88043,
   "season": 1,
   "kind": "tv"
  },
@@ -14079,11 +12856,6 @@
   "season": 1,
   "kind": "tv"
  },
- "freezing-vibration": {
-  "tmdb": 38441,
-  "season": 2,
-  "kind": "tv"
- },
  "bishoujo-senshi-sailor-moon-r": {
   "tmdb": 3570,
   "season": 2,
@@ -14098,19 +12870,9 @@
   "season": 1,
   "kind": "tv"
  },
- "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-ova": {
-  "tmdb": 62745,
-  "season": 1,
-  "kind": "tv"
- },
  "qualidea-code": {
   "tmdb": 67359,
   "season": 1,
-  "kind": "tv"
- },
- "fatekaleid-liner-prismaillya-2wei": {
-  "tmdb": 63576,
-  "season": 2,
   "kind": "tv"
  },
  "eyeshield-21": {
@@ -14126,11 +12888,6 @@
  "amagami-ss-plus": {
   "tmdb": 52083,
   "season": 2,
-  "kind": "tv"
- },
- "yozakura-quartet-hana-no-uta": {
-  "tmdb": 80500,
-  "season": 1,
   "kind": "tv"
  },
  "wotaku-ni-koi-wa-muzukashii-ova": {
@@ -14169,11 +12926,6 @@
  },
  "school-rumble-ni-gakki": {
   "tmdb": 31665,
-  "season": 2,
-  "kind": "tv"
- },
- "mushoku-tensei-isekai-ittara-honki-dasu-season-2": {
-  "tmdb": 94664,
   "season": 2,
   "kind": "tv"
  },
@@ -14232,11 +12984,6 @@
   "season": 2,
   "kind": "tv"
  },
- "kore-wa-zombie-desu-ka-ova": {
-  "tmdb": 38420,
-  "season": 1,
-  "kind": "tv"
- },
  "mashiro-iro-symphony-the-color-of-lovers": {
   "tmdb": 53726,
   "season": 1,
@@ -14290,11 +13037,6 @@
   "season": 1,
   "kind": "tv"
  },
- "asu-no-yoichi": {
-  "tmdb": 46033,
-  "season": 1,
-  "kind": "tv"
- },
  "kobato": {
   "tmdb": 46344,
   "season": 1,
@@ -14332,16 +13074,6 @@
  },
  "kemono-jihen": {
   "tmdb": 100022,
-  "season": 1,
-  "kind": "tv"
- },
- "saikin-imouto-no-yousu-ga-chotto-okashiinda-ga": {
-  "tmdb": 60672,
-  "season": 1,
-  "kind": "tv"
- },
- "choujigen-game-neptune-the-animation": {
-  "tmdb": 63525,
   "season": 1,
   "kind": "tv"
  },
@@ -14450,11 +13182,6 @@
   "season": 1,
   "kind": "tv"
  },
- "ore-twintail-ni-narimasu": {
-  "tmdb": 61474,
-  "season": 1,
-  "kind": "tv"
- },
  "deca-dence": {
   "tmdb": 92588,
   "season": 1,
@@ -14550,11 +13277,6 @@
   "season": 0,
   "kind": "movie"
  },
- "kawaikereba-hentai-demo-suki-ni-natte-kuremasu-ka": {
-  "tmdb": 88061,
-  "season": 1,
-  "kind": "tv"
- },
  "clannad-movie": {
   "kind": "imdb",
   "imdb": "tt0997274"
@@ -14579,23 +13301,8 @@
   "season": 1,
   "kind": "tv"
  },
- "tenjou-tenge": {
-  "tmdb": 34732,
-  "season": 1,
-  "kind": "tv"
- },
  "onegaiteacher": {
   "tmdb": 19780,
-  "season": 1,
-  "kind": "tv"
- },
- "hoshizora-e-kakaru-hashi": {
-  "tmdb": 44300,
-  "season": 1,
-  "kind": "tv"
- },
- "tsuujou-kougeki-ga-zentai-kougeki-de-ni-kai-kougeki-no-okaasan-wa-suki-desu-ka": {
-  "tmdb": 88808,
   "season": 1,
   "kind": "tv"
  },
@@ -14614,11 +13321,6 @@
   "season": 2,
   "kind": "tv"
  },
- "to-love-ru-ova": {
-  "tmdb": 34742,
-  "season": 1,
-  "kind": "tv"
- },
  "dramatical-murder": {
   "tmdb": 61438,
   "season": 1,
@@ -14631,11 +13333,6 @@
  },
  "nurarihyon-no-mago-sennen-makyou": {
   "tmdb": 37471,
-  "season": 2,
-  "kind": "tv"
- },
- "isekai-maou-to-shoukan-shoujo-no-dorei-majutsu-": {
-  "tmdb": 80563,
   "season": 2,
   "kind": "tv"
  },
@@ -14739,16 +13436,6 @@
   "season": 1,
   "kind": "tv"
  },
- "c": {
-  "tmdb": 45954,
-  "season": 1,
-  "kind": "tv"
- },
- "isekai-no-seikishi-monogatari": {
-  "tmdb": 68639,
-  "season": 1,
-  "kind": "tv"
- },
  "junjou-romantica": {
   "tmdb": 37548,
   "season": 1,
@@ -14817,11 +13504,6 @@
   "kind": "imdb",
   "imdb": "tt1703049"
  },
- "princess-lover": {
-  "tmdb": 34188,
-  "season": 1,
-  "kind": "tv"
- },
  "digimon-adventure-02": {
   "tmdb": 31654,
   "season": 2,
@@ -14884,11 +13566,6 @@
  },
  "seihou-bukyou-outlaw-star": {
   "tmdb": 35106,
-  "season": 1,
-  "kind": "tv"
- },
- "hyakka-ryouran-samurai-girls": {
-  "tmdb": 46440,
   "season": 1,
   "kind": "tv"
  },
@@ -14965,11 +13642,6 @@
   "season": 0,
   "kind": "movie"
  },
- "cross-ange-tenshi-to-ryuu-no-rondo": {
-  "tmdb": 61425,
-  "season": 1,
-  "kind": "tv"
- },
  "knights-magic": {
   "tmdb": 72635,
   "season": 1,
@@ -15014,11 +13686,6 @@
   "kind": "imdb",
   "imdb": "tt0347246"
  },
- "seikoku-no-dragonar": {
-  "tmdb": 60810,
-  "season": 1,
-  "kind": "tv"
- },
  "gin-no-saji-2nd-season": {
   "tmdb": 58237,
   "season": 2,
@@ -15048,16 +13715,6 @@
   "season": 1,
   "kind": "tv"
  },
- "nourin": {
-  "tmdb": 60733,
-  "season": 1,
-  "kind": "tv"
- },
- "bokusatsu-tenshi-dokuro-chan": {
-  "tmdb": 42870,
-  "season": 1,
-  "kind": "tv"
- },
  "myself-yourself": {
   "tmdb": 42885,
   "season": 1,
@@ -15070,11 +13727,6 @@
  },
  "shiguang-daili-ren": {
   "tmdb": 123542,
-  "season": 1,
-  "kind": "tv"
- },
- "date-a-live-date-to-date": {
-  "tmdb": 46004,
   "season": 1,
   "kind": "tv"
  },
@@ -15098,11 +13750,6 @@
   "season": 1,
   "kind": "tv"
  },
- "asobi-ni-iku-yo": {
-  "tmdb": 37806,
-  "season": 1,
-  "kind": "tv"
- },
  "subete-ga-f-ni-naru-the-perfect-insider": {
   "tmdb": 70292,
   "season": 1,
@@ -15121,11 +13768,6 @@
  "kanata-no-astra": {
   "tmdb": 88041,
   "season": 1,
-  "kind": "tv"
- },
- "to-love-ru-darkness-2nd": {
-  "tmdb": 34742,
-  "season": 4,
   "kind": "tv"
  },
  "kujira-no-kora-wa-sajou-ni-utau": {
@@ -15156,16 +13798,6 @@
  "beastars-2": {
   "tmdb": 90937,
   "season": 2,
-  "kind": "tv"
- },
- "boku-no-kanojo-ga-majimesugiru-sho-bitch-na-ken": {
-  "tmdb": 74083,
-  "season": 1,
-  "kind": "tv"
- },
- "strike-witches": {
-  "tmdb": 35464,
-  "season": 1,
   "kind": "tv"
  },
  "case-closed-movie-4-captured-in-her-eyes": {
@@ -15209,11 +13841,6 @@
   "kind": "imdb",
   "imdb": "tt0965649"
  },
- "mnemosyne-mnemosyne-no-musume-tachi": {
-  "tmdb": 42953,
-  "season": 1,
-  "kind": "tv"
- },
  "dragon-ball-movie-2-majinjou-no-nemuri-hime": {
   "kind": "imdb",
   "imdb": "tt0142249"
@@ -15239,18 +13866,8 @@
   "kind": "imdb",
   "imdb": "tt4273562"
  },
- "nande-koko-ni-sensei-ga": {
-  "tmdb": 86836,
-  "season": 1,
-  "kind": "tv"
- },
  "gugure-kokkuri-san": {
   "tmdb": 61432,
-  "season": 1,
-  "kind": "tv"
- },
- "ladies-versus-butlers": {
-  "tmdb": 37867,
   "season": 1,
   "kind": "tv"
  },
@@ -15279,11 +13896,6 @@
   "tmdb": 553839,
   "season": 0,
   "kind": "movie"
- },
- "yuragi-sou-no-yuuna-san": {
-  "tmdb": 80504,
-  "season": 1,
-  "kind": "tv"
  },
  "horizon-in-the-middle-of-nowhere": {
   "tmdb": 57528,
@@ -15316,11 +13928,6 @@
   "kind": "imdb",
   "imdb": "tt0962762"
  },
- "chika-gentou-gekiga-shoujo-tsubaki": {
-  "tmdb": 53064,
-  "season": 0,
-  "kind": "movie"
- },
  "hetalia-axis-powers-movie-paint-it-white": {
   "kind": "imdb",
   "imdb": "tt1356878"
@@ -15351,10 +13958,6 @@
  "psycho-pass-3-first-inspector": {
   "kind": "imdb",
   "imdb": "tt11433874"
- },
- "strike-witches-movie": {
-  "kind": "imdb",
-  "imdb": "tt2322603"
  },
  "detective-conan-movie-08-magician-of-the-silver-sky": {
   "kind": "imdb",
@@ -15390,11 +13993,6 @@
  "mobile-suit-gundam-wing-endless-waltz": {
   "kind": "imdb",
   "imdb": "tt0260191"
- },
- "trinity-seven-movie-2": {
-  "tmdb": 570269,
-  "season": 0,
-  "kind": "movie"
  },
  "eureka-seven-pocket-ga-niji-de-ippai": {
   "kind": "imdb",
@@ -15709,11 +14307,6 @@
   "season": 0,
   "kind": "movie"
  },
- "kono-subarashii-sekai-ni-shukufuku-wo-kurenai-densetsu": {
-  "tmdb": 532067,
-  "season": 0,
-  "kind": "movie"
- },
  "one-piece-film-strong-world": {
   "tmdb": 41498,
   "season": 0,
@@ -15852,18 +14445,8 @@
   "season": 1,
   "kind": "tv"
  },
- "grisaia-no-meikyuu-caprice-no-mayu-0": {
-  "tmdb": 61422,
-  "season": 1,
-  "kind": "tv"
- },
  "gj-bu": {
   "tmdb": 55016,
-  "season": 1,
-  "kind": "tv"
- },
- "omamori-himari": {
-  "tmdb": 37555,
   "season": 1,
   "kind": "tv"
  },
@@ -15922,28 +14505,13 @@
   "season": 1,
   "kind": "tv"
  },
- "uzaki-chan-wa-asobitai": {
-  "tmdb": 98986,
-  "season": 1,
-  "kind": "tv"
- },
  "dennou-coil": {
   "tmdb": 13265,
   "season": 1,
   "kind": "tv"
  },
- "masou-gakuen-hxh": {
-  "tmdb": 67011,
-  "season": 1,
-  "kind": "tv"
- },
  "hige-wo-soru-soshite-joshikousei-wo-hirou": {
   "tmdb": 106519,
-  "season": 1,
-  "kind": "tv"
- },
- "kono-naka-ni-hitori-imouto-ga-iru": {
-  "tmdb": 45277,
   "season": 1,
   "kind": "tv"
  },
@@ -15962,11 +14530,6 @@
   "season": 1,
   "kind": "tv"
  },
- "sekirei-pure-engagement": {
-  "tmdb": 34805,
-  "season": 2,
-  "kind": "tv"
- },
  "komi-san-wa-komyushou-desu-2": {
   "tmdb": 123876,
   "season": 2,
@@ -15982,23 +14545,8 @@
   "season": 1,
   "kind": "tv"
  },
- "tensei-shitara-slime-datta-ken-ova": {
-  "tmdb": 82684,
-  "season": 1,
-  "kind": "tv"
- },
  "sewayaki-kitsune-no-senko-san": {
   "tmdb": 87461,
-  "season": 1,
-  "kind": "tv"
- },
- "dance-in-the-vampire-bund": {
-  "tmdb": 37183,
-  "season": 1,
-  "kind": "tv"
- },
- "dumbbell-nan-kilo-moteru": {
-  "tmdb": 88045,
   "season": 1,
   "kind": "tv"
  },
@@ -16154,11 +14702,6 @@
   "season": 2,
   "kind": "tv"
  },
- "11eyes": {
-  "tmdb": 44310,
-  "season": 1,
-  "kind": "tv"
- },
  "kimetsu-no-yaiba-mugen-ressha-hen": {
   "tmdb": 635302,
   "season": 0,
@@ -16173,20 +14716,10 @@
   "season": 0,
   "kind": "movie"
  },
- "shokugeki-no-souma-gou-no-sara": {
-  "tmdb": 62273,
-  "season": 5,
-  "kind": "tv"
- },
  "wolf-children": {
   "tmdb": 110420,
   "season": 0,
   "kind": "movie"
- },
- "date-a-live-iii": {
-  "tmdb": 46004,
-  "season": 3,
-  "kind": "tv"
  },
  "true-tears": {
   "tmdb": 34162,
@@ -16278,16 +14811,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kuusen-madoushi-kouhosei-no-kyoukan": {
-  "tmdb": 67553,
-  "season": 1,
-  "kind": "tv"
- },
- "ishuzoku-reviewers": {
-  "tmdb": 96444,
-  "season": 1,
-  "kind": "tv"
- },
  "koi-wa-ameagari-no-you-ni": {
   "tmdb": 75777,
   "season": 1,
@@ -16348,11 +14871,6 @@
   "season": 1,
   "kind": "tv"
  },
- "gleipnir": {
-  "tmdb": 96203,
-  "season": 1,
-  "kind": "tv"
- },
  "squid-girl": {
   "tmdb": 35447,
   "season": 1,
@@ -16368,11 +14886,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kanokon": {
-  "tmdb": 46414,
-  "season": 1,
-  "kind": "tv"
- },
  "aku-no-hana": {
   "tmdb": 55006,
   "season": 1,
@@ -16380,11 +14893,6 @@
  },
  "otome-game-no-hametsu-flag-shika-nai-akuyaku-reijou-ni-tensei-shiteshimatta": {
   "tmdb": 94904,
-  "season": 1,
-  "kind": "tv"
- },
- "ore-ga-ojousama-gakkou-ni-shomin-sample-toshite-getssareta-ken": {
-  "tmdb": 64552,
   "season": 1,
   "kind": "tv"
  },
@@ -16428,16 +14936,6 @@
   "season": 1,
   "kind": "tv"
  },
- "busou-shoujo-machiavellianism": {
-  "tmdb": 70882,
-  "season": 1,
-  "kind": "tv"
- },
- "love-hina": {
-  "tmdb": 30992,
-  "season": 1,
-  "kind": "tv"
- },
  "kyousou-giga-tv": {
   "tmdb": 85065,
   "season": 2,
@@ -16478,11 +14976,6 @@
   "season": 3,
   "kind": "tv"
  },
- "fuuka": {
-  "tmdb": 69284,
-  "season": 1,
-  "kind": "tv"
- },
  "non-non-biyori-repeat": {
   "tmdb": 66875,
   "season": 2,
@@ -16495,11 +14988,6 @@
  },
  "ryuugajou-nanana-no-maizoukin-tv": {
   "tmdb": 60832,
-  "season": 1,
-  "kind": "tv"
- },
- "ore-wo-suki-na-no-wa-omae-dake-ka-yo": {
-  "tmdb": 93019,
   "season": 1,
   "kind": "tv"
  },
@@ -16538,11 +15026,6 @@
   "season": 3,
   "kind": "tv"
  },
- "mm": {
-  "tmdb": 38084,
-  "season": 1,
-  "kind": "tv"
- },
  "vivy-fluorite-eyes-song": {
   "tmdb": 116725,
   "season": 1,
@@ -16555,21 +15038,6 @@
  },
  "idinvaded": {
   "tmdb": 92602,
-  "season": 1,
-  "kind": "tv"
- },
- "plunderer": {
-  "tmdb": 93149,
-  "season": 1,
-  "kind": "tv"
- },
- "high-school-dxd-ova": {
-  "tmdb": 45950,
-  "season": 1,
-  "kind": "tv"
- },
- "imouto-sae-ireba-ii": {
-  "tmdb": 74092,
   "season": 1,
   "kind": "tv"
  },
@@ -16628,11 +15096,6 @@
   "season": 1,
   "kind": "tv"
  },
- "rail-wars": {
-  "tmdb": 69607,
-  "season": 1,
-  "kind": "tv"
- },
  "hibike-euphonium-2": {
   "tmdb": 62564,
   "season": 2,
@@ -16668,16 +15131,6 @@
   "season": 1,
   "kind": "tv"
  },
- "seiken-tsukai-no-world-break": {
-  "tmdb": 66919,
-  "season": 1,
-  "kind": "tv"
- },
- "taboo-tattoo": {
-  "tmdb": 66992,
-  "season": 1,
-  "kind": "tv"
- },
  "handa-kun": {
   "tmdb": 67052,
   "season": 1,
@@ -16685,16 +15138,6 @@
  },
  "magi-sinbad-no-bouken": {
   "tmdb": 66870,
-  "season": 1,
-  "kind": "tv"
- },
- "maken-ki": {
-  "tmdb": 60732,
-  "season": 1,
-  "kind": "tv"
- },
- "plastic-neesan": {
-  "tmdb": 54310,
   "season": 1,
   "kind": "tv"
  },
@@ -16723,23 +15166,8 @@
   "season": 1,
   "kind": "tv"
  },
- "mysterious-girlfriend-x": {
-  "tmdb": 42556,
-  "season": 1,
-  "kind": "tv"
- },
- "kono-subarashii-sekai-ni-shukufuku-wo-ova": {
-  "tmdb": 65844,
-  "season": 1,
-  "kind": "tv"
- },
  "noragami-ova": {
   "tmdb": 64710,
-  "season": 1,
-  "kind": "tv"
- },
- "seireitsukai-no-blade-dance": {
-  "tmdb": 61287,
   "season": 1,
   "kind": "tv"
  },
@@ -16798,16 +15226,6 @@
   "season": 1,
   "kind": "tv"
  },
- "seikon-no-qwaser": {
-  "tmdb": 38112,
-  "season": 1,
-  "kind": "tv"
- },
- "shuffle": {
-  "tmdb": 36877,
-  "season": 1,
-  "kind": "tv"
- },
  "yahari-ore-no-seishun-love-comedy-wa-machigatteiru-ova": {
   "tmdb": 65676,
   "season": 1,
@@ -16858,11 +15276,6 @@
   "season": 1,
   "kind": "tv"
  },
- "motto-to-love-ru": {
-  "tmdb": 34742,
-  "season": 2,
-  "kind": "tv"
- },
  "dorohedoro": {
   "tmdb": 94404,
   "season": 1,
@@ -16875,21 +15288,6 @@
  },
  "pokemon-the-origin": {
   "tmdb": 61295,
-  "season": 1,
-  "kind": "tv"
- },
- "fatekaleid-liner-prismaillya": {
-  "tmdb": 63576,
-  "season": 1,
-  "kind": "tv"
- },
- "shinmai-maou-no-testament-burst": {
-  "tmdb": 64163,
-  "season": 2,
-  "kind": "tv"
- },
- "renai-boukun": {
-  "tmdb": 70883,
   "season": 1,
   "kind": "tv"
  },
@@ -16908,16 +15306,6 @@
   "season": 1,
   "kind": "tv"
  },
- "sora-no-otoshimono-forte": {
-  "tmdb": 37437,
-  "season": 2,
-  "kind": "tv"
- },
- "maji-de-watashi-ni-koi-shinasai": {
-  "tmdb": 45281,
-  "season": 1,
-  "kind": "tv"
- },
  "girls-panzer": {
   "tmdb": 43967,
   "season": 1,
@@ -16933,18 +15321,8 @@
   "season": 1,
   "kind": "tv"
  },
- "yuusha-ni-narenakatta-ore-wa-shibushibu-shuushoku-wo-ketsui-shimashita": {
-  "tmdb": 71441,
-  "season": 1,
-  "kind": "tv"
- },
  "diabolik-lovers": {
   "tmdb": 61512,
-  "season": 1,
-  "kind": "tv"
- },
- "highschool-of-the-dead-drifters-of-the-dead": {
-  "tmdb": 56998,
   "season": 1,
   "kind": "tv"
  },
@@ -16983,24 +15361,9 @@
   "season": 1,
   "kind": "tv"
  },
- "hundred": {
-  "tmdb": 66109,
-  "season": 1,
-  "kind": "tv"
- },
  "hajime-no-ippo-new-challenger": {
   "tmdb": 42705,
   "season": 2,
-  "kind": "tv"
- },
- "taimadou-gakuen-35-shiken-shoutai": {
-  "tmdb": 70296,
-  "season": 1,
-  "kind": "tv"
- },
- "punch-line": {
-  "tmdb": 62484,
-  "season": 1,
   "kind": "tv"
  },
  "ga-rei-zero": {
@@ -17053,11 +15416,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kmpfer": {
-  "tmdb": 36025,
-  "season": 1,
-  "kind": "tv"
- },
  "honey-and-clover": {
   "tmdb": 35415,
   "season": 1,
@@ -17090,16 +15448,6 @@
  },
  "jinrui-wa-suitai-shimashita": {
   "tmdb": 53356,
-  "season": 1,
-  "kind": "tv"
- },
- "saijaku-muhai-no-bahamut": {
-  "tmdb": 65816,
-  "season": 1,
-  "kind": "tv"
- },
- "oniichan-dakedo-ai-sae-areba-kankeinai-yo-ne": {
-  "tmdb": 62696,
   "season": 1,
   "kind": "tv"
  },
@@ -17138,16 +15486,6 @@
   "season": 1,
   "kind": "tv"
  },
- "madan-no-ou-to-vanadis": {
-  "tmdb": 72699,
-  "season": 1,
-  "kind": "tv"
- },
- "mangaka-san-to-assistant-san-to-the-animation": {
-  "tmdb": 69217,
-  "season": 1,
-  "kind": "tv"
- },
  "uchuu-kyoudai": {
   "tmdb": 45209,
   "season": 1,
@@ -17165,11 +15503,6 @@
  },
  "planetes": {
   "tmdb": 34102,
-  "season": 1,
-  "kind": "tv"
- },
- "kiss-x-sis": {
-  "tmdb": 45998,
   "season": 1,
   "kind": "tv"
  },
@@ -17208,11 +15541,6 @@
   "season": 1,
   "kind": "tv"
  },
- "ben-to": {
-  "tmdb": 61970,
-  "season": 1,
-  "kind": "tv"
- },
  "kotoura-san": {
   "tmdb": 53594,
   "season": 1,
@@ -17230,11 +15558,6 @@
  },
  "choshead": {
   "tmdb": 56996,
-  "season": 1,
-  "kind": "tv"
- },
- "gantz": {
-  "tmdb": 11279,
   "season": 1,
   "kind": "tv"
  },
@@ -17258,16 +15581,6 @@
   "season": 1,
   "kind": "tv"
  },
- "to-love-ru-darkness": {
-  "tmdb": 34742,
-  "season": 3,
-  "kind": "tv"
- },
- "hidan-no-aria": {
-  "tmdb": 46439,
-  "season": 1,
-  "kind": "tv"
- },
  "gabriel-dropout": {
   "tmdb": 69285,
   "season": 1,
@@ -17275,11 +15588,6 @@
  },
  "tales-of-zestiria-the-x": {
   "tmdb": 66991,
-  "season": 1,
-  "kind": "tv"
- },
- "air-gear": {
-  "tmdb": 31670,
   "season": 1,
   "kind": "tv"
  },
@@ -17291,11 +15599,6 @@
  "tate-no-yuusha-no-nariagari-season-2": {
   "tmdb": 83095,
   "season": 2,
-  "kind": "tv"
- },
- "b-gata-h-kei": {
-  "tmdb": 45967,
-  "season": 1,
   "kind": "tv"
  },
  "outbreak-company": {
@@ -17320,11 +15623,6 @@
  },
  "nodame-cantabile": {
   "tmdb": 45527,
-  "season": 1,
-  "kind": "tv"
- },
- "freezing": {
-  "tmdb": 38441,
   "season": 1,
   "kind": "tv"
  },
@@ -17368,11 +15666,6 @@
   "season": 1,
   "kind": "tv"
  },
- "shokugeki-no-souma-shin-no-sara": {
-  "tmdb": 62273,
-  "season": 4,
-  "kind": "tv"
- },
  "shuumatsu-nani-shitemasu-ka-isogashii-desu-ka-sukutte-moratte-ii-desu-ka": {
   "tmdb": 70639,
   "season": 1,
@@ -17393,28 +15686,8 @@
   "season": 1,
   "kind": "tv"
  },
- "gakusen-toshi-asterisk-2nd-season": {
-  "tmdb": 64671,
-  "season": 1,
-  "kind": "tv"
- },
- "machine-doll-wa-kizutsukanai": {
-  "tmdb": 68640,
-  "season": 1,
-  "kind": "tv"
- },
  "kobayashi-san-chi-no-maid-dragon-s": {
   "tmdb": 69291,
-  "season": 2,
-  "kind": "tv"
- },
- "golden-boy": {
-  "tmdb": 34105,
-  "season": 1,
-  "kind": "tv"
- },
- "grisaia-no-rakuen": {
-  "tmdb": 61422,
   "season": 2,
   "kind": "tv"
  },
@@ -17428,21 +15701,6 @@
   "season": 1,
   "kind": "tv"
  },
- "keijo": {
-  "tmdb": 68148,
-  "season": 1,
-  "kind": "tv"
- },
- "is-infinite-stratos-2": {
-  "tmdb": 46025,
-  "season": 2,
-  "kind": "tv"
- },
- "zero-no-tsukaima-f": {
-  "tmdb": 35753,
-  "season": 4,
-  "kind": "tv"
- },
  "jigoku-shoujo": {
   "tmdb": 8974,
   "season": 1,
@@ -17451,11 +15709,6 @@
  "natsume-yuujinchou-shi": {
   "tmdb": 69500,
   "season": 4,
-  "kind": "tv"
- },
- "dakara-boku-wa-h-ga-dekinai": {
-  "tmdb": 45234,
-  "season": 1,
   "kind": "tv"
  },
  "digimon-adventure": {
@@ -17513,11 +15766,6 @@
   "season": 1,
   "kind": "tv"
  },
- "hajimete-no-gal": {
-  "tmdb": 72296,
-  "season": 1,
-  "kind": "tv"
- },
  "asobi-asobase": {
   "tmdb": 80539,
   "season": 1,
@@ -17565,11 +15813,6 @@
  },
  "mononoke": {
   "tmdb": 16660,
-  "season": 1,
-  "kind": "tv"
- },
- "campione": {
-  "tmdb": 46184,
   "season": 1,
   "kind": "tv"
  },
@@ -17698,11 +15941,6 @@
   "season": 1,
   "kind": "tv"
  },
- "mushoku-tensei-isekai-ittara-honki-dasu-part-2": {
-  "tmdb": 94664,
-  "season": 1,
-  "kind": "tv"
- },
  "durararax2-ten": {
   "tmdb": 42410,
   "season": 2,
@@ -17723,11 +15961,6 @@
   "season": 3,
   "kind": "tv"
  },
- "rosario-to-vampire-capu2": {
-  "tmdb": 36983,
-  "season": 2,
-  "kind": "tv"
- },
  "world-trigger": {
   "tmdb": 61628,
   "season": 1,
@@ -17736,11 +15969,6 @@
  "arslan-senki-tv": {
   "tmdb": 62430,
   "season": 1,
-  "kind": "tv"
- },
- "kore-wa-zombie-desu-ka-of-the-dead": {
-  "tmdb": 38420,
-  "season": 2,
   "kind": "tv"
  },
  "detective-conan": {
@@ -17788,18 +16016,8 @@
   "season": 4,
   "kind": "tv"
  },
- "zero-no-tsukaima-princesses-no-rondo": {
-  "tmdb": 35753,
-  "season": 3,
-  "kind": "tv"
- },
  "ping-pong-the-animation": {
   "tmdb": 60811,
-  "season": 1,
-  "kind": "tv"
- },
- "domestic-na-kanojo": {
-  "tmdb": 83103,
   "season": 1,
   "kind": "tv"
  },
@@ -17833,11 +16051,6 @@
   "season": 2,
   "kind": "tv"
  },
- "tsukimonogatari": {
-  "tmdb": 46195,
-  "season": 1,
-  "kind": "tv"
- },
  "citrus": {
   "tmdb": 76063,
   "season": 1,
@@ -17861,11 +16074,6 @@
  "spacedandy": {
   "tmdb": 60874,
   "season": 1,
-  "kind": "tv"
- },
- "zero-no-tsukaima-futatsuki-no-kishi": {
-  "tmdb": 35753,
-  "season": 2,
   "kind": "tv"
  },
  "inou-battle-wa-nichijou-kei-no-naka-de": {
@@ -17948,11 +16156,6 @@
   "season": 1,
   "kind": "tv"
  },
- "sono-bisque-doll-wa-koi-wo-suru": {
-  "tmdb": 123249,
-  "season": 1,
-  "kind": "tv"
- },
  "tanaka-kun-wa-itsumo-kedaruge": {
   "tmdb": 66077,
   "season": 1,
@@ -17963,43 +16166,13 @@
   "season": 1,
   "kind": "tv"
  },
- "isekai-maou-to-shoukan-shoujo-no-dorei-majutsu": {
-  "tmdb": 80563,
-  "season": 1,
-  "kind": "tv"
- },
- "sekirei": {
-  "tmdb": 34805,
-  "season": 1,
-  "kind": "tv"
- },
- "hagure-yuusha-no-aesthetica": {
-  "tmdb": 62171,
-  "season": 1,
-  "kind": "tv"
- },
  "haiyore-nyaruko-san": {
   "tmdb": 45254,
   "season": 1,
   "kind": "tv"
  },
- "panty-stocking-with-garterbelt": {
-  "tmdb": 42421,
-  "season": 1,
-  "kind": "tv"
- },
  "gate-jieitai-kanochi-nite-kaku-tatakaeri-part-2": {
   "tmdb": 63663,
-  "season": 1,
-  "kind": "tv"
- },
- "my-mental-choices-are-completely-interfering-with-my-school-romantic-comedy": {
-  "tmdb": 72798,
-  "season": 1,
-  "kind": "tv"
- },
- "kiss-x-sis-tv": {
-  "tmdb": 45998,
   "season": 1,
   "kind": "tv"
  },
@@ -18025,11 +16198,6 @@
  },
  "suisei-no-gargantia": {
   "tmdb": 55011,
-  "season": 1,
-  "kind": "tv"
- },
- "netoge-no-yome-wa-onnanoko-ja-nai-to-omotta": {
-  "tmdb": 65948,
   "season": 1,
   "kind": "tv"
  },
@@ -18083,11 +16251,6 @@
   "season": 2,
   "kind": "tv"
  },
- "high-school-dxd-hero": {
-  "tmdb": 45950,
-  "season": 4,
-  "kind": "tv"
- },
  "enen-no-shouboutai-ni-no-shou": {
   "tmdb": 88046,
   "season": 2,
@@ -18098,24 +16261,9 @@
   "season": 2,
   "kind": "tv"
  },
- "absolute-duo": {
-  "tmdb": 65764,
-  "season": 1,
-  "kind": "tv"
- },
- "nanatsu-no-taizai-kamigami-no-gekirin": {
-  "tmdb": 62104,
-  "season": 3,
-  "kind": "tv"
- },
  "sword-art-online-alicization-war-of-underworld": {
   "tmdb": 45782,
   "season": 4,
-  "kind": "tv"
- },
- "ichiban-ushiro-no-daimaou": {
-  "tmdb": 42413,
-  "season": 1,
   "kind": "tv"
  },
  "attack-on-titan-ova": {
@@ -18128,11 +16276,6 @@
   "season": 1,
   "kind": "tv"
  },
- "gakusen-toshi-asterisk": {
-  "tmdb": 64671,
-  "season": 1,
-  "kind": "tv"
- },
  "beastars": {
   "tmdb": 90937,
   "season": 1,
@@ -18141,11 +16284,6 @@
  "inuyasha-kanketsu-hen": {
   "tmdb": 35610,
   "season": 8,
-  "kind": "tv"
- },
- "chobits": {
-  "tmdb": 37527,
-  "season": 1,
   "kind": "tv"
  },
  "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-ii": {
@@ -18160,11 +16298,6 @@
  },
  "pocket-monsters": {
   "tmdb": 60572,
-  "season": 1,
-  "kind": "tv"
- },
- "heavens-lost-property": {
-  "tmdb": 37437,
   "season": 1,
   "kind": "tv"
  },
@@ -18188,16 +16321,6 @@
   "season": 1,
   "kind": "tv"
  },
- "eromanga-sensei": {
-  "tmdb": 70878,
-  "season": 1,
-  "kind": "tv"
- },
- "kuzu-no-honkai": {
-  "tmdb": 69292,
-  "season": 1,
-  "kind": "tv"
- },
  "grand-blue": {
   "tmdb": 79166,
   "season": 1,
@@ -18213,19 +16336,9 @@
   "season": 1,
   "kind": "tv"
  },
- "musaigen-no-phantom-world": {
-  "tmdb": 65333,
-  "season": 1,
-  "kind": "tv"
- },
  "durararax2-shou": {
   "tmdb": 42410,
   "season": 2,
-  "kind": "tv"
- },
- "nanatsu-no-taizai-seisen-no-shirushi": {
-  "tmdb": 62104,
-  "season": 1,
   "kind": "tv"
  },
  "nanatsu-no-taizai-imashime-no-fukkatsu-ova": {
@@ -18253,11 +16366,6 @@
   "season": 1,
   "kind": "tv"
  },
- "to-love-ru": {
-  "tmdb": 34742,
-  "season": 1,
-  "kind": "tv"
- },
  "rurouni-kenshin-meiji-kenkaku-romantan-tsuioku-hen": {
   "tmdb": 28136,
   "season": 1,
@@ -18278,11 +16386,6 @@
   "season": 1,
   "kind": "tv"
  },
- "strike-the-blood": {
-  "tmdb": 61440,
-  "season": 1,
-  "kind": "tv"
- },
  "shiki": {
   "tmdb": 36581,
   "season": 1,
@@ -18293,28 +16396,13 @@
   "season": 1,
   "kind": "tv"
  },
- "is-infinite-stratos": {
-  "tmdb": 46025,
-  "season": 1,
-  "kind": "tv"
- },
  "3-gatsu-no-lion": {
   "tmdb": 65336,
   "season": 1,
   "kind": "tv"
  },
- "mayo-chiki": {
-  "tmdb": 46169,
-  "season": 1,
-  "kind": "tv"
- },
  "drifters": {
   "tmdb": 68103,
-  "season": 1,
-  "kind": "tv"
- },
- "monster-musume-no-iru-nichijou": {
-  "tmdb": 63187,
   "season": 1,
   "kind": "tv"
  },
@@ -18400,11 +16488,6 @@
  },
  "blend-s": {
   "tmdb": 74081,
-  "season": 1,
-  "kind": "tv"
- },
- "yosuga-no-sora-in-solitude-where-we-are-least-alone": {
-  "tmdb": 68005,
   "season": 1,
   "kind": "tv"
  },
@@ -18518,11 +16601,6 @@
   "season": 1,
   "kind": "tv"
  },
- "boku-wa-tomodachi-ga-sukunai-next": {
-  "tmdb": 60730,
-  "season": 2,
-  "kind": "tv"
- },
  "problem-children-are-coming-from-another-world-arent-they": {
   "tmdb": 56090,
   "season": 1,
@@ -18558,34 +16636,14 @@
   "season": 1,
   "kind": "tv"
  },
- "grisaia-no-kajitsu": {
-  "tmdb": 61422,
-  "season": 1,
-  "kind": "tv"
- },
  "the-world-god-only-knows-ii": {
   "tmdb": 56351,
-  "season": 2,
-  "kind": "tv"
- },
- "date-a-live-ii": {
-  "tmdb": 46004,
   "season": 2,
   "kind": "tv"
  },
  "yakusoku-no-neverland-2nd-season": {
   "tmdb": 83097,
   "season": 2,
-  "kind": "tv"
- },
- "shinmai-maou-no-testament": {
-  "tmdb": 64163,
-  "season": 1,
-  "kind": "tv"
- },
- "high-school-dxd-born": {
-  "tmdb": 45950,
-  "season": 3,
   "kind": "tv"
  },
  "bungou-stray-dogs-3": {
@@ -18648,16 +16706,6 @@
   "season": 2,
   "kind": "tv"
  },
- "blood-lad": {
-  "tmdb": 57577,
-  "season": 1,
-  "kind": "tv"
- },
- "shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai": {
-  "tmdb": 63323,
-  "season": 1,
-  "kind": "tv"
- },
  "akagami-no-shirayuki-hime": {
   "tmdb": 63087,
   "season": 1,
@@ -18673,23 +16721,8 @@
   "season": 2,
   "kind": "tv"
  },
- "date-a-live": {
-  "tmdb": 46004,
-  "season": 1,
-  "kind": "tv"
- },
  "horimiya": {
   "tmdb": 110070,
-  "season": 1,
-  "kind": "tv"
- },
- "trinity-seven": {
-  "tmdb": 61460,
-  "season": 1,
-  "kind": "tv"
- },
- "rakudai-kishi-no-cavalry": {
-  "tmdb": 67154,
   "season": 1,
   "kind": "tv"
  },
@@ -18848,24 +16881,9 @@
   "season": 1,
   "kind": "tv"
  },
- "mushoku-tensei-isekai-ittara-honki-dasu": {
-  "tmdb": 94664,
-  "season": 1,
-  "kind": "tv"
- },
  "hai-to-gensou-no-grimgar": {
   "tmdb": 65369,
   "season": 1,
-  "kind": "tv"
- },
- "high-school-dxd-new": {
-  "tmdb": 45950,
-  "season": 2,
-  "kind": "tv"
- },
- "nisemonogatari": {
-  "tmdb": 46195,
-  "season": 2,
   "kind": "tv"
  },
  "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e": {
@@ -18875,11 +16893,6 @@
  },
  "ao-haru-ride": {
   "tmdb": 62602,
-  "season": 1,
-  "kind": "tv"
- },
- "zero-no-tsukaima": {
-  "tmdb": 35753,
   "season": 1,
   "kind": "tv"
  },
@@ -18893,11 +16906,6 @@
   "season": 2,
   "kind": "tv"
  },
- "sankarea": {
-  "tmdb": 62742,
-  "season": 1,
-  "kind": "tv"
- },
  "usagi-drop": {
   "tmdb": 45213,
   "season": 1,
@@ -18905,11 +16913,6 @@
  },
  "masamune-kun-no-revenge": {
   "tmdb": 69295,
-  "season": 1,
-  "kind": "tv"
- },
- "rosario-to-vampire": {
-  "tmdb": 36983,
   "season": 1,
   "kind": "tv"
  },
@@ -18925,11 +16928,6 @@
  },
  "bakuman": {
   "tmdb": 36041,
-  "season": 1,
-  "kind": "tv"
- },
- "kore-wa-zombie-desu-ka": {
-  "tmdb": 38420,
   "season": 1,
   "kind": "tv"
  },
@@ -18970,11 +16968,6 @@
  },
  "dgray-man": {
   "tmdb": 34141,
-  "season": 1,
-  "kind": "tv"
- },
- "boku-wa-tomodachi-ga-sukunai": {
-  "tmdb": 60730,
   "season": 1,
   "kind": "tv"
  },
@@ -19030,11 +17023,6 @@
  },
  "higurashi-no-naku-koro-ni": {
   "tmdb": 25760,
-  "season": 1,
-  "kind": "tv"
- },
- "prison-school": {
-  "tmdb": 64706,
   "season": 1,
   "kind": "tv"
  },
@@ -19098,11 +17086,6 @@
   "season": 1,
   "kind": "tv"
  },
- "shokugeki-no-souma-ni-no-sara": {
-  "tmdb": 62273,
-  "season": 2,
-  "kind": "tv"
- },
  "danshi-koukousei-no-nichijou": {
   "tmdb": 45859,
   "season": 1,
@@ -19153,18 +17136,8 @@
   "season": 1,
   "kind": "tv"
  },
- "shokugeki-no-souma-san-no-sara": {
-  "tmdb": 62273,
-  "season": 3,
-  "kind": "tv"
- },
  "clannad": {
   "tmdb": 24835,
-  "season": 1,
-  "kind": "tv"
- },
- "highschool-of-the-dead": {
-  "tmdb": 56998,
   "season": 1,
   "kind": "tv"
  },
@@ -19220,11 +17193,6 @@
  },
  "kobayashi-san-chi-no-maid-dragon": {
   "tmdb": 69291,
-  "season": 1,
-  "kind": "tv"
- },
- "high-school-dxd": {
-  "tmdb": 45950,
   "season": 1,
   "kind": "tv"
  },
@@ -19368,11 +17336,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kono-subarashii-sekai-ni-shukufuku-wo-2": {
-  "tmdb": 65844,
-  "season": 2,
-  "kind": "tv"
- },
  "mahoutsukai-no-yome": {
   "tmdb": 73833,
   "season": 1,
@@ -19493,11 +17456,6 @@
   "season": 1,
   "kind": "tv"
  },
- "elfen-lied": {
-  "tmdb": 42671,
-  "season": 1,
-  "kind": "tv"
- },
  "sakurasou-no-pet-na-kanojo": {
   "tmdb": 50325,
   "season": 1,
@@ -19506,11 +17464,6 @@
  "chuunibyou-demo-koi-ga-shitai": {
   "tmdb": 45501,
   "season": 1,
-  "kind": "tv"
- },
- "shokugeki-no-souma-san-no-sara-toutsuki-ressha-hen": {
-  "tmdb": 62273,
-  "season": 3,
   "kind": "tv"
  },
  "shinsekai-yori": {
@@ -19553,19 +17506,9 @@
   "season": 1,
   "kind": "tv"
  },
- "no-game-no-life": {
-  "tmdb": 60808,
-  "season": 1,
-  "kind": "tv"
- },
  "dr-stone": {
   "tmdb": 86031,
   "season": 1,
-  "kind": "tv"
- },
- "nanatsu-no-taizai-imashime-no-fukkatsu": {
-  "tmdb": 62104,
-  "season": 2,
   "kind": "tv"
  },
  "ansatsu-kyoushitsu": {
@@ -19608,11 +17551,6 @@
   "season": 1,
   "kind": "tv"
  },
- "kill-la-kill": {
-  "tmdb": 60728,
-  "season": 1,
-  "kind": "tv"
- },
  "attack-on-titan-season-3-part-2": {
   "tmdb": 1429,
   "season": 3,
@@ -19621,16 +17559,6 @@
  "haikyuu-karasuno-koukou-vs-shiratorizawa-gakuen-koukou": {
   "tmdb": 60863,
   "season": 3,
-  "kind": "tv"
- },
- "kono-subarashii-sekai-ni-shukufuku-wo": {
-  "tmdb": 65844,
-  "season": 1,
-  "kind": "tv"
- },
- "nanatsu-no-taizai": {
-  "tmdb": 62104,
-  "season": 1,
   "kind": "tv"
  },
  "ao-no-exorcist": {
@@ -19780,11 +17708,6 @@
  },
  "boku-dake-ga-inai-machi": {
   "tmdb": 65249,
-  "season": 1,
-  "kind": "tv"
- },
- "shokugeki-no-souma": {
-  "tmdb": 62273,
   "season": 1,
   "kind": "tv"
  },

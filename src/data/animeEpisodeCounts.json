@@ -94,11 +94,6 @@
   "kind": "tv",
   "status": "UPCOMING"
  },
- "seitokai-ni-mo-ana-wa-aru": {
-  "count": 12,
-  "kind": "tv",
-  "status": "UPCOMING"
- },
  "psyren": {
   "count": 12,
   "kind": "tv",
@@ -130,11 +125,6 @@
   "status": "UPCOMING"
  },
  "genso-suikoden": {
-  "count": 12,
-  "kind": "tv",
-  "status": "UPCOMING"
- },
- "magicalexplorer": {
   "count": 12,
   "kind": "tv",
   "status": "UPCOMING"
@@ -315,11 +305,6 @@
   "status": "FINISHED"
  },
  "jujutsu-kaisen-0-movie": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
- "konosuba-gods-blessing-on-this-wonderful-world-legend-of-crimson": {
   "count": 1,
   "kind": "movie",
   "status": "FINISHED"
@@ -1219,19 +1204,9 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sin-nanatsu-no-taizai-zange-roku-13435": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "nanatsu-no-taizai-tsumi-no-kokuhaku-dennou-grimoire-41626": {
   "count": 10,
   "kind": "tv",
-  "status": "FINISHED"
- },
- "kizumonogatari-iii-reiketsu-hen": {
-  "count": 1,
-  "kind": "movie",
   "status": "FINISHED"
  },
  "black-clover-mahou-tei-no-ken": {
@@ -1243,11 +1218,6 @@
   "count": 1,
   "kind": "movie",
   "status": "FINISHED"
- },
- "mushoku-tensei-iii-isekai-ittara-honki-dasu": {
-  "count": 14,
-  "kind": "tv",
-  "status": "UPCOMING"
  },
  "black-clover": {
   "count": 170,
@@ -2459,11 +2429,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "surf-side-high-school-7431": {
-  "count": 20,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "magical-hat-7340": {
   "count": 33,
   "kind": "tv",
@@ -2699,11 +2664,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "zettai-yareru-greece-shinwa-4003": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "fujilog-6228": {
   "count": 13,
   "kind": "tv",
@@ -2711,11 +2671,6 @@
  },
  "oi-ryouma-5327": {
   "count": 39,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "itsumo-kokoro-ni-taiyou-wo-9982": {
-  "count": 16,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -2819,11 +2774,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "doctor-chichibuyama-7802": {
-  "count": 17,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "mach-girl-3843": {
   "count": 26,
   "kind": "tv",
@@ -2836,11 +2786,6 @@
  },
  "hajime-ningen-gyatoruz-5482": {
   "count": 77,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "sennin-buraku-5179": {
-  "count": 23,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -4839,11 +4784,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "lemon-angel-1988ii-2890": {
-  "count": 8,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "psychoarmor-govarian-4558": {
   "count": 26,
   "kind": "tv",
@@ -5319,11 +5259,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "futarigurashi-5484": {
-  "count": 36,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "popolocrois-547": {
   "count": 26,
   "kind": "tv",
@@ -5351,11 +5286,6 @@
  },
  "get-ride-amdriver-1414": {
   "count": 51,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "monkey-punch-manga-katsudou-daishashin-4065": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -5829,11 +5759,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "lemon-angel-1988-2889": {
-  "count": 9,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "neko-nanka-yondemo-konai-11589": {
   "count": 12,
   "kind": "tv",
@@ -6231,11 +6156,6 @@
  },
  "majutsushi-orphen-hagure-tabi-seiiki-hen-47282": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "esper-mami-2731": {
-  "count": 119,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -6709,11 +6629,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ryuusei-sentai-musumet-1536": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "mikan-enikki-2947": {
   "count": 30,
   "kind": "tv",
@@ -6996,11 +6911,6 @@
  },
  "human-bug-daigaku-46463": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "magicaltaruruuto-kun-4027": {
-  "count": 87,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -7339,11 +7249,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "hensuki-42451": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "dokidokidensetsu-mahoujin-guruguru-299": {
   "count": 38,
   "kind": "tv",
@@ -7569,11 +7474,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "dash-kappei-2508": {
-  "count": 65,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "haou-taikei-ryuu-knight-1665": {
   "count": 52,
   "kind": "tv",
@@ -7661,11 +7561,6 @@
  },
  "makiba-no-shoujo-katri-2832": {
   "count": 49,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "cream-lemon-lemon-angel-2856": {
-  "count": 37,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -7874,11 +7769,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "maicching-machiko-sensei-2978": {
-  "count": 95,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "jewelpet-kiradeco-6857": {
   "count": 52,
   "kind": "tv",
@@ -7954,21 +7844,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "battle-programmer-shirase-535": {
-  "count": 15,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "inu-ni-nattara-suki-na-hito-ni-hirowareta-45967": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "gokujo-gokurakuin-joshikou-ryou-monogatari-6594": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "rec-yurusarezarumono-1664": {
   "count": 1,
   "kind": "tv",
@@ -8019,11 +7894,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "futari-ecchi-349": {
-  "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "on-your-mark-937": {
   "count": 1,
   "kind": "movie",
@@ -8036,11 +7906,6 @@
  },
  "cyborg-009-the-cyborg-soldier-1508": {
   "count": 50,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nozo-x-kimi-8567": {
-  "count": 3,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8109,23 +7974,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kite-liberator-2935": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "jungle-wa-itsumo-hare-nochi-guu-228": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kanokon-specials-3774": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-iii-ova-43858": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8159,11 +8009,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "mahou-sensei-negima-shiroki-tsubasa-ala-alba-3510": {
-  "count": 3,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "the-world-ends-with-you-the-animation-43251": {
   "count": 12,
   "kind": "tv",
@@ -8174,18 +8019,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "dirty-pair-388": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "level-1-dakedo-unique-skill-de-saikyou-desu-46099": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kenkou-zenrakei-suieibu-umishou-2366": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8259,16 +8094,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kyou-no-5-no-2-742": {
-  "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "amagami-ss-plus-specials-6785": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "mushoku-tensei-ii-isekai-ittara-honki-dasu-shugo-jutsushi-fitz-47683": {
   "count": 1,
   "kind": "tv",
@@ -8281,16 +8106,6 @@
  },
  "hoozuki-no-reitetsu-2nd-season-13226": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "machine-doll-wa-kizutsukanai-specials-8073": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "dogeza-de-tanondemita-43589": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8334,11 +8149,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "bastard-ankoku-no-hakaishin-371": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kekkai-sensen-ousama-no-restaurant-no-ousama-11772": {
   "count": 1,
   "kind": "tv",
@@ -8356,21 +8166,6 @@
  },
  "haiyoru-nyaruani-5046": {
   "count": 9,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "okusama-ga-seitokaichou-seitokaichou-to-ofuro-asobi-11669": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "holy-knight-6437": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kishin-houkou-demonbane-tv-954": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8436,11 +8231,6 @@
  },
  "ashita-no-joe-2-2646": {
   "count": 47,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shinmai-maou-no-testament-specials-10790": {
-  "count": 6,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8574,16 +8364,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kamen-no-maid-guy-3143": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "eiken-eikenbu-yori-ai-wo-komete-703": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kurau-phantom-memory-444": {
   "count": 24,
   "kind": "tv",
@@ -8604,16 +8384,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "hensemi-5196": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "renkin-san-kyuu-magical-pokaan-837": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ninja-kamui-46224": {
   "count": 13,
   "kind": "tv",
@@ -8621,11 +8391,6 @@
  },
  "ragnark-the-animation-381": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "megami-no-caf-terrace-46458": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8679,11 +8444,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kemeko-deluxe-3029": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "carnival-phantasm-hibichika-special-7342": {
   "count": 1,
   "kind": "tv",
@@ -8696,11 +8456,6 @@
  },
  "seikai-no-senki-363": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "11eyes-momoiro-genmutan-5102": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8759,16 +8514,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kyou-no-5-no-2-tv-3842": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "cyclops-shoujo-saipuu-7655": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sukitte-ii-na-yo-mei-and-marshmallow-7779": {
   "count": 10,
   "kind": "tv",
@@ -8776,11 +8521,6 @@
  },
  "majutsushi-orphen-907": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "souryo-to-majiwaru-shikiyoku-no-yoru-ni-13235": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8794,18 +8534,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "astarotte-no-omocha-ex-6251": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "seiken-gakuin-no-makentsukai-45350": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "fatekaleid-liner-prismaillya-2wei-mahou-shoujo-in-onsen-ryokou-8831": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8821,11 +8551,6 @@
  },
  "fategrand-order-zettai-majuu-sensen-babylonia-initium-iter-42475": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "wagamama-high-spec-11332": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8849,11 +8574,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "bokutachi-wa-benkyou-ga-dekinai-nagisa-ni-usemono-arite-senjin-wa-enzen-to-x-suru-42356": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "fumiko-no-kokuhaku-5234": {
   "count": 1,
   "kind": "movie",
@@ -8861,11 +8581,6 @@
  },
  "lamune-614": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "zero-no-tsukaima-princesses-no-rondo-picture-drama-4579": {
-  "count": 7,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -8904,32 +8619,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "tonagura-1095": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "fatekaleid-liner-prismaillya-2wei-specials-8661": {
-  "count": 5,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "strike-the-blood-iv-42606": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "oniichan-dakedo-ai-sae-areba-kankeinai-yo-ne-specials-7331": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "koi-to-senkyo-to-chocolate-koi-imouto-7737": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "boku-no-kanojo-ga-majimesugiru-sho-bitch-na-ken-ova-40570": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
@@ -8989,11 +8679,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "momo-kyun-sword-8557": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "maou-no-ore-ga-dorei-elf-wo-yome-ni-shitanda-ga-dou-medereba-ii-46687": {
   "count": 12,
   "kind": "tv",
@@ -9016,11 +8701,6 @@
  },
  "world-trigger-3-44396": {
   "count": 14,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ikkitousen-xtreme-xecutor-5037": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9119,11 +8799,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "tengen-toppa-gurren-lagann-kiramekiyoko-box-pieces-of-sweet-stars-4605": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tengen-toppa-gurren-lagann-ore-no-gurren-wa-pikka-pika-6267": {
   "count": 1,
   "kind": "tv",
@@ -9136,11 +8811,6 @@
  },
  "so-ra-no-wo-to-specials-4724": {
   "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "yuusha-ga-shinda-46087": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9234,11 +8904,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "macademi-wasshoi-3172": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "magicalstar-kanon-100-7688": {
   "count": 1,
   "kind": "tv",
@@ -9246,11 +8911,6 @@
  },
  "sora-wo-miageru-shoujo-no-hitomi-ni-utsuru-sekai-4251": {
   "count": 9,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "akaneiro-ni-somaru-saka-hardcore-4270": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9266,11 +8926,6 @@
  },
  "isekai-wa-smartphone-to-tomo-ni-2nd-season-46057": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kanamemo-4333": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9314,22 +8969,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "air-gear-special-3254": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "toaru-majutsu-no-index-tan-ii-6098": {
   "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
  "hellsing-i-digest-for-freaks-4782": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nande-koko-ni-sensei-ga-special-42499": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
@@ -9479,11 +9124,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ichiban-ushiro-no-daimaou-specials-5346": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "big-order-10672": {
   "count": 1,
   "kind": "movie",
@@ -9496,11 +9136,6 @@
  },
  "dosanko-gyaru-wa-namaramenkoi-46663": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mahou-shoujo-ni-akogarete-47185": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9526,11 +9161,6 @@
  },
  "halo-legends-4760": {
   "count": 8,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "love-hina-motoko-no-sentaku-koi-ka-ken-naku-na-853": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9584,11 +9214,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "grisaia-no-rakuen-specials-11322": {
-  "count": 5,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hitsugi-no-chaika-ova-8578": {
   "count": 1,
   "kind": "tv",
@@ -9601,11 +9226,6 @@
  },
  "grappler-baki-saidai-tournament-hen-508": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nazo-no-kanojo-x-nazo-no-natsu-matsuri-6882": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9629,11 +9249,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "hagure-yuusha-no-aesthetica-hajirai-ippai-7298": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kuroko-no-basket-mou-ikkai-yarimasen-ka-8261": {
   "count": 1,
   "kind": "tv",
@@ -9641,11 +9256,6 @@
  },
  "isekai-shikkaku-46243": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kanokon-manatsu-no-dai-shanikusai-4715": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9659,32 +9269,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "rio-rainbow-gate-5262": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "spy-kyoushitsu-45966": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
- "amaenaide-yo-katsu-786": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "to-love-ru-darkness-2nd-specials-41505": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "jidou-hanbaiki-ni-umarekawatta-ore-wa-meikyuu-wo-samayou-46311": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ganbare-douki-chan-44977": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -9695,11 +9285,6 @@
   "status": "FINISHED"
  },
  "school-days-ona-678": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "grisaia-no-meikyuu-special-11236": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
@@ -9794,11 +9379,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "panty-stocking-in-sanitarybox-6326": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tennis-no-ouji-sama-zenkoku-taikai-hen-semifinal-2512": {
   "count": 6,
   "kind": "tv",
@@ -9806,11 +9386,6 @@
  },
  "repetit-kara-hajimeru-isekai-seikatsu-12313": {
   "count": 14,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "renai-flops-46002": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9849,11 +9424,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nanatsu-no-bitoku-14131": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kamichama-karin-1627": {
   "count": 26,
   "kind": "tv",
@@ -9875,11 +9445,6 @@
   "status": "FINISHED"
  },
  "kowarekake-no-orgel-5635": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shakugan-no-shana-sp-koi-to-onsen-no-kougai-gakushuu-1372": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
@@ -9909,11 +9474,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "skirt-no-naka-wa-kedamono-deshita-13589": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "busou-shinki-7102": {
   "count": 12,
   "kind": "tv",
@@ -9929,11 +9489,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "freezing-specials-6063": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "b-the-beginning-succession-41401": {
   "count": 6,
   "kind": "tv",
@@ -9941,11 +9496,6 @@
  },
  "stella-no-mahou-11756": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "code-geass-hangyaku-no-lelouch-r2-picture-drama-3960": {
-  "count": 9,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -9976,11 +9526,6 @@
  },
  "strange-8099": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kuttsukiboshi-5576": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10019,11 +9564,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nora-to-oujo-to-noraneko-heart-11811": {
-  "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tenjou-tenge-the-ultimate-fight-411": {
   "count": 2,
   "kind": "tv",
@@ -10031,11 +9571,6 @@
  },
  "alien-9-1057": {
   "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "queens-blade-rebellion-6620": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10159,11 +9694,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sengoku-otome-momoiro-paradox-6123": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "yugioh-arc-v-8126": {
   "count": 148,
   "kind": "tv",
@@ -10229,28 +9759,13 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "oruchuban-ebichu-949": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gintama-futon-ni-haitte-kara-buki-nokoshi-ni-kizuite-neru-ni-nerenai-toki-mo-aru-8627": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
- "tsugu-tsugumomo-42180": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "wakako-zake-10844": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "school-days-magical-heart-kokoro-chan-2940": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10266,11 +9781,6 @@
  },
  "saki-achiga-hen-episode-of-side-a-6392": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "fatekaleid-liner-prismaillya-specials-7858": {
-  "count": 5,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10301,11 +9811,6 @@
  },
  "full-metal-panic-the-second-raid-episode-000-4510": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "monster-musume-no-iru-nichijou-hobo-mainichi-namappoi-douga-11145": {
-  "count": 60,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10361,11 +9866,6 @@
  },
  "hametsu-no-oukoku-47076": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hajimete-no-gal-ova-13254": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10429,11 +9929,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kyou-no-asuka-show-7196": {
-  "count": 20,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gintama-shinyaku-benizakura-hen-5842": {
   "count": 1,
   "kind": "tv",
@@ -10441,11 +9936,6 @@
  },
  "iwa-kakeru-sport-climbing-girls-43535": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kiddy-grade-249": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10469,19 +9959,9 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "military-8850": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ajin-part-1-shoudou-10949": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "onii-chan-wa-oshimai-46077": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "papa-no-iukoto-wo-kikinasai-pokkapoka-6787": {
@@ -10569,11 +10049,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "koisuru-boukun-5410": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hetalia-axis-powers-movie-paint-it-white-4946": {
   "count": 1,
   "kind": "tv",
@@ -10586,11 +10061,6 @@
  },
  "phi-brain-kami-no-puzzle-orpheus-order-hen-6803": {
   "count": 25,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "chobits-chibits-551": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10649,11 +10119,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "crayon-shin-chan-movie-04-henderland-no-daibouken-5308": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "andersen-douwa-ningyohime-2747": {
   "count": 1,
   "kind": "movie",
@@ -10697,11 +10162,6 @@
  "kimi-dake-ni-motetainda-42528": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "chu-bra-4648": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "blue-thermal-45024": {
@@ -10869,11 +10329,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "koihimemusou-3541": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kidou-senshi-gundam-suisei-no-majo-45217": {
   "count": 12,
   "kind": "tv",
@@ -10887,11 +10342,6 @@
  "doraemon-movie-17-nobita-to-ginga-express-2438": {
   "count": 1,
   "kind": "tv",
-  "status": "FINISHED"
- },
- "chika-gentou-gekiga-shoujo-tsubaki-2696": {
-  "count": 1,
-  "kind": "movie",
   "status": "FINISHED"
  },
  "isekai-shoukan-wa-nidome-desu-45387": {
@@ -10921,11 +10371,6 @@
  },
  "nisekoimonogatari-10802": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "queens-blade-gyokuza-wo-tsugu-mono-4642": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -10989,11 +10434,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "yuragi-sou-no-yuuna-san-ova-14091": {
-  "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tonari-no-seki-kun-ova-8198": {
   "count": 1,
   "kind": "tv",
@@ -11049,23 +10489,8 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "onegaiteacher-himitsu-na-futari-406": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "soukyuu-no-fafner-dead-aggressor-55": {
   "count": 25,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "asobi-ni-iku-yo-asobi-ni-oide-5811": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ikkitousen-great-guardians-3516": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11074,24 +10499,9 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "strike-witches-movie-5851": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ange-vierge-11593": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sayonara-watashi-no-cramer-movie-first-touch-44339": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "aoi-sekai-no-chuushin-de-7220": {
-  "count": 3,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "arion-706": {
@@ -11106,11 +10516,6 @@
  },
  "code-geass-lelouch-of-the-rebellion-special-edition-black-rebellion-3700": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mangaka-san-to-assistant-san-to-the-animation-specials-8525": {
-  "count": 6,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11156,11 +10561,6 @@
  },
  "boushoku-no-berserk-46688": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nihon-animator-mihonichi-10012": {
-  "count": 35,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11224,11 +10624,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kono-naka-ni-hitori-imouto-ga-iru-ani-imouto-koibito-7282": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "peace-maker-kurogane-139": {
   "count": 24,
   "kind": "tv",
@@ -11244,18 +10639,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "toaru-kagaku-no-railgun-entenka-no-satsuei-model-mo-raku-ja-arimasen-wa-ne-5592": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "zan-sayonara-zetsubou-sensei-bangaichi-4847": {
   "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "akame-ga-kill-theater-8579": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11269,11 +10654,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sekirei-pure-engagement-episode-0-5700": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "chuumon-no-ooi-ryouriten-1991-3462": {
   "count": 1,
   "kind": "movie",
@@ -11281,16 +10661,6 @@
  },
  "jitsu-wa-ore-saikyou-deshita-46456": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "crayon-shin-chan-movie-02-buriburi-oukoku-no-hihou-3226": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "musaigen-no-phantom-world-special-11686": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11356,16 +10726,6 @@
  },
  "ao-oni-the-animation-movie-12478": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "grenadier-hohoemi-no-senshi-272": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "omiai-aite-wa-oshiego-tsuyoki-na-mondaiji-13782": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11499,11 +10859,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nobunaga-sensei-no-osanazuma-42093": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "smile-precure-movie-ehon-no-naka-wa-minna-chiguhagu-7237": {
   "count": 1,
   "kind": "movie",
@@ -11520,11 +10875,6 @@
   "status": "FINISHED"
  },
  "pokemon-pichu-to-pikachu-3787": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "koukaku-no-pandora-ghost-urn-11465": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
@@ -11624,11 +10974,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "hensemi-tv-6067": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "love-live-school-idol-project-ova-8055": {
   "count": 1,
   "kind": "tv",
@@ -11642,11 +10987,6 @@
  "yugioh-the-dark-side-of-dimensions-10092": {
   "count": 1,
   "kind": "tv",
-  "status": "FINISHED"
- },
- "shinmai-maou-no-testament-departures-13993": {
-  "count": 1,
-  "kind": "movie",
   "status": "FINISHED"
  },
  "doraemon-movie-34-shin-nobita-no-daimakyou-peko-to-5-nin-no-tankentai-7902": {
@@ -11684,11 +11024,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "mato-seihei-no-slave-45512": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "doraemon-movie-01-nobita-no-kyouryuu-3215": {
   "count": 1,
   "kind": "tv",
@@ -11706,11 +11041,6 @@
  },
  "ayashi-no-ceres-83": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "koukaku-no-pandora-11587": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -11749,11 +11079,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "mahoutsukai-reimeiki-44511": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "toriko-3d-kaimaku-gourmet-adventure-6021": {
   "count": 1,
   "kind": "tv",
@@ -11789,16 +11114,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "crayon-shin-chan-movie-01-action-kamen-vs-haigure-maou-5307": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hacka-doll-the-animation-10906": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "carnival-phantasm-ex-season-6685": {
   "count": 1,
   "kind": "tv",
@@ -11830,11 +11145,6 @@
   "status": "FINISHED"
  },
  "mayonaka-no-occult-koumuin-41465": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shuffle-memories-1653": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -11924,11 +11234,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "asa-made-jugyou-chu-6768": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
  "ghost-in-the-shell-arise-border-3-ghost-tears-8182": {
   "count": 1,
   "kind": "movie",
@@ -11936,16 +11241,6 @@
  },
  "girlfriend-kari-8632": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "namiuchigiwa-no-muromi-san-7549": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-ii-ova-42584": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -12089,11 +11384,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "maken-ki-ova-6474": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kubo-san-wa-mob-wo-yurusanai-46110": {
   "count": 12,
   "kind": "tv",
@@ -12114,18 +11404,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "brave-witches-11887": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "petshop-of-horrors-293": {
   "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kmpfer-fr-die-liebe-6023": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -12239,11 +11519,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "tachibanakan-triangle-41016": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gintama-the-final-43683": {
   "count": 1,
   "kind": "movie",
@@ -12279,11 +11554,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "is-infinite-stratos-2-hitonatsu-no-omoide-7909": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "el-cazador-de-la-bruja-1829": {
   "count": 26,
   "kind": "tv",
@@ -12295,11 +11565,6 @@
   "status": "FINISHED"
  },
  "tsuki-to-laika-to-nosferatu-44192": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "val-x-love-42344": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -12654,11 +11919,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "shin-kimagure-orangeroad-soshite-ano-natsu-no-hajimari-1897": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "urusei-yatsura-movie-5-final-1734": {
   "count": 1,
   "kind": "movie",
@@ -12749,11 +12009,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kaminaki-sekai-no-kamisama-katsudou-46089": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "youkai-apartment-no-yuuga-na-nichijou-13260": {
   "count": 26,
   "kind": "tv",
@@ -12834,11 +12089,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sekirei-hajimete-no-otsukai-4031": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "shashinkan-8085": {
   "count": 1,
   "kind": "movie",
@@ -12877,11 +12127,6 @@
  "doraemon-movie-24-nobita-to-fushigi-kaze-tsukai-2170": {
   "count": 1,
   "kind": "tv",
-  "status": "FINISHED"
- },
- "trinity-seven-movie-2-42057": {
-  "count": 1,
-  "kind": "movie",
   "status": "FINISHED"
  },
  "aa-megami-sama-sorezore-no-tsubasa-7775": {
@@ -13017,11 +12262,6 @@
  "final-fantasy-vii-advent-children-venice-film-festival-footage-4448": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "dirty-pair-the-movie-1616": {
-  "count": 1,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "pokemon-odoru-pokemon-himitsu-kichi-4137": {
@@ -13424,11 +12664,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kyochuu-rettou-movie-42941": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
  "windaria-1013": {
   "count": 1,
   "kind": "movie",
@@ -13729,11 +12964,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "inukami-the-movie-tokumei-reiteki-sousakan-karina-shirou-1929": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "k-seven-stories-movie-4-lost-small-world-ori-no-mukou-ni-41767": {
   "count": 1,
   "kind": "movie",
@@ -14014,11 +13244,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "ranma-kessen-tougenkyou-hanayome-wo-torimodose-707": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kimi-wo-aishita-hitori-no-boku-e-45219": {
   "count": 1,
   "kind": "movie",
@@ -14030,11 +13255,6 @@
   "status": "FINISHED"
  },
  "omae-umasou-da-na-5631": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
- "saezuru-tori-wa-habatakanai-the-clouds-gather-42295": {
   "count": 1,
   "kind": "movie",
   "status": "FINISHED"
@@ -14514,11 +13734,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nanatsu-no-taizai-movie-2-hikari-ni-norowareshi-mono-tachi-44164": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
  "pokemon-xy-hakai-no-mayu-to-diancie-8149": {
   "count": 1,
   "kind": "tv",
@@ -14969,11 +14184,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "youjuu-toshi-992": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
  "mahou-shoujo-lyrical-nanoha-the-movie-1st-3874": {
   "count": 1,
   "kind": "movie",
@@ -15054,11 +14264,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "sekai-de-ichiban-tsuyoku-naritai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "persona-4-the-animation-no-one-is-alone": {
   "count": 1,
   "kind": "tv",
@@ -15071,11 +14276,6 @@
  },
  "kono-minikuku-mo-utsukushii-sekai": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "code-geass-hangyaku-no-lelouch-picture-drama": {
-  "count": 9,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15124,11 +14324,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "aishen-qiaokeli-ing": {
-  "count": 15,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sore-ga-seiyuu": {
   "count": 13,
   "kind": "tv",
@@ -15159,16 +14354,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "gantzo": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
- "iya-na-kao-sare-nagara-opantsu-misete-moraitai": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kara-no-kyoukai-remix-gate-of-seventh-heaven": {
   "count": 1,
   "kind": "movie",
@@ -15191,11 +14376,6 @@
  },
  "code-geass-lelouch-of-the-rebellion-r2-special-edition-zero-requiem": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mahou-shoujo-tokushusen-asuka": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15264,18 +14444,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "inukami": {
-  "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sukitte-ii-na-yo-dareka-ga": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "air-gear-kuro-no-hane-to-nemuri-no-mori-break-on-the-sky": {
-  "count": 3,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15301,11 +14471,6 @@
  },
  "nobunaga-concerto": {
   "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shinmai-maou-no-testament-burst-ova": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15434,11 +14599,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "dakara-boku-wa-h-ga-dekinai-mie-sugi-mizugi-contest": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "senyuu-2": {
   "count": 13,
   "kind": "tv",
@@ -15461,11 +14621,6 @@
  },
  "bakuretsu-tenshi": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nozoki-ana": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15496,11 +14651,6 @@
  },
  "overlord-movie-1-fushisha-no-ou": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "amaenaide-yo": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15541,11 +14691,6 @@
  },
  "tsubasa-shunraiki": {
   "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "is-infinite-stratos-2-world-purge-hen": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15617,11 +14762,6 @@
  "harmonie": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "mahoromatic-automatic-maiden": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "ayakashi-japanese-classic-horror": {
@@ -15769,16 +14909,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "grisaia-no-kajitsu-specials": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nogizaka-haruka-no-himitsu-purezza": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ao-no-exorcist-kyoto-fujouou-hen-ova": {
   "count": 2,
   "kind": "tv",
@@ -15786,11 +14916,6 @@
  },
  "appleseed-movie": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kimi-no-koto-ga-dai-dai-dai-dai-daisuki-na-100-nin-no-kanojo": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -15829,11 +14954,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ikkitousen-dragon-destiny": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "lupin-sansei-part-4": {
   "count": 24,
   "kind": "tv",
@@ -15854,11 +14974,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "bakuon": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "paniponi-dash": {
   "count": 26,
   "kind": "tv",
@@ -15873,11 +14988,6 @@
   "count": 1,
   "kind": "movie",
   "status": "FINISHED"
- },
- "crayon-shin-chan": {
-  "count": 1341,
-  "kind": "tv",
-  "status": "ONGOING"
  },
  "ookamikakushi": {
   "count": 12,
@@ -15899,11 +15009,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "to-love-ru-darkness-2nd-ova": {
-  "count": 3,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "nana-maru-san-batsu": {
   "count": 12,
   "kind": "tv",
@@ -15919,11 +15024,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "high-school-dxd-born-ishibumi-ichiei-kanzen-kanshuu-mousou-bakuyou-kaijo-original-video": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "acchi-kocchi-tv-placeprincess": {
   "count": 1,
   "kind": "tv",
@@ -15934,27 +15034,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kenzen-robo-daimidaler": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "isekai-yakkyoku": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
  "romantic-killer": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "aki-sora-yume-no-naka": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "manyuu-hikenchou": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -16036,11 +15121,6 @@
  },
  "kannazuki-no-miko": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "megami-ryou-no-ryoubo-kun": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -16144,11 +15224,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "dokyuu-hentai-hxeros": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "harmony": {
   "count": 1,
   "kind": "movie",
@@ -16202,11 +15277,6 @@
  "penguin-highway": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "uzaki-chan-wa-asobitai-": {
-  "count": 13,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "arata-kangatari": {
@@ -16394,11 +15464,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "miru-tights": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "break-blade-3-kyoujin-no-ato": {
   "count": 1,
   "kind": "movie",
@@ -16416,11 +15481,6 @@
  },
  "le-portrait-de-petit-cossette": {
   "count": 3,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "strike-the-blood-iii": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -16446,11 +15506,6 @@
  },
  "toji-no-miko": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "lupin-the-third-the-woman-called-fujiko-mine": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -16514,11 +15569,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "eromanga-sensei-ova": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "minami-ke-okawari": {
   "count": 13,
   "kind": "tv",
@@ -16546,11 +15596,6 @@
  },
  "watashi-no-shiawase-na-kekkon": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "strike-the-blood-valkyria-no-oukoku-hen": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -16734,11 +15779,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kore-ga-watashi-no-goshujinsama": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kemono-friends": {
   "count": 12,
   "kind": "tv",
@@ -16791,11 +15831,6 @@
  },
  "tokyo-revengers-seiya-kessen-hen": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kinsou-no-vermeil-gakeppuchi-majutsushi-wa-saikyou-no-yakusai-to-mahou-sekai-wo-tsukisusumu": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -16864,11 +15899,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "isekai-meikyuu-de-harem-wo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sekaiichi-hatsukoi-ova": {
   "count": 2,
   "kind": "tv",
@@ -16882,11 +15912,6 @@
  "interstella5555-the-5tory-of-the-5ecret-5tar-5ystem": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "oniichan-no-koto-nanka-zenzen-suki-ja-nai-n-da-kara-ne": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "nomad-megalo-box-2": {
@@ -16984,11 +16009,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ueno-san-wa-bukiyou": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "that-time-i-got-reincarnated-as-a-slime-the-movie-scarlet-bond": {
   "count": 1,
   "kind": "movie",
@@ -17056,11 +16076,6 @@
  },
  "case-closed-the-phantom-of-baker-street": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "date-a-live-iv": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -17244,11 +16259,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "jinsei": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "piano-no-mori-tv": {
   "count": 12,
   "kind": "tv",
@@ -17264,23 +16274,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "zero-no-tsukaima-princesses-no-rondo-yuuwaku-no-sunahama": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tensei-shitara-ken-deshita": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ore-ga-suki-nano-wa-imouto-dakedo-imouto-ja-nai": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "maburaho": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -17329,16 +16324,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "monster-musume-no-iru-nichijou-ova": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen-ova": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kaguya-sama-wa-kokurasetai-first-kiss-wa-owaranai": {
   "count": 1,
   "kind": "movie",
@@ -17352,11 +16337,6 @@
  "made-in-abyss-tabidachi-no-yoake": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "hatsukoi-limited": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "5-toubun-no-hanayome": {
@@ -17439,16 +16419,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "majimoji-rurumo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "higurashi-no-naku-koro-ni-kira": {
-  "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sabikui-bisco": {
   "count": 12,
   "kind": "tv",
@@ -17484,11 +16454,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "bikini-warriors": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gunslinger-stratos-the-animation": {
   "count": 12,
   "kind": "tv",
@@ -17496,11 +16461,6 @@
  },
  "kamisama-dolls": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mushibugyou": {
-  "count": 26,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -17549,11 +16509,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "fuufu-ijou-koibito-miman": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "seitokai-yakuindomo-ova": {
   "count": 10,
   "kind": "tv",
@@ -17576,11 +16531,6 @@
  },
  "naka-no-hito-genome-jikkyouchuu": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "girls-bravo-second-season": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -17669,16 +16619,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "shijou-saikyou-no-daimaou-murabito-a-ni-tensei-suru": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nekopara-tv": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tian-guan-ci-fu": {
   "count": 11,
   "kind": "tv",
@@ -17724,11 +16664,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "goshuushou-sama-ninomiya-kun": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "bakuten-shoot-beyblade": {
   "count": 51,
   "kind": "tv",
@@ -17742,11 +16677,6 @@
  "momo-e-no-tegami": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "azur-lane": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "blame-movie": {
@@ -17819,11 +16749,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "high-school-dxd-born-yomigaeranai-fushichou": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kono-yo-no-hate-de-koi-wo-utau-shoujo-yu-no": {
   "count": 26,
   "kind": "tv",
@@ -17834,11 +16759,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "strike-witches-2": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "infinite-dendrogram": {
   "count": 13,
   "kind": "tv",
@@ -17846,16 +16766,6 @@
  },
  "major-s1": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kyuukyoku-shinka-shita-full-dive-rpg-ga-genjitsu-yori-mo-kusogee-dattara": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shokugeki-no-souma-ova": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -17869,22 +16779,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "soniani-super-sonico-the-animation": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hakushaku-to-yousei": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
  "kure-nai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mushoku-tensei-ii-isekai-ittara-honki-dasu-part-2": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -17924,23 +16824,8 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "hyakka-ryouran-samurai-bride": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "murenase-shiiton-gakuen": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sword-art-online-ii-debriefing": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "vividred-operation": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18014,11 +16899,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "peter-grill-to-kenja-no-jikan": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "steinsgate-soumei-eichi-no-cognitive-computing": {
   "count": 4,
   "kind": "tv",
@@ -18034,11 +16914,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "abenobashi-mahoushoutengai": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "osananajimi-ga-zettai-ni-makenai-love-comedy": {
   "count": 12,
   "kind": "tv",
@@ -18046,11 +16921,6 @@
  },
  "ghost-in-the-shell-stand-alone-complex-the-laughing-man": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nagasarete-airantou": {
-  "count": 26,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18084,18 +16954,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ro-kyu-bu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "saintoniisan": {
   "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "harukana-receive": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18114,23 +16974,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sora-no-otoshimono-final-eternal-my-master": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "karakuri-circus": {
   "count": 36,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "negima": {
-  "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "sankarea-wagahai-mo-zombie-de-aru": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18169,16 +17014,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sounan-desu-ka": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "r-15": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "h2o-footprints-in-the-sand": {
   "count": 12,
   "kind": "tv",
@@ -18195,11 +17030,6 @@
   "status": "FINISHED"
  },
  "zombieland-saga-revenge": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "oretachi-ni-tsubasa-wa-nai-under-the-innocent-sky": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -18254,11 +17084,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "monster-musume-no-oisha-san": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "yami-shibai": {
   "count": 13,
   "kind": "tv",
@@ -18280,11 +17105,6 @@
   "status": "FINISHED"
  },
  "high-school-fleet": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ichigo-100": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -18344,18 +17164,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "getsuyoubi-no-tawawa": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "flcl-alternative": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "sunoharasou-no-kanrinin-san": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18414,18 +17224,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kimi-ga-aruji-de-shitsuji-ga-ore-de": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hatsukoi-monster": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shinmai-maou-no-testament-ova": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18484,11 +17284,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "back-street-girls-gokudolls": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kyou-kara-maou": {
   "count": 78,
   "kind": "tv",
@@ -18501,16 +17296,6 @@
  },
  "a-day-before-us": {
   "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shuumatsu-no-harem": {
-  "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "bokusatsu-tenshi-dokuro-chan-2": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18530,11 +17315,6 @@
   "status": "FINISHED"
  },
  "kurozuka": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "green-green": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -18599,18 +17379,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "fatekaleid-liner-prismaillya-3rei": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "saintoniisan-movie": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "queens-blade-rurou-no-senshi": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18729,11 +17499,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "prison-school-ova": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kimi-to-boku-2": {
   "count": 13,
   "kind": "tv",
@@ -18766,11 +17531,6 @@
  },
  "tokyo-mew-mew": {
   "count": 52,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "koe-de-oshigoto-the-animation": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -18857,16 +17617,6 @@
  "free-movie-2-timeless-medley-yakusoku": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "problem-children-are-coming-from-another-world-arent-they-ova": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kono-subarashii-sekai-ni-shukufuku-wo-3": {
-  "count": 11,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "maoujou-de-oyasumi": {
@@ -19044,11 +17794,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "akikan": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "blood-lad-wagahai-wa-neko-de-wa-nai": {
   "count": 1,
   "kind": "tv",
@@ -19094,11 +17839,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "aki-sora": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ahiru-no-sora": {
   "count": 50,
   "kind": "tv",
@@ -19111,11 +17851,6 @@
  },
  "dragon-ball-z-movie-02-kono-yo-de-ichiban-tsuyoi-yatsu": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "seikon-no-qwaser-ii": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19149,11 +17884,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "mitsudomoe": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "druaga-no-tou-the-aegis-of-uruk": {
   "count": 12,
   "kind": "tv",
@@ -19161,11 +17891,6 @@
  },
  "manaria-friends": {
   "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shokugeki-no-souma-san-no-sara-kyokuseiryou-no-erina": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19194,11 +17919,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kodomo-no-jikan-tv": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "umi-ga-kikoeru": {
   "count": 1,
   "kind": "movie",
@@ -19211,11 +17931,6 @@
  },
  "naruto-narutimate-hero-3-tsuini-gekitotsu-jounin-vs-genin-musabetsu-dairansen-taikai-kaisai": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "sankarea-ova": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19404,11 +18119,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "heavens-lost-property-ova": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "fairy-tail-x-rave": {
   "count": 1,
   "kind": "tv",
@@ -19459,11 +18169,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "trinity-seven-nanatsu-no-taizai-to-nana-madoushi": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "alice-to-zouroku": {
   "count": 12,
   "kind": "tv",
@@ -19506,11 +18211,6 @@
  },
  "ushio-to-tora-tv-2nd-season": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "fatekaleid-liner-prismaillya-2wei-herz": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19634,11 +18334,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kanojo-mo-kanojo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "pokemon-xy": {
   "count": 93,
   "kind": "tv",
@@ -19694,11 +18389,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "speed-grapher": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "zombie-loan": {
   "count": 11,
   "kind": "tv",
@@ -19734,18 +18424,8 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "shokugeki-no-souma-ni-no-sara-ova": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sakurada-reset": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "photokano": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19766,11 +18446,6 @@
  },
  "hataraku-saibou": {
   "count": 8,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "high-school-dxd-new-oppai-tsutsumimasu": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19804,11 +18479,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kore-wa-zombie-desu-ka-of-the-dead-hai-minotake-ni-attemasu": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "digimon-frontier": {
   "count": 50,
   "kind": "tv",
@@ -19816,11 +18486,6 @@
  },
  "saenai-heroine-no-sodatekata-ai-to-seishun-no-service-kai": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "desert-punk": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19841,16 +18506,6 @@
  },
  "100-man-no-inochi-no-ue-ni-ore-wa-tatteiru": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hyakuren-no-haou-to-seiyaku-no-valkyria": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "yarichinbitch-bu": {
-  "count": 2,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19889,11 +18544,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "walkure-romanze": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kakuriyo-no-yadomeshi": {
   "count": 26,
   "kind": "tv",
@@ -19906,11 +18556,6 @@
  },
  "zetman": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "itsuka-tenma-no-kuro-usagi": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -19930,16 +18575,6 @@
   "status": "FINISHED"
  },
  "kamisama-ni-natta-hi": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "okusama-ga-seitokaichou": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "valkyrie-drive-mermaid": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -19969,11 +18604,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nogizaka-haruka-no-himitsu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "blade-soul": {
   "count": 13,
   "kind": "tv",
@@ -19981,11 +18611,6 @@
  },
  "donten-ni-warau": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "to-love-ru-darkness-ova": {
-  "count": 6,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20009,11 +18634,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "maken-ki-two": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tsubasa-tokyo-revelations": {
   "count": 3,
   "kind": "tv",
@@ -20022,11 +18642,6 @@
  "strawberry-panic": {
   "count": 26,
   "kind": "tv",
-  "status": "FINISHED"
- },
- "trinity-seven-yuukyuu-toshokan-to-rekinjutsu-shoujo": {
-  "count": 1,
-  "kind": "movie",
   "status": "FINISHED"
  },
  "zan-sayonara-zetsubou-sensei": {
@@ -20057,11 +18672,6 @@
  "suzume-no-tojimari": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "himegoto": {
-  "count": 13,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "island": {
@@ -20119,11 +18729,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "strike-the-blood-ii": {
-  "count": 8,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "star-driver-kagayaki-no-takuto": {
   "count": 25,
   "kind": "tv",
@@ -20151,11 +18756,6 @@
  },
  "lupin-iii-the-castle-of-cagliostro": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "akibas-trip-the-animation": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20192,11 +18792,6 @@
  "code-geass-hangyaku-no-lelouch-i-koudou": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "sin-nanatsu-no-taizai": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "kara-no-kyoukai-mirai-fukuin": {
@@ -20239,18 +18834,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "girls-bravo-first-season": {
-  "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kimi-no-iru-machi": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "needless": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20329,22 +18914,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "dears": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hakata-tonkotsu-ramens": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "bokutachi-wa-benkyou-ga-dekinai": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "juuou-mujin-no-fafnir": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -20354,17 +18924,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "heavens-lost-property-the-movie-the-angeloid-of-clockwork": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "junjou-romantica-3": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "netsuzou-trap": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -20414,11 +18974,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nanatsu-no-taizai-fundo-no-shinpan": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kyoukai-no-kanata-movie-1-ill-be-here-kako-hen": {
   "count": 1,
   "kind": "movie",
@@ -20464,16 +19019,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "senran-kagura": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mahou-sensei-negima": {
-  "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hitoribocchi-no-marumaru-seikatsu": {
   "count": 12,
   "kind": "tv",
@@ -20494,11 +19039,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "killing-bites": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "yuri-kuma-arashi": {
   "count": 12,
   "kind": "tv",
@@ -20506,11 +19046,6 @@
  },
  "rdg-red-data-girl": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "gantz-2nd-stage": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20549,16 +19084,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "isuca": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "choujin-koukousei-tachi-wa-isekai-demo-yoyuu-de-ikinuku-you-desu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ryuuou-no-oshigoto": {
   "count": 12,
   "kind": "tv",
@@ -20579,11 +19104,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sentouin-hakenshimasu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "final-fantasy-vii-advent-children-complete": {
   "count": 1,
   "kind": "tv",
@@ -20596,11 +19116,6 @@
  },
  "hitori-no-shita-the-outcast": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ikkitousen": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20634,16 +19149,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "tsugumomo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "clockwork-planet": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "boku-wa-tomodachi-ga-sukunai-episode-0": {
   "count": 1,
   "kind": "tv",
@@ -20655,11 +19160,6 @@
   "status": "FINISHED"
  },
  "uq-holder-mahou-sensei-negima-2": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "astarotte-no-omocha": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -20679,18 +19179,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "triage-x": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ranpo-kitan-game-of-laplace": {
   "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "date-a-live-movie-mayuri-judgment": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20749,11 +19239,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "midori-no-hibi": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ghost-in-the-shell-stand-alone-complex-solid-state-society": {
   "count": 1,
   "kind": "tv",
@@ -20796,11 +19281,6 @@
  },
  "shinreigari-ghost-hound": {
   "count": 22,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "midara-na-ao-chan-wa-benkyou-ga-dekinai": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20909,11 +19389,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ore-dake-haireru-kakushi-dungeon": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "initial-d-second-stage": {
   "count": 13,
   "kind": "tv",
@@ -20936,11 +19411,6 @@
  },
  "karin": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "tejina-senpai": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -20979,11 +19449,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "freezing-vibration": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "bishoujo-senshi-sailor-moon-r": {
   "count": 43,
   "kind": "tv",
@@ -21004,18 +19469,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-ova": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "qualidea-code": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "fatekaleid-liner-prismaillya-2wei": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -21030,11 +19485,6 @@
   "status": "FINISHED"
  },
  "amagami-ss-plus": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "yozakura-quartet-hana-no-uta": {
   "count": 13,
   "kind": "tv",
   "status": "FINISHED"
@@ -21076,11 +19526,6 @@
  },
  "school-rumble-ni-gakki": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mushoku-tensei-isekai-ittara-honki-dasu-season-2": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -21144,11 +19589,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kore-wa-zombie-desu-ka-ova": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "mashiro-iro-symphony-the-color-of-lovers": {
   "count": 12,
   "kind": "tv",
@@ -21209,11 +19649,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "asu-no-yoichi": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kobato": {
   "count": 24,
   "kind": "tv",
@@ -21250,16 +19685,6 @@
   "status": "FINISHED"
  },
  "kemono-jihen": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "saikin-imouto-no-yousu-ga-chotto-okashiinda-ga": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "choujigen-game-neptune-the-animation": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -21374,11 +19799,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ore-twintail-ni-narimasu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "deca-dence": {
   "count": 12,
   "kind": "tv",
@@ -21439,11 +19859,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "no-game-no-life-specials": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "fateextra-last-encore": {
   "count": 10,
   "kind": "tv",
@@ -21484,11 +19899,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kawaikereba-hentai-demo-suki-ni-natte-kuremasu-ka": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "clannad-movie": {
   "count": 1,
   "kind": "tv",
@@ -21514,22 +19924,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "tenjou-tenge": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "onegaiteacher": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hoshizora-e-kakaru-hashi": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "tsuujou-kougeki-ga-zentai-kougeki-de-ni-kai-kougeki-no-okaasan-wa-suki-desu-ka": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -21554,11 +19949,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "to-love-ru-ova": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "dramatical-murder": {
   "count": 12,
   "kind": "tv",
@@ -21571,11 +19961,6 @@
  },
  "nurarihyon-no-mago-sennen-makyou": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "isekai-maou-to-shoukan-shoujo-no-dorei-majutsu-": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -21684,18 +20069,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "c": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kobayashi-san-chi-no-maid-dragon-valentine-soshite-onsen-amari-kitai-shinaide-kudasai": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "isekai-no-seikishi-monogatari": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -21769,11 +20144,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "elfen-lied-special": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "highspeed-free-starting-days": {
   "count": 1,
   "kind": "tv",
@@ -21786,11 +20156,6 @@
  },
  "trigun-badlands-rumble": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "princess-lover": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -21871,11 +20236,6 @@
  },
  "seihou-bukyou-outlaw-star": {
   "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hyakka-ryouran-samurai-girls": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -21969,11 +20329,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "cross-ange-tenshi-to-ryuu-no-rondo": {
-  "count": 25,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "knights-magic": {
   "count": 13,
   "kind": "tv",
@@ -22019,11 +20374,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "seikoku-no-dragonar": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "overlord-movie-2-shikkoku-no-eiyuu": {
   "count": 1,
   "kind": "movie",
@@ -22036,11 +20386,6 @@
  },
  "eden-of-the-east-paradise-lost": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "high-school-dxd-specials": {
-  "count": 6,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -22064,16 +20409,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nourin": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "bokusatsu-tenshi-dokuro-chan": {
-  "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "myself-yourself": {
   "count": 13,
   "kind": "tv",
@@ -22086,11 +20421,6 @@
  },
  "shiguang-daili-ren": {
   "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "date-a-live-date-to-date": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -22119,11 +20449,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "asobi-ni-iku-yo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "subete-ga-f-ni-naru-the-perfect-insider": {
   "count": 11,
   "kind": "tv",
@@ -22140,11 +20465,6 @@
   "status": "FINISHED"
  },
  "kanata-no-astra": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "to-love-ru-darkness-2nd": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -22175,16 +20495,6 @@
   "status": "FINISHED"
  },
  "beastars-2": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "boku-no-kanojo-ga-majimesugiru-sho-bitch-na-ken": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "strike-witches": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -22249,11 +20559,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "mnemosyne-mnemosyne-no-musume-tachi": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "dragon-ball-movie-2-majinjou-no-nemuri-hime": {
   "count": 1,
   "kind": "tv",
@@ -22289,17 +20594,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "nande-koko-ni-sensei-ga": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gugure-kokkuri-san": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ladies-versus-butlers": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -22342,11 +20637,6 @@
  "godzilla-kaijuu-wakusei": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "yuragi-sou-no-yuuna-san": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "ghost-in-the-shell-arise-border-3-ghost-tears": {
@@ -22395,11 +20685,6 @@
   "status": "FINISHED"
  },
  "ajin-part-1-shoudou": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
- "chika-gentou-gekiga-shoujo-tsubaki": {
   "count": 1,
   "kind": "movie",
   "status": "FINISHED"
@@ -22454,11 +20739,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "strike-witches-movie": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "detective-conan-movie-08-magician-of-the-silver-sky": {
   "count": 1,
   "kind": "tv",
@@ -22497,11 +20777,6 @@
  "mobile-suit-gundam-wing-endless-waltz": {
   "count": 1,
   "kind": "tv",
-  "status": "FINISHED"
- },
- "trinity-seven-movie-2": {
-  "count": 1,
-  "kind": "movie",
   "status": "FINISHED"
  },
  "code-geass-hangyaku-no-lelouch-ii-handou": {
@@ -22669,17 +20944,7 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kizumonogatari-ii-nekketsu-hen": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
  "children-who-chase-lost-voices": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
- "kizumonogatari-i-tekketsu-hen": {
   "count": 1,
   "kind": "movie",
   "status": "FINISHED"
@@ -22949,11 +21214,6 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "kono-subarashii-sekai-ni-shukufuku-wo-kurenai-densetsu": {
-  "count": 1,
-  "kind": "movie",
-  "status": "FINISHED"
- },
  "one-piece-film-strong-world": {
   "count": 1,
   "kind": "movie",
@@ -23119,17 +21379,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "grisaia-no-meikyuu-caprice-no-mayu-0": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gj-bu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "omamori-himari": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -23189,28 +21439,13 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "uzaki-chan-wa-asobitai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "dennou-coil": {
   "count": 26,
   "kind": "tv",
   "status": "FINISHED"
  },
- "masou-gakuen-hxh": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hige-wo-soru-soshite-joshikousei-wo-hirou": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kono-naka-ni-hitori-imouto-ga-iru": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -23229,16 +21464,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sekirei-pure-engagement": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ranma-": {
-  "count": 161,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "komi-san-wa-komyushou-desu-2": {
   "count": 12,
   "kind": "tv",
@@ -23254,22 +21479,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "tensei-shitara-slime-datta-ken-ova": {
-  "count": 5,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sewayaki-kitsune-no-senko-san": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "dance-in-the-vampire-bund": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "dumbbell-nan-kilo-moteru": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -23434,11 +21644,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "11eyes": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kimetsu-no-yaiba-mugen-ressha-hen": {
   "count": 1,
   "kind": "movie",
@@ -23454,19 +21659,9 @@
   "kind": "movie",
   "status": "FINISHED"
  },
- "shokugeki-no-souma-gou-no-sara": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "wolf-children": {
   "count": 1,
   "kind": "movie",
-  "status": "FINISHED"
- },
- "date-a-live-iii": {
-  "count": 12,
-  "kind": "tv",
   "status": "FINISHED"
  },
  "true-tears": {
@@ -23569,16 +21764,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kuusen-madoushi-kouhosei-no-kyoukan": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ishuzoku-reviewers": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "koi-wa-ameagari-no-you-ni": {
   "count": 12,
   "kind": "tv",
@@ -23639,11 +21824,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "gleipnir": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kamisama-hajimemashita-ova": {
   "count": 2,
   "kind": "tv",
@@ -23664,22 +21844,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kanokon": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "aku-no-hana": {
   "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
  "otome-game-no-hametsu-flag-shika-nai-akuyaku-reijou-ni-tensei-shiteshimatta": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ore-ga-ojousama-gakkou-ni-shomin-sample-toshite-getssareta-ken": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -23734,16 +21904,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "busou-shoujo-machiavellianism": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "love-hina": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kyousou-giga-tv": {
   "count": 10,
   "kind": "tv",
@@ -23789,11 +21949,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "fuuka": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "non-non-biyori-repeat": {
   "count": 12,
   "kind": "tv",
@@ -23806,11 +21961,6 @@
  },
  "ryuugajou-nanana-no-maizoukin-tv": {
   "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ore-wo-suki-na-no-wa-omae-dake-ka-yo": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -23849,18 +21999,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kill-la-kill-specials": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "working": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mm": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -23879,28 +22019,13 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "plunderer": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "baccano-specials": {
   "count": 3,
   "kind": "tv",
   "status": "FINISHED"
  },
- "high-school-dxd-ova": {
-  "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "free-eternal-summer-kindan-no-all-hard": {
   "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "imouto-sae-ireba-ii": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -23959,11 +22084,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "rail-wars": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hibike-euphonium-2": {
   "count": 13,
   "kind": "tv",
@@ -24004,16 +22124,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "seiken-tsukai-no-world-break": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "taboo-tattoo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "handa-kun": {
   "count": 12,
   "kind": "tv",
@@ -24021,16 +22131,6 @@
  },
  "magi-sinbad-no-bouken": {
   "count": 5,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "maken-ki": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "plastic-neesan": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24059,23 +22159,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "mysterious-girlfriend-x": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kono-subarashii-sekai-ni-shukufuku-wo-ova": {
-  "count": 1,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "noragami-ova": {
   "count": 2,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "seireitsukai-no-blade-dance": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24144,16 +22229,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "seikon-no-qwaser": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shuffle": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "yahari-ore-no-seishun-love-comedy-wa-machigatteiru-ova": {
   "count": 1,
   "kind": "tv",
@@ -24204,11 +22279,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "motto-to-love-ru": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "dorohedoro": {
   "count": 12,
   "kind": "tv",
@@ -24221,21 +22291,6 @@
  },
  "pokemon-the-origin": {
   "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "fatekaleid-liner-prismaillya": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shinmai-maou-no-testament-burst": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "renai-boukun": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24254,16 +22309,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sora-no-otoshimono-forte": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "maji-de-watashi-ni-koi-shinasai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "girls-panzer": {
   "count": 12,
   "kind": "tv",
@@ -24279,18 +22324,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "yuusha-ni-narenakatta-ore-wa-shibushibu-shuushoku-wo-ketsui-shimashita": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "diabolik-lovers": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "highschool-of-the-dead-drifters-of-the-dead": {
-  "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24334,23 +22369,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "hundred": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hajime-no-ippo-new-challenger": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "taimadou-gakuen-35-shiken-shoutai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "punch-line": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24404,11 +22424,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kmpfer": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "honey-and-clover": {
   "count": 24,
   "kind": "tv",
@@ -24445,16 +22460,6 @@
   "status": "FINISHED"
  },
  "jinrui-wa-suitai-shimashita": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "saijaku-muhai-no-bahamut": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "oniichan-dakedo-ai-sae-areba-kankeinai-yo-ne": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -24499,16 +22504,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "madan-no-ou-to-vanadis": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "mangaka-san-to-assistant-san-to-the-animation": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "uchuu-kyoudai": {
   "count": 99,
   "kind": "tv",
@@ -24526,11 +22521,6 @@
  },
  "planetes": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kiss-x-sis": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24574,11 +22564,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "ben-to": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kotoura-san": {
   "count": 12,
   "kind": "tv",
@@ -24596,11 +22581,6 @@
  },
  "choshead": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "gantz": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24624,16 +22604,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "to-love-ru-darkness": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hidan-no-aria": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gabriel-dropout": {
   "count": 12,
   "kind": "tv",
@@ -24644,11 +22614,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "air-gear": {
-  "count": 25,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gokukoku-no-brynhildr": {
   "count": 13,
   "kind": "tv",
@@ -24656,11 +22621,6 @@
  },
  "tate-no-yuusha-no-nariagari-season-2": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "b-gata-h-kei": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24686,11 +22646,6 @@
  },
  "nodame-cantabile": {
   "count": 23,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "freezing": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24739,11 +22694,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "shokugeki-no-souma-shin-no-sara": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "shuumatsu-nani-shitemasu-ka-isogashii-desu-ka-sukutte-moratte-ii-desu-ka": {
   "count": 12,
   "kind": "tv",
@@ -24764,28 +22714,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "gakusen-toshi-asterisk-2nd-season": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "machine-doll-wa-kizutsukanai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "kobayashi-san-chi-no-maid-dragon-s": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "golden-boy": {
-  "count": 6,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "grisaia-no-rakuen": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24809,21 +22739,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "keijo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "is-infinite-stratos-2": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "zero-no-tsukaima-f": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "jigoku-shoujo": {
   "count": 26,
   "kind": "tv",
@@ -24831,11 +22746,6 @@
  },
  "natsume-yuujinchou-shi": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "dakara-boku-wa-h-ga-dekinai": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -24904,11 +22814,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "hajimete-no-gal": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "asobi-asobase": {
   "count": 12,
   "kind": "tv",
@@ -24956,11 +22861,6 @@
  },
  "mononoke": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "campione": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25099,11 +22999,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "mushoku-tensei-isekai-ittara-honki-dasu-part-2": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "durararax2-ten": {
   "count": 12,
   "kind": "tv",
@@ -25124,11 +23019,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "rosario-to-vampire-capu2": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "world-trigger": {
   "count": 73,
   "kind": "tv",
@@ -25136,11 +23026,6 @@
  },
  "arslan-senki-tv": {
   "count": 25,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kore-wa-zombie-desu-ka-of-the-dead": {
-  "count": 10,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25189,18 +23074,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "zero-no-tsukaima-princesses-no-rondo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "ping-pong-the-animation": {
   "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "domestic-na-kanojo": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25234,11 +23109,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "tsukimonogatari": {
-  "count": 4,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "citrus": {
   "count": 12,
   "kind": "tv",
@@ -25261,11 +23131,6 @@
  },
  "spacedandy": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "zero-no-tsukaima-futatsuki-no-kishi": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25349,11 +23214,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sono-bisque-doll-wa-koi-wo-suru": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "tanaka-kun-wa-itsumo-kedaruge": {
   "count": 12,
   "kind": "tv",
@@ -25364,42 +23224,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "isekai-maou-to-shoukan-shoujo-no-dorei-majutsu": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "sekirei": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "hagure-yuusha-no-aesthetica": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "haiyore-nyaruko-san": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
- "panty-stocking-with-garterbelt": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "gate-jieitai-kanochi-nite-kaku-tatakaeri-part-2": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "my-mental-choices-are-completely-interfering-with-my-school-romantic-comedy": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kiss-x-sis-tv": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -25431,11 +23261,6 @@
  },
  "suisei-no-gargantia": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "netoge-no-yome-wa-onnanoko-ja-nai-to-omotta": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25489,11 +23314,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "high-school-dxd-hero": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "enen-no-shouboutai-ni-no-shou": {
   "count": 24,
   "kind": "tv",
@@ -25504,27 +23324,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "absolute-duo": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "clannad-mou-hitotsu-no-sekai-tomoyo-hen": {
   "count": 1,
   "kind": "tv",
   "status": "FINISHED"
  },
- "nanatsu-no-taizai-kamigami-no-gekirin": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sword-art-online-alicization-war-of-underworld": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "ichiban-ushiro-no-daimaou": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -25539,22 +23344,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "gakusen-toshi-asterisk": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "beastars": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
  "inuyasha-kanketsu-hen": {
-  "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "chobits": {
   "count": 26,
   "kind": "tv",
   "status": "FINISHED"
@@ -25571,11 +23366,6 @@
  },
  "pocket-monsters": {
   "count": 276,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "heavens-lost-property": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25599,16 +23389,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "eromanga-sensei": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kuzu-no-honkai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "grand-blue": {
   "count": 12,
   "kind": "tv",
@@ -25624,18 +23404,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "musaigen-no-phantom-world": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "durararax2-shou": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nanatsu-no-taizai-seisen-no-shirushi": {
-  "count": 4,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -25664,11 +23434,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "to-love-ru": {
-  "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "rurouni-kenshin-meiji-kenkaku-romantan-tsuioku-hen": {
   "count": 4,
   "kind": "tv",
@@ -25689,11 +23454,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "strike-the-blood": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "shiki": {
   "count": 22,
   "kind": "tv",
@@ -25704,27 +23464,12 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "is-infinite-stratos": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "3-gatsu-no-lion": {
   "count": 22,
   "kind": "tv",
   "status": "FINISHED"
  },
- "mayo-chiki": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "drifters": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "monster-musume-no-iru-nichijou": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -25815,11 +23560,6 @@
   "status": "FINISHED"
  },
  "blend-s": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "yosuga-no-sora-in-solitude-where-we-are-least-alone": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -25939,11 +23679,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "boku-wa-tomodachi-ga-sukunai-next": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "problem-children-are-coming-from-another-world-arent-they": {
   "count": 10,
   "kind": "tv",
@@ -25984,11 +23719,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "grisaia-no-kajitsu": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "steinsgate-egoistic-poriomania": {
   "count": 1,
   "kind": "tv",
@@ -25999,23 +23729,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "date-a-live-ii": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "yakusoku-no-neverland-2nd-season": {
   "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shinmai-maou-no-testament": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "high-school-dxd-born": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26079,16 +23794,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "blood-lad": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "akagami-no-shirayuki-hime": {
   "count": 12,
   "kind": "tv",
@@ -26104,23 +23809,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "date-a-live": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "horimiya": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "trinity-seven": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "rakudai-kishi-no-cavalry": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26284,23 +23974,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "mushoku-tensei-isekai-ittara-honki-dasu": {
-  "count": 11,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "hai-to-gensou-no-grimgar": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "high-school-dxd-new": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nisemonogatari": {
-  "count": 11,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26311,11 +23986,6 @@
  },
  "ao-haru-ride": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "zero-no-tsukaima": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26334,11 +24004,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "sankarea": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "usagi-drop": {
   "count": 11,
   "kind": "tv",
@@ -26346,11 +24011,6 @@
  },
  "masamune-kun-no-revenge": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "rosario-to-vampire": {
-  "count": 13,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26366,11 +24026,6 @@
  },
  "bakuman": {
   "count": 25,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kore-wa-zombie-desu-ka": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26411,11 +24066,6 @@
  },
  "dgray-man": {
   "count": 103,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "boku-wa-tomodachi-ga-sukunai": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26471,11 +24121,6 @@
  },
  "higurashi-no-naku-koro-ni": {
   "count": 26,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "prison-school": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26539,11 +24184,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "shokugeki-no-souma-ni-no-sara": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "danshi-koukousei-no-nichijou": {
   "count": 12,
   "kind": "tv",
@@ -26594,18 +24234,8 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "shokugeki-no-souma-san-no-sara": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "clannad": {
   "count": 23,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "highschool-of-the-dead": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26661,11 +24291,6 @@
  },
  "kobayashi-san-chi-no-maid-dragon": {
   "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "high-school-dxd": {
-  "count": 12,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -26809,11 +24434,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kono-subarashii-sekai-ni-shukufuku-wo-2": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "mahoutsukai-no-yome": {
   "count": 24,
   "kind": "tv",
@@ -26934,11 +24554,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "elfen-lied": {
-  "count": 13,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "sakurasou-no-pet-na-kanojo": {
   "count": 24,
   "kind": "tv",
@@ -26950,11 +24565,6 @@
   "status": "FINISHED"
  },
  "chuunibyou-demo-koi-ga-shitai": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shokugeki-no-souma-san-no-sara-toutsuki-ressha-hen": {
   "count": 12,
   "kind": "tv",
   "status": "FINISHED"
@@ -27004,17 +24614,7 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "no-game-no-life": {
-  "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "dr-stone": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nanatsu-no-taizai-imashime-no-fukkatsu": {
   "count": 24,
   "kind": "tv",
   "status": "FINISHED"
@@ -27059,11 +24659,6 @@
   "kind": "tv",
   "status": "FINISHED"
  },
- "kill-la-kill": {
-  "count": 24,
-  "kind": "tv",
-  "status": "FINISHED"
- },
  "attack-on-titan-season-3-part-2": {
   "count": 10,
   "kind": "tv",
@@ -27071,16 +24666,6 @@
  },
  "haikyuu-karasuno-koukou-vs-shiratorizawa-gakuen-koukou": {
   "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "kono-subarashii-sekai-ni-shukufuku-wo": {
-  "count": 10,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "nanatsu-no-taizai": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
@@ -27231,11 +24816,6 @@
  },
  "boku-dake-ga-inai-machi": {
   "count": 12,
-  "kind": "tv",
-  "status": "FINISHED"
- },
- "shokugeki-no-souma": {
-  "count": 24,
   "kind": "tv",
   "status": "FINISHED"
  },
