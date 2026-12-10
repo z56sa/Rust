@@ -151,6 +151,53 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: true, action, anime: rows[0] });
     }
 
+    // Permanently removes one catalogue row and everything that points at it.
+    // Used when a title must leave the catalogue entirely (wrong entry, pulled
+    // show, or artwork that cannot be shown).
+    if (action === "delete-anime") {
+      const slug = (searchParams.get("slug") || "").trim().toLowerCase();
+      if (!slug) {
+        return NextResponse.json({ success: false, error: "slug is required" }, { status: 400 });
+      }
+      const rows = (await sql`
+        SELECT id, slug, title FROM animes WHERE slug = ${slug}
+      `) as Array<Record<string, unknown>>;
+      if (rows.length === 0) {
+        return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+      }
+      await sql`
+        DELETE FROM episode_servers
+        WHERE episode_id IN (
+          SELECT e.id FROM episodes e
+          JOIN animes a ON a.id = e.anime_id
+          WHERE a.slug = ${slug}
+        )
+      `;
+      await sql`
+        DELETE FROM download_links
+        WHERE episode_id IN (
+          SELECT e.id FROM episodes e
+          JOIN animes a ON a.id = e.anime_id
+          WHERE a.slug = ${slug}
+        )
+      `;
+      const episodes = (await sql`
+        DELETE FROM episodes
+        WHERE anime_id IN (SELECT id FROM animes WHERE slug = ${slug})
+        RETURNING id
+      `) as Array<Record<string, unknown>>;
+      const removed = (await sql`
+        DELETE FROM animes WHERE slug = ${slug} RETURNING id, slug, title
+      `) as Array<Record<string, unknown>>;
+      return NextResponse.json({
+        success: true,
+        action,
+        removed: removed.length,
+        episodes: episodes.length,
+        animes: removed,
+      });
+    }
+
     // Removes episode rows above the highest episode the provider actually has.
     // Old imports used to create pages for planned-but-unaired episodes, which
     // can never play. Key-protected and limited to one explicit slug.
