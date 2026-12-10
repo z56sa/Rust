@@ -824,6 +824,10 @@ async function applyAniListSchedule(schedule, { apply }) {
   const storedNow = progress.json?.animes || {};
 
   for (const entry of schedule) {
+    if (isContentBlocked(entry.slug)) {
+      summary.skipped += 1;
+      continue;
+    }
     const have = Number(storedNow[entry.id]?.maxNumber || 0);
     if (have <= 0) {
       summary.skipped += 1;
@@ -905,6 +909,7 @@ function buildHeroSlides(schedule, animeBySlug, limit = 6) {
   const candidates = [];
   for (const entry of schedule) {
     if (seen.has(entry.slug)) continue;
+    if (isContentBlocked(entry.slug)) continue;
     const anime = animeBySlug.get(entry.slug);
     const banner = entry.banner || anime?.banner || "";
     if (!/^https:\/\//.test(banner)) continue;
@@ -948,7 +953,9 @@ function buildHeroSlides(schedule, animeBySlug, limit = 6) {
 
 async function publishHeroSlides(schedule, animeBySlug, { apply }) {
   if (!schedule.length) return 0;
-  const slides = buildHeroSlides(schedule, animeBySlug);
+  const slides = buildHeroSlides(schedule, animeBySlug).filter(
+    (slide) => !isContentBlocked(slide.slug)
+  );
   if (!slides.length) return 0;
   console.log(
     `[Hero] ${slides.length} slide(s): ${slides.map((slide) => slide.slug).join(", ")}`
@@ -1143,6 +1150,8 @@ async function main() {
     targets = targets.filter((target) => target.anime.slug === slugArg);
   }
   if (limit > 0) targets = targets.slice(0, limit);
+  // Central guard: no blocked title may reach import-episodes or trim-episodes.
+  targets = targets.filter((target) => !isContentBlocked(target.anime.slug));
 
   if (targets.length === 0) {
     console.log("No matching anime found.");

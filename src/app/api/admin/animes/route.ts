@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { animes, episodes, episodeServers, downloadLinks } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { isBlockedSlug } from "@/lib/contentBlocklist";
 
 // GET /api/admin/animes - Fetch all animes with basic info
 export async function GET() {
@@ -41,6 +42,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const normalizedSlug = slug.trim().toLowerCase().replace(/\s+/g, "-");
+    if (isBlockedSlug(normalizedSlug)) {
+      return NextResponse.json(
+        { success: false, error: "هذا العنوان محظور ولا يمكن إضافته" },
+        { status: 403 }
+      );
+    }
+
     const newAnimeId = `anime_${Date.now()}`;
     const genresArray = Array.isArray(genres)
       ? genres
@@ -50,7 +59,7 @@ export async function POST(req: Request) {
 
     await db.insert(animes).values({
       id: newAnimeId,
-      slug: slug.trim().toLowerCase().replace(/\s+/g, "-"),
+      slug: normalizedSlug,
       title,
       japaneseTitle: japaneseTitle || null,
       synopsis: synopsis || null,

@@ -1,10 +1,11 @@
 import { db, client } from "@/db";
 import { animes, episodes, episodeServers, downloadLinks } from "@/db/schema";
-import { eq, desc, sql, and, or, ne } from "drizzle-orm";
+import { eq, desc, sql, and, or, ne, notInArray } from "drizzle-orm";
 import {
   applyRealEpisodeNumbers,
   parseEpisodeNumber,
 } from "@/lib/episodeNumber";
+import { BLOCKED_SLUGS, filterBlocked, isBlockedSlug } from "@/lib/contentBlocklist";
 import episodeCountsData from "@/data/animeEpisodeCounts.json";
 import posterMapData from "@/data/animePosterMap.json";
 import posterOverridesData from "@/data/animePosterOverrides.json";
@@ -124,14 +125,14 @@ export async function getAllAnimesPaginated(page = 1, pageSize = 18) {
       db
         .select()
         .from(animes)
-        .where(ne(animes.type, "Movie"))
+        .where(and(ne(animes.type, "Movie"), notInArray(animes.slug, BLOCKED_SLUGS)))
         .orderBy(desc(animes.createdAt))
         .limit(pageSize)
         .offset(offset),
       db
         .select({ count: sql<number>`count(*)` })
         .from(animes)
-        .where(ne(animes.type, "Movie")),
+        .where(and(ne(animes.type, "Movie"), notInArray(animes.slug, BLOCKED_SLUGS))),
     ]);
 
     const totalCount = Number(totalRes[0]?.count || 0);
@@ -157,7 +158,11 @@ export async function getAllAnimesPaginated(page = 1, pageSize = 18) {
 // Fetch all animes
 export async function getAllAnimes(limitCount?: number) {
   try {
-    let query = db.select().from(animes).orderBy(desc(animes.createdAt));
+    let query = db
+      .select()
+      .from(animes)
+      .where(notInArray(animes.slug, BLOCKED_SLUGS))
+      .orderBy(desc(animes.createdAt));
     const list = limitCount ? await query.limit(limitCount) : await query;
     return list.map((a) => ({
       ...a,
@@ -179,14 +184,14 @@ export async function getOngoingAnimesPaginated(page = 1, pageSize = 18) {
       db
         .select()
         .from(animes)
-        .where(eq(animes.status, "مستمر"))
+        .where(and(eq(animes.status, "مستمر"), notInArray(animes.slug, BLOCKED_SLUGS)))
         .orderBy(desc(animes.releaseYear), desc(animes.views), desc(animes.createdAt))
         .limit(pageSize)
         .offset(offset),
       db
         .select({ count: sql<number>`count(*)` })
         .from(animes)
-        .where(eq(animes.status, "مستمر")),
+        .where(and(eq(animes.status, "مستمر"), notInArray(animes.slug, BLOCKED_SLUGS))),
     ]);
 
     const totalCount = Number(totalRes[0]?.count || 0);
@@ -215,7 +220,7 @@ export async function getOngoingAnimes(limitCount?: number) {
     let query = db
       .select()
       .from(animes)
-      .where(eq(animes.status, "مستمر"))
+      .where(and(eq(animes.status, "مستمر"), notInArray(animes.slug, BLOCKED_SLUGS)))
       .orderBy(desc(animes.releaseYear), desc(animes.views), desc(animes.createdAt));
       
     const list = limitCount ? await query.limit(limitCount) : await query;
@@ -266,7 +271,7 @@ export async function getHeroSlides(): Promise<HeroSlideData[]> {
                 typeof slide.banner === "string" &&
                 slide.banner.startsWith("https://")
             )
-        );
+        ).filter((slide) => !isBlockedSlug(slide.slug));
         if (slides.length > 0) {
           return slides.map((slide, index) => ({ ...slide, index: index + 1 }));
         }
@@ -275,7 +280,9 @@ export async function getHeroSlides(): Promise<HeroSlideData[]> {
   } catch {
     // app_settings may not exist on a fresh database.
   }
-  return (fallbackHeroSlides as HeroSlideData[]).map((slide, index) => ({
+  return (fallbackHeroSlides as HeroSlideData[])
+    .filter((slide) => !isBlockedSlug(slide.slug))
+    .map((slide, index) => ({
     ...slide,
     index: index + 1,
   }));
@@ -295,6 +302,7 @@ export async function getRandomAnime(excludeSlug?: string): Promise<{
           FROM animes a
           WHERE a.slug <> ${excludeSlug}
             AND a.type <> 'Movie'
+            AND NOT (a.slug = ANY(${BLOCKED_SLUGS}::text[]))
             AND EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
           ORDER BY random()
           LIMIT 1
@@ -303,6 +311,7 @@ export async function getRandomAnime(excludeSlug?: string): Promise<{
           SELECT a.slug, a.title
           FROM animes a
           WHERE a.type <> 'Movie'
+            AND NOT (a.slug = ANY(${BLOCKED_SLUGS}::text[]))
             AND EXISTS (SELECT 1 FROM episodes e WHERE e.anime_id = a.id)
           ORDER BY random()
           LIMIT 1
@@ -322,7 +331,7 @@ export async function getSeasonalPopularAnimes(limitCount = 20) {
     const list = await db
       .select()
       .from(animes)
-      .where(eq(animes.status, "مستمر"))
+      .where(and(eq(animes.status, "مستمر"), notInArray(animes.slug, BLOCKED_SLUGS)))
       .orderBy(desc(animes.views), desc(animes.rating))
       .limit(limitCount);
       
@@ -344,7 +353,12 @@ export async function getTopWatchedAnimes(limitCount = 10) {
     const list = await db
       .select()
       .from(animes)
-      .where(or(eq(animes.type, "TV"), eq(animes.type, "ONA")))
+      .where(
+        and(
+          or(eq(animes.type, "TV"), eq(animes.type, "ONA")),
+          notInArray(animes.slug, BLOCKED_SLUGS)
+        )
+      )
       .orderBy(desc(animes.views))
       .limit(limitCount);
 
@@ -368,14 +382,14 @@ export async function getMoviesPaginated(page = 1, pageSize = 18) {
       db
         .select()
         .from(animes)
-        .where(eq(animes.type, "Movie"))
+        .where(and(eq(animes.type, "Movie"), notInArray(animes.slug, BLOCKED_SLUGS)))
         .orderBy(desc(animes.createdAt), desc(animes.releaseYear))
         .limit(pageSize)
         .offset(offset),
       db
         .select({ count: sql<number>`count(*)` })
         .from(animes)
-        .where(eq(animes.type, "Movie")),
+        .where(and(eq(animes.type, "Movie"), notInArray(animes.slug, BLOCKED_SLUGS))),
     ]);
 
     const totalCount = Number(totalRes[0]?.count || 0);
@@ -404,7 +418,7 @@ export async function getLatestMovies(limitCount = 18) {
     const list = await db
       .select()
       .from(animes)
-      .where(eq(animes.type, "Movie"))
+      .where(and(eq(animes.type, "Movie"), notInArray(animes.slug, BLOCKED_SLUGS)))
       .orderBy(desc(animes.createdAt), desc(animes.releaseYear))
       .limit(limitCount);
 
@@ -426,7 +440,7 @@ export async function getTopWatchedMovies(limitCount = 10) {
     const list = await db
       .select()
       .from(animes)
-      .where(eq(animes.type, "Movie"))
+      .where(and(eq(animes.type, "Movie"), notInArray(animes.slug, BLOCKED_SLUGS)))
       .orderBy(desc(animes.views), desc(animes.rating))
       .limit(limitCount);
 
@@ -451,7 +465,9 @@ const LATEST_EPISODES_CACHE_TTL = 1000 * 60 * 5; // 5 minutes
 export async function getLatestEpisodesWithAnime(limitCount = 18) {
   // If cache is fresh, return it immediately
   if (cachedLatestEpisodes.length > 0 && Date.now() - lastLatestEpisodesFetch < LATEST_EPISODES_CACHE_TTL) {
-    return cachedLatestEpisodes.slice(0, limitCount);
+    return cachedLatestEpisodes
+      .filter((row) => !isBlockedSlug(row?.anime?.slug))
+      .slice(0, limitCount);
   }
 
   try {
@@ -463,6 +479,7 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
       })
       .from(episodes)
       .innerJoin(animes, eq(episodes.animeId, animes.id))
+      .where(notInArray(animes.slug, BLOCKED_SLUGS))
       .orderBy(desc(episodes.createdAt), desc(episodes.number))
       .limit(limitCount * 6);
 
@@ -472,6 +489,7 @@ export async function getLatestEpisodesWithAnime(limitCount = 18) {
       const formatted: any[] = [];
 
       for (const row of episodeList) {
+        if (isBlockedSlug(row.anime.slug)) continue;
         const realNumber = parseEpisodeNumber(row.episode.title, row.episode.number);
         const key = `${row.anime.id}:${realNumber}`;
         if (seen.has(key)) continue;
@@ -530,6 +548,9 @@ const SLUG_ALIASES: Record<string, string> = {
 // Fetch single anime by slug
 export async function getAnimeBySlug(rawSlug: string) {
   try {
+    // One blocklist check here also protects the watch page: it reaches
+    // episodes through getEpisodeWithServers -> getAnimeBySlug.
+    if (isBlockedSlug(rawSlug)) return null;
     const slug = SLUG_ALIASES[rawSlug] || rawSlug;
     let animeList = await db.select().from(animes).where(eq(animes.slug, slug)).limit(1);
     if (!animeList.length) {
@@ -552,6 +573,7 @@ export async function getAnimeBySlug(rawSlug: string) {
     if (!animeList.length) return null;
 
     const animeItem = animeList[0];
+    if (isBlockedSlug(animeItem.slug)) return null;
     const episodeList = await db
       .select()
       .from(episodes)
@@ -653,7 +675,10 @@ export async function getEpisodeWithServers(slug: string, episodeNumber: number)
 // Fetch all genres with count
 export async function getAllGenresWithCount() {
   try {
-    const all = await db.select({ genres: animes.genres }).from(animes);
+    const all = await db
+      .select({ genres: animes.genres })
+      .from(animes)
+      .where(notInArray(animes.slug, BLOCKED_SLUGS));
     const map = new Map<string, number>();
 
     all.forEach((item) => {

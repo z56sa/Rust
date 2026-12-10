@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/db";
 import { animes, episodes } from "@/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, notInArray } from "drizzle-orm";
+import { BLOCKED_SLUGS } from "@/lib/contentBlocklist";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         slug: animes.slug,
       })
       .from(animes)
+      .where(notInArray(animes.slug, BLOCKED_SLUGS))
       .orderBy(desc(animes.views));
 
     const animeRoutes: MetadataRoute.Sitemap = animeRows.map((a) => ({
@@ -39,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
       .from(episodes)
       .innerJoin(animes, eq(episodes.animeId, animes.id))
+      .where(notInArray(animes.slug, BLOCKED_SLUGS))
       .orderBy(desc(episodes.createdAt))
       .limit(40000);
 

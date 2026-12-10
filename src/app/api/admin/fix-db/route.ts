@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import posterMapData from "@/data/animePosterMap.json";
 import posterOverridesData from "@/data/animePosterOverrides.json";
 import extraPostersData from "@/data/animeExtraPosters.json";
+import { isBlockedSlug } from "@/lib/contentBlocklist";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -761,6 +762,12 @@ export async function POST(req: NextRequest) {
     const slug = String(body?.slug || "").trim().toLowerCase();
     if (!slug) {
       return NextResponse.json({ success: false, error: "slug is required" }, { status: 400 });
+    }
+    if (isBlockedSlug(slug)) {
+      return NextResponse.json(
+        { success: false, error: "هذا العنوان محظور ولا يمكن تحديثه" },
+        { status: 403 }
+      );
     }
 
     const meta =

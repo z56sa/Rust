@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { animes } from "@/db/schema";
-import { like, or } from "drizzle-orm";
+import { like, or, and, notInArray } from "drizzle-orm";
 import { posterFor } from "@/lib/animeService";
+import { BLOCKED_SLUGS } from "@/lib/contentBlocklist";
 
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim() || "";
@@ -25,10 +26,13 @@ export async function GET(req: NextRequest) {
       })
       .from(animes)
       .where(
-        or(
-          like(animes.title, `%${q}%`),
-          like(animes.slug, `%${q}%`),
-          like(animes.japaneseTitle, `%${q}%`)
+        and(
+          or(
+            like(animes.title, `%${q}%`),
+            like(animes.slug, `%${q}%`),
+            like(animes.japaneseTitle, `%${q}%`)
+          ),
+          notInArray(animes.slug, BLOCKED_SLUGS)
         )
       )
       .limit(10);

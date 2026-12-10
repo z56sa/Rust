@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { animes, episodes } from "@/db/schema";
 import { and, eq, like, sql } from "drizzle-orm";
 import { parseEpisodeNumber } from "@/lib/episodeNumber";
+import { isBlockedSlug } from "@/lib/contentBlocklist";
 
 // Anime Slayer reports timestamps as "2026-12-05  21:28:12" (two spaces), which
 // Date.parse does not accept verbatim. Normalise before comparing.
@@ -148,6 +149,12 @@ export async function POST(req: NextRequest) {
     }
 
     const anime = animeRows[0];
+    if (isBlockedSlug(anime.slug)) {
+      return NextResponse.json(
+        { success: false, error: "هذا العنوان محظور ولا يمكن استيراد حلقاته" },
+        { status: 403 }
+      );
+    }
 
     const stored = await db
       .select({ number: episodes.number, title: episodes.title })

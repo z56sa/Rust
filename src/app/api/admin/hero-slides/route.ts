@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { client } from "@/db";
+import { isBlockedSlug } from "@/lib/contentBlocklist";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -43,6 +44,7 @@ function sanitize(input: unknown): Slide[] | null {
     const slide = raw as Slide;
     const slug = typeof slide.slug === "string" ? slide.slug.trim() : "";
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug) || slug.length > 200) continue;
+    if (isBlockedSlug(slug)) continue;
     if (typeof slide.title !== "string" || !slide.title.trim()) continue;
     if (!isHttp(slide.banner)) continue;
     slides.push({
