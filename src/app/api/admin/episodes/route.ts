@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { episodes, episodeServers, downloadLinks } from "@/db/schema";
+import { animes, episodes, episodeServers, downloadLinks } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { isBlockedSlug } from "@/lib/contentBlocklist";
 
 // POST /api/admin/episodes - Add an episode with multiple stream servers and download links
 export async function POST(req: Request) {
@@ -28,6 +30,18 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, error: "رقم الحلقة غير صالح" },
         { status: 400 }
+      );
+    }
+
+    const owner = await db
+      .select({ slug: animes.slug })
+      .from(animes)
+      .where(eq(animes.id, String(animeId)))
+      .limit(1);
+    if (isBlockedSlug(owner[0]?.slug)) {
+      return NextResponse.json(
+        { success: false, error: "هذا العنوان محظور ولا يمكن إضافة حلقات له" },
+        { status: 403 }
       );
     }
 

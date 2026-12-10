@@ -76,6 +76,12 @@ export async function GET(req: NextRequest) {
           { status: 400 }
         );
       }
+      if (isBlockedSlug(slug)) {
+        return NextResponse.json(
+          { success: false, error: "هذا العنوان محظور" },
+          { status: 403 }
+        );
+      }
 
       const rows = (await sql`
         UPDATE animes SET poster = ${url} WHERE slug = ${slug} RETURNING id, slug
@@ -220,6 +226,12 @@ export async function GET(req: NextRequest) {
       }>;
       if (animes.length === 0) {
         return NextResponse.json({ success: false, error: "Anime not found" }, { status: 404 });
+      }
+      if (isBlockedSlug(animes[0].slug)) {
+        return NextResponse.json(
+          { success: false, error: "هذا العنوان محظور" },
+          { status: 403 }
+        );
       }
       const animeId = animes[0].id;
       const removed = (await sql`
