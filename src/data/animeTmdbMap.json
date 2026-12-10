@@ -19849,5 +19849,43 @@
   "season": 1,
   "kind": "tv",
   "player": "vidfast"
+ },
+ "sora-wa-akai-kawa-no-hotori": {
+  "tmdb": 314054,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "tetsuryou-meet-with-tetsudou-musume": {
+  "tmdb": 302020,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "meitantei-precure": {
+  "tmdb": 306721,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "ojisan-wa-kawaii-mono-ga-osuki": {
+  "tmdb": 330505,
+  "season": 1,
+  "kind": "tv",
+  "player": "vidfast"
+ },
+ "mahou-no-shimai-luluttolilly-part-2": {
+  "tmdb": 286361,
+  "season": 1,
+  "kind": "tv",
+  "offset": 12,
+  "player": "vidfast"
+ },
+ "ghost-meets-gal": {
+  "tmdb": 334103,
+  "season": 1,
+  "kind": "tv",
+  "player": "anikoto",
+  "anikotoId": 9014
  }
 }

@@ -62,6 +62,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.anilist.co",
       },
+      {
+        protocol: "https",
+        hostname: "media.themoviedb.org",
+      },
+      {
+        protocol: "https",
+        hostname: "image.tmdb.org",
+      },
     ],
   },
 };
