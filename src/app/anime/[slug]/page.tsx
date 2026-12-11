@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getAnimeBySlug } from "@/lib/animeService";
 import { getMangaByAnimeSlug } from "@/lib/mangaService";
 import { isEpisodeNumberOnly } from "@/lib/episodeNumber";
-import { Star, PlayCircle, Play, BookOpen, ExternalLink } from "lucide-react";
+import { Star, BookOpen } from "lucide-react";
 
 const MANGA_STATUS_AR: Record<string, string> = {
   FINISHED: "مكتملة",
@@ -216,15 +216,9 @@ export default async function AnimeDetailPage({
                   <BookOpen className="w-3.5 h-3.5" />
                   صفحة المانجا
                 </Link>
-                <a
-                  href={mangaSource.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 hover:text-rose-200 transition-colors"
-                >
-                  تفاصيل على AniList
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                <span className="text-[11px] text-gray-500">
+                  القراءة متاحة داخل الموقع عند توفر الفصول.
+                </span>
               </div>
             </div>
           </div>

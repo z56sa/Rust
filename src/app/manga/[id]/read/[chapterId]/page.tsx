@@ -1,0 +1,169 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { getMangaById } from "@/lib/mangaService";
+import { getChapterPages, getMangaChapters } from "@/lib/mangadex";
+import { ArrowRight, ChevronRight, ChevronLeft, BookOpen, Home } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string; chapterId: string }>;
+}) {
+  const { id } = await params;
+  const manga = getMangaById(id);
+  if (!manga) return { title: "الفصل غير موجود | راست أنمي" };
+  return {
+    title: `قراءة ${manga.title} | راست أنمي`,
+    description: `قراءة فصول ${manga.title} داخل موقع راست أنمي.`,
+  };
+}
+
+export default async function MangaReaderPage({
+  params,
+}: {
+  params: Promise<{ id: string; chapterId: string }>;
+}) {
+  const { id, chapterId } = await params;
+  const manga = getMangaById(id);
+  if (!manga) notFound();
+
+  const [pages, chapters] = await Promise.all([
+    getChapterPages(chapterId),
+    getMangaChapters(manga),
+  ]);
+
+  const index = chapters.findIndex((chapter) => chapter.id === chapterId);
+  const current = index >= 0 ? chapters[index] : null;
+  const previous = index > 0 ? chapters[index - 1] : null;
+  const next = index >= 0 && index < chapters.length - 1 ? chapters[index + 1] : null;
+
+  const backHref = `/manga/${manga.id}`;
+
+  if (!pages.length) {
+    return (
+      <div className="max-w-2xl mx-auto py-16 text-center space-y-5">
+        <BookOpen className="w-10 h-10 text-rose-400 mx-auto" />
+        <h1 className="text-xl font-bold text-white">هذا الفصل غير متوفر للقراءة حاليًا</h1>
+        <p className="text-sm text-gray-400 leading-relaxed">
+          قد يكون الفصل قيد الرفع أو غير متاح من المصدر. عد إلى صفحة المانجا واختر فصلًا
+          آخر متوفرًا.
+        </p>
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition"
+        >
+          <ArrowRight className="w-4 h-4" />
+          العودة إلى صفحة المانجا
+        </Link>
+      </div>
+    );
+  }
+
+  const chapterLabel = current ? `الفصل ${current.chapter}` : "فصل";
+
+  return (
+    <div className="py-4">
+      <div className="sticky top-16 z-40 -mx-4 sm:mx-0 mb-5 bg-[#0e1017]/95 backdrop-blur-md border border-gray-800 rounded-none sm:rounded-xl px-4 py-3">
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+          <Link
+            href={backHref}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-300 hover:text-white transition shrink-0"
+          >
+            <ChevronRight className="w-4 h-4" />
+            المانجا
+          </Link>
+
+          <div className="min-w-0 text-center">
+            <p className="text-xs sm:text-sm font-bold text-white truncate">{manga.title}</p>
+            <p className="text-[11px] text-gray-400">
+              {chapterLabel}
+              {current ? (
+                <span className="mr-2 text-[10px] px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700">
+                  {current.language === "ar" ? "عربي" : "English"}
+                </span>
+              ) : null}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {previous ? (
+              <Link
+                href={`/manga/${manga.id}/read/${previous.id}`}
+                title={`الفصل ${previous.chapter}`}
+                className="p-2 rounded-lg bg-[#181d2e] hover:bg-[#232a40] border border-gray-700 text-gray-200 transition"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <span className="p-2 text-gray-700">
+                <ChevronRight className="w-4 h-4" />
+              </span>
+            )}
+            {next ? (
+              <Link
+                href={`/manga/${manga.id}/read/${next.id}`}
+                title={`الفصل ${next.chapter}`}
+                className="p-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Link>
+            ) : (
+              <span className="p-2 text-gray-700">
+                <ChevronLeft className="w-4 h-4" />
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-3xl mx-auto bg-[#0b0d14] border border-gray-800/60 rounded-xl overflow-hidden">
+        {pages.map((page, pageIndex) => (
+          <img
+            key={`${page.url}-${pageIndex}`}
+            src={`/api/manga/image?url=${encodeURIComponent(page.url)}`}
+            alt={`${manga.title} - ${chapterLabel} - صفحة ${pageIndex + 1}`}
+            loading={pageIndex < 2 ? "eager" : "lazy"}
+            className="block w-full h-auto select-none"
+            draggable={false}
+          />
+        ))}
+      </div>
+
+      <div className="max-w-3xl mx-auto flex items-center justify-between gap-3 py-6">
+        {previous ? (
+          <Link
+            href={`/manga/${manga.id}/read/${previous.id}`}
+            className="inline-flex items-center gap-1.5 bg-[#181d2e] hover:bg-[#232a40] border border-gray-700 text-gray-200 text-xs font-bold px-4 py-2.5 rounded-xl transition"
+          >
+            <ChevronRight className="w-4 h-4" />
+            الفصل السابق {previous.chapter}
+          </Link>
+        ) : (
+          <span />
+        )}
+
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-white transition"
+        >
+          <Home className="w-3.5 h-3.5" />
+          صفحة المانجا
+        </Link>
+
+        {next ? (
+          <Link
+            href={`/manga/${manga.id}/read/${next.id}`}
+            className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition"
+          >
+            الفصل التالي {next.chapter}
+            <ChevronLeft className="w-4 h-4" />
+          </Link>
+        ) : (
+          <span />
+        )}
+      </div>
+    </div>
+  );
+}

@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getMangaById } from "@/lib/mangaService";
-import { Star, BookOpen, ExternalLink, Play, ChevronRight } from "lucide-react";
+import { getMangaChapters } from "@/lib/mangadex";
+import { Star, BookOpen, Play, ChevronRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: `مانجا ${manga.title} | راست أنمي`,
     description:
       manga.description?.slice(0, 160) ||
-      `بيانات المانجا الأصلية ${manga.title} والأنميات المقتبسة منها.`,
+      `قراءة المانجا الأصلية ${manga.title} والأنميات المقتبسة منها داخل موقع راست أنمي.`,
   };
 }
 
@@ -31,9 +32,10 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
   const manga = getMangaById(id);
   if (!manga) notFound();
 
+  const chapters = await getMangaChapters(manga);
   const status = manga.status ? STATUS_AR[manga.status] || manga.status : "";
-  const mangadexUrl = `https://mangadex.org/search?q=${encodeURIComponent(manga.title)}`;
   const adaptations = [...manga.animeRefs].sort((a, b) => a.title.localeCompare(b.title, "ar"));
+  const firstChapter = chapters[0] || null;
 
   return (
     <div className="space-y-8 py-4">
@@ -114,8 +116,8 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
                   <span className="text-gray-200 font-semibold">{manga.year || "غير محدد"}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500 block">عدد الأنميات المقتبسة</span>
-                  <span className="text-gray-200 font-semibold">{adaptations.length}</span>
+                  <span className="text-gray-500 block">فصول متاحة هنا</span>
+                  <span className="text-gray-200 font-semibold">{chapters.length}</span>
                 </div>
               </div>
 
@@ -132,30 +134,67 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap gap-2 pt-1">
-                <a
-                  href={mangadexUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition"
-                >
-                  البحث عن المانجا للقراءة
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href={manga.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 bg-[#1b2030] hover:bg-[#242b3f] text-gray-200 border border-gray-700 text-xs font-bold px-4 py-2 rounded-xl transition"
-                >
-                  صفحة المانجا على AniList
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {firstChapter ? (
+                  <Link
+                    href={`/manga/${manga.id}/read/${firstChapter.id}`}
+                    className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    ابدأ القراءة داخل الموقع
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-2 bg-gray-800/70 text-gray-400 border border-gray-700 text-xs font-bold px-4 py-2.5 rounded-xl">
+                    <BookOpen className="w-4 h-4" />
+                    لا توجد فصول متاحة حاليًا
+                  </span>
+                )}
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Chapters */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2 border-b border-gray-800 pb-3">
+          <span className="w-2.5 h-6 bg-rose-600 rounded-full" />
+          <h2 className="text-lg font-bold text-white">
+            الفصول المتاحة للقراءة داخل الموقع ({chapters.length})
+          </h2>
+        </div>
+
+        {chapters.length === 0 ? (
+          <div className="bg-[#121520] border border-gray-800 rounded-2xl p-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-white">لا توجد فصول متاحة لهذه المانجا حاليًا</p>
+            <p className="text-xs text-gray-400 leading-relaxed max-w-xl mx-auto">
+              قد تكون المانجا مرخّصة ولا تسمح بإتاحة الفصول، أو لم تُضف فصولها بعد. ستظهر
+              الفصول هنا تلقائيًا داخل الموقع بمجرد توفرها من المصدر.
+            </p>
+          </div>
+        ) : (
+          <div className="bg-[#121520] border border-gray-800 rounded-2xl p-4">
+            <div className="max-h-[440px] overflow-y-auto pl-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {chapters.map((chapter) => (
+                  <Link
+                    key={chapter.id}
+                    href={`/manga/${manga.id}/read/${chapter.id}`}
+                    className="group flex items-center justify-between gap-2 bg-[#181d2e] hover:bg-[#232a40] border border-gray-700/70 hover:border-rose-500/50 rounded-lg px-3 py-2 transition"
+                  >
+                    <span className="text-xs font-bold text-gray-200 group-hover:text-white">
+                      الفصل {chapter.chapter}
+                    </span>
+                    <span className="text-[10px] text-gray-400 bg-black/30 border border-gray-700 rounded px-1.5 py-0.5">
+                      {chapter.language === "ar" ? "عربي" : "English"}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Synopsis */}
       {manga.description ? (
@@ -198,11 +237,6 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
             </Link>
           ))}
         </div>
-
-        <p className="text-[11px] text-gray-500 leading-relaxed">
-          موقع راست أنمي لا يستضيف فصول المانجا. زر «البحث عن المانجا للقراءة» يفتح نتائج
-          المانجا على MangaDex، وهذه الصفحة مخصصة لبيانات العمل الأصلي والأنميات المقتبسة منه.
-        </p>
       </section>
     </div>
   );

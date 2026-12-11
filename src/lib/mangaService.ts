@@ -14,6 +14,7 @@ export type MangaAnimeRef = {
 export type MangaEntry = {
   id: number;
   title: string;
+  romaji: string;
   nativeTitle: string;
   cover: string;
   banner: string;
@@ -77,6 +78,7 @@ function buildGroups(): Map<number, MangaEntry> {
       group = {
         id,
         title: raw.title || detail.title || "مانجا",
+        romaji: detail.romaji || raw.title || "",
         nativeTitle: raw.nativeTitle || detail.native || "",
         cover: raw.cover,
         banner: detail.banner || "",
