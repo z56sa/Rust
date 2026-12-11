@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getMangaById } from "@/lib/mangaService";
-import { getChapterPages, getMangaChapters } from "@/lib/mangadex";
+import { getChapterPages, getMangaChapters } from "@/lib/manga";
 import { ArrowRight, ChevronRight, ChevronLeft, BookOpen, Home } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +81,7 @@ export default async function MangaReaderPage({
               {chapterLabel}
               {current ? (
                 <span className="mr-2 text-[10px] px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700">
-                  {current.language === "ar" ? "عربي" : "English"}
+                  {current.language === "ar" ? "عربي" : "إنجليزي"}
                 </span>
               ) : null}
             </p>

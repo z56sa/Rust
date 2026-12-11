@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { isAllowedMangaImage, MANGA_USER_AGENT } from "@/lib/mangadex";
+import { isAllowedMangaImage, mangaImageHeaders } from "@/lib/manga";
 
 export const runtime = "nodejs";
 
@@ -13,11 +13,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const upstream = await fetch(raw, {
-      headers: {
-        "User-Agent": MANGA_USER_AGENT,
-        Referer: "https://mangadex.org/",
-        Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-      },
+      headers: mangaImageHeaders(raw),
       cache: "no-store",
       signal: AbortSignal.timeout(20000),
     });

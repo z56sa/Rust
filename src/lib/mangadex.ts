@@ -1,26 +1,14 @@
 import type { MangaEntry } from "@/lib/mangaService";
+import type { ChapterPage, MangaChapter } from "@/lib/mangaTypes";
 
-// MangaDex is used as the chapter source only. The reader, chapter list and
-// images are all served from this site through our own routes, so the visitor
-// never leaves rust-anime. Only "safe" titles are requested.
+// Secondary chapter source. Used only when the primary catalogue has no
+// chapters for a title. All requests stay safe-rated and adult genres are
+// rejected, and every page is proxied through this site.
 
 const API = "https://api.mangadex.org";
 const UA = "RustAnime/1.0 (+https://rust-anime.onrender.com)";
 const CACHE_TTL = 60 * 60 * 1000;
-
-export type MangaChapter = {
-  id: string;
-  chapter: string;
-  title: string;
-  language: string;
-  pages: number;
-};
-
-export type ChapterPage = {
-  url: string;
-  width?: number;
-  height?: number;
-};
+const BLOCKED_TAGS = new Set(["ecchi", "hentai", "adult", "smut"]);
 
 type CacheBox = {
   matches: Map<string, { value: string | null; exp: number }>;
@@ -28,10 +16,10 @@ type CacheBox = {
   pages: Map<string, { value: ChapterPage[]; exp: number }>;
 };
 
-const globalCache = globalThis as unknown as { __rustMangaCache?: CacheBox };
+const globalCache = globalThis as unknown as { __rustMangaDexCache?: CacheBox };
 const cache: CacheBox =
-  globalCache.__rustMangaCache ||
-  (globalCache.__rustMangaCache = {
+  globalCache.__rustMangaDexCache ||
+  (globalCache.__rustMangaDexCache = {
     matches: new Map(),
     chapters: new Map(),
     pages: new Map(),
@@ -40,28 +28,41 @@ const cache: CacheBox =
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function mdFetch(path: string) {
-  let lastStatus = 0;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
       const res = await fetch(`${API}${path}`, {
         headers: { "User-Agent": UA, Accept: "application/json" },
         next: { revalidate: 3600 },
         signal: AbortSignal.timeout(15000),
       });
-      lastStatus = res.status;
       if (res.status === 429) {
-        await sleep(2500 * attempt);
+        await sleep(2000 * attempt);
         continue;
       }
       if (!res.ok) return null;
       return await res.json();
     } catch {
-      await sleep(1200 * attempt);
+      await sleep(1000 * attempt);
     }
   }
-  if (lastStatus === 429) return null;
   return null;
 }
+
+const NUMERALS: Record<string, string> = {
+  ichi: "1",
+  ni: "2",
+  san: "3",
+  yon: "4",
+  shi: "4",
+  go: "5",
+  roku: "6",
+  nana: "7",
+  shichi: "7",
+  hachi: "8",
+  kyuu: "9",
+  ku: "9",
+  juu: "10",
+};
 
 const norm = (value: string) =>
   String(value || "")
@@ -71,7 +72,10 @@ const norm = (value: string) =>
     .replace(/[^a-z0-9\u0600-\u06ff]+/g, " ")
     .replace(/\b(the|a|an|season|part|cour|tv|ova|ona|movie|special|specials)\b/g, " ")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .split(" ")
+    .map((token) => NUMERALS[token] || token)
+    .join(" ");
 
 const tokens = (value: string) => new Set(norm(value).split(" ").filter(Boolean));
 
@@ -95,29 +99,36 @@ function candidateTitles(attributes: Record<string, unknown>): string[] {
   return [...new Set(out.filter(Boolean))];
 }
 
-function scoreManga(attributes: Record<string, unknown>, titles: string[], year?: number | null) {
+function scoreManga(attributes: Record<string, unknown>, reference: MangaEntry) {
+  const references = [reference.title, reference.romaji, reference.nativeTitle].filter(
+    (value): value is string => Boolean(value)
+  );
   let best = 0;
-  const candidates = candidateTitles(attributes);
-  for (const reference of titles.filter(Boolean)) {
-    const ref = norm(reference);
-    if (!ref) continue;
-    for (const candidate of candidates) {
-      const cand = norm(candidate);
-      if (!cand) continue;
-      const score = cand === ref ? 1 : similarity(candidate, reference);
+  for (const candidate of candidateTitles(attributes)) {
+    const cand = norm(candidate);
+    if (!cand) continue;
+    for (const title of references) {
+      const ref = norm(title);
+      if (!ref) continue;
+      const score =
+        cand === ref
+          ? 1
+          : cand.startsWith(ref) || ref.startsWith(cand)
+            ? 0.84
+            : similarity(candidate, title);
       if (score > best) best = score;
     }
   }
   const candidateYear = Number(attributes.year || 0);
-  if (year && candidateYear && Math.abs(Number(year) - candidateYear) > 2) {
-    best -= 0.2;
+  if (reference.year && candidateYear && Math.abs(Number(reference.year) - candidateYear) > 4) {
+    best -= 0.18;
   }
   return best;
 }
 
-async function searchMangaDex(reference: MangaEntry): Promise<string | null> {
-  const cacheKey = String(reference.id);
-  const cached = cache.matches.get(cacheKey);
+async function resolveManga(reference: MangaEntry): Promise<string | null> {
+  const key = String(reference.id);
+  const cached = cache.matches.get(key);
   if (cached && cached.exp > Date.now()) return cached.value;
 
   const queries = [reference.title, reference.romaji, reference.nativeTitle].filter(
@@ -127,30 +138,32 @@ async function searchMangaDex(reference: MangaEntry): Promise<string | null> {
   let bestId: string | null = null;
   let bestScore = 0;
 
-  for (const query of queries.slice(0, 2)) {
+  for (const query of [...new Set(queries)].slice(0, 3)) {
     const json = await mdFetch(
-      `/manga?title=${encodeURIComponent(query)}&limit=10&contentRating%5B%5D=safe&order%5Brelevance%5D=desc`
+      `/manga?title=${encodeURIComponent(query)}&limit=5&contentRating%5B%5D=safe&order%5Brelevance%5D=desc`
     );
     const list = (json?.data || []) as Array<{
       id: string;
       attributes: Record<string, unknown>;
     }>;
     for (const row of list) {
-      const score = scoreManga(
-        row.attributes,
-        [reference.title, reference.romaji, reference.nativeTitle].filter(Boolean) as string[],
-        reference.year
-      );
+      const tags = (row.attributes.tags as Array<{ attributes?: { name?: Record<string, string> } }>) || [];
+      const blocked = tags.some((tag) => {
+        const name = String(tag?.attributes?.name?.en || "").toLowerCase();
+        return BLOCKED_TAGS.has(name);
+      });
+      if (blocked) continue;
+      const score = scoreManga(row.attributes, reference);
       if (score > bestScore) {
         bestScore = score;
         bestId = row.id;
       }
     }
-    if (bestScore >= 0.9) break;
+    if (bestScore >= 1) break;
   }
 
-  if (bestScore < 0.55) bestId = null;
-  cache.matches.set(cacheKey, { value: bestId, exp: Date.now() + CACHE_TTL });
+  if (bestScore < 0.6) bestId = null;
+  cache.matches.set(key, { value: bestId, exp: Date.now() + CACHE_TTL });
   return bestId;
 }
 
@@ -159,18 +172,18 @@ function chapterNumber(value: string) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export async function getMangaChapters(reference: MangaEntry): Promise<MangaChapter[]> {
+export async function getMangaDexChapters(reference: MangaEntry): Promise<MangaChapter[]> {
   const cached = cache.chapters.get(String(reference.id));
   if (cached && cached.exp > Date.now()) return cached.value;
 
-  const mangaId = await searchMangaDex(reference);
+  const mangaId = await resolveManga(reference);
   if (!mangaId) {
     cache.chapters.set(String(reference.id), { value: [], exp: Date.now() + CACHE_TTL });
     return [];
   }
 
   const rows: Array<{ id: string; attributes: Record<string, unknown> }> = [];
-  for (let page = 0; page < 5; page += 1) {
+  for (let page = 0; page < 6; page += 1) {
     const offset = page * 100;
     const json = await mdFetch(
       `/chapter?manga=${mangaId}&translatedLanguage%5B%5D=ar&translatedLanguage%5B%5D=en&contentRating%5B%5D=safe&limit=100&offset=${offset}&order%5Bchapter%5D=asc&includeEmptyPages=0&includeExternalUrl=0`
@@ -197,7 +210,7 @@ export async function getMangaChapters(reference: MangaEntry): Promise<MangaChap
     const existing = byNumber.get(key);
     if (!existing || rank < existing.rank) {
       byNumber.set(key, {
-        id: row.id,
+        id: `md_${row.id}`,
         chapter: number,
         title: String(attributes.title || ""),
         language,
@@ -223,12 +236,14 @@ function allowedImageHost(host: string) {
   );
 }
 
-export async function getChapterPages(chapterId: string): Promise<ChapterPage[]> {
-  if (!/^[0-9a-f-]{20,}$/i.test(chapterId)) return [];
+export async function getMangaDexPages(chapterId: string): Promise<ChapterPage[]> {
+  const match = chapterId.match(/^md_([0-9a-f-]{20,})$/i);
+  if (!match) return [];
+  const id = match[1];
   const cached = cache.pages.get(chapterId);
   if (cached && cached.exp > Date.now()) return cached.value;
 
-  const json = await mdFetch(`/at-home/server/${chapterId}`);
+  const json = await mdFetch(`/at-home/server/${id}`);
   const baseUrl = String(json?.baseUrl || "");
   const hash = String(json?.chapter?.hash || "");
   const files = (json?.chapter?.data || []) as string[];
@@ -242,14 +257,12 @@ export async function getChapterPages(chapterId: string): Promise<ChapterPage[]>
   }
   if (!allowedImageHost(host)) return [];
 
-  const pages = files.map((file) => ({
-    url: `${baseUrl}/data/${hash}/${file}`,
-  }));
+  const pages = files.map((file) => ({ url: `${baseUrl}/data/${hash}/${file}` }));
   cache.pages.set(chapterId, { value: pages, exp: Date.now() + CACHE_TTL });
   return pages;
 }
 
-export function isAllowedMangaImage(rawUrl: string) {
+export function isMangaDexImage(rawUrl: string) {
   try {
     const url = new URL(rawUrl);
     return url.protocol === "https:" && allowedImageHost(url.hostname);
@@ -257,5 +270,3 @@ export function isAllowedMangaImage(rawUrl: string) {
     return false;
   }
 }
-
-export const MANGA_USER_AGENT = UA;

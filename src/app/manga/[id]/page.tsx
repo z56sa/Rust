@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getMangaById } from "@/lib/mangaService";
-import { getMangaChapters } from "@/lib/mangadex";
+import { getMangaChapters } from "@/lib/manga";
 import { Star, BookOpen, Play, ChevronRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +27,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-export default async function MangaDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MangaDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { id } = await params;
+  const { page: pageParam } = await searchParams;
   const manga = getMangaById(id);
   if (!manga) notFound();
 
@@ -36,6 +43,16 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
   const status = manga.status ? STATUS_AR[manga.status] || manga.status : "";
   const adaptations = [...manga.animeRefs].sort((a, b) => a.title.localeCompare(b.title, "ar"));
   const firstChapter = chapters[0] || null;
+
+  const CHAPTERS_PER_PAGE = 100;
+  const chapterPageCount = Math.max(1, Math.ceil(chapters.length / CHAPTERS_PER_PAGE));
+  const requestedPage = Number.parseInt(pageParam || "1", 10);
+  const chapterPage = Math.min(
+    chapterPageCount,
+    Math.max(1, Number.isFinite(requestedPage) ? requestedPage : 1)
+  );
+  const chapterStart = (chapterPage - 1) * CHAPTERS_PER_PAGE;
+  const visibleChapters = chapters.slice(chapterStart, chapterStart + CHAPTERS_PER_PAGE);
 
   return (
     <div className="space-y-8 py-4">
@@ -156,7 +173,7 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Chapters */}
-      <section className="space-y-4">
+      <section id="chapters" className="space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2 border-b border-gray-800 pb-3">
           <span className="w-2.5 h-6 bg-rose-600 rounded-full" />
           <h2 className="text-lg font-bold text-white">
@@ -173,25 +190,53 @@ export default async function MangaDetailPage({ params }: { params: Promise<{ id
             </p>
           </div>
         ) : (
-          <div className="bg-[#121520] border border-gray-800 rounded-2xl p-4">
-            <div className="max-h-[440px] overflow-y-auto pl-1">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {chapters.map((chapter) => (
-                  <Link
-                    key={chapter.id}
-                    href={`/manga/${manga.id}/read/${chapter.id}`}
-                    className="group flex items-center justify-between gap-2 bg-[#181d2e] hover:bg-[#232a40] border border-gray-700/70 hover:border-rose-500/50 rounded-lg px-3 py-2 transition"
-                  >
-                    <span className="text-xs font-bold text-gray-200 group-hover:text-white">
-                      الفصل {chapter.chapter}
-                    </span>
-                    <span className="text-[10px] text-gray-400 bg-black/30 border border-gray-700 rounded px-1.5 py-0.5">
-                      {chapter.language === "ar" ? "عربي" : "English"}
-                    </span>
-                  </Link>
-                ))}
-              </div>
+          <div className="bg-[#121520] border border-gray-800 rounded-2xl p-4 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {visibleChapters.map((chapter) => (
+                <Link
+                  key={chapter.id}
+                  href={`/manga/${manga.id}/read/${chapter.id}`}
+                  className="group flex items-center justify-between gap-2 bg-[#181d2e] hover:bg-[#232a40] border border-gray-700/70 hover:border-rose-500/50 rounded-lg px-3 py-2 transition"
+                >
+                  <span className="text-xs font-bold text-gray-200 group-hover:text-white">
+                    الفصل {chapter.chapter}
+                  </span>
+                  <span className="text-[10px] text-gray-400 bg-black/30 border border-gray-700 rounded px-1.5 py-0.5">
+                    {chapter.language === "ar" ? "عربي" : "إنجليزي"}
+                  </span>
+                </Link>
+              ))}
             </div>
+
+            {chapterPageCount > 1 ? (
+              <div className="flex items-center justify-between gap-3 border-t border-gray-800 pt-3">
+                <span className="text-[11px] text-gray-400">
+                  عرض {chapterStart + 1}–{Math.min(chapterStart + CHAPTERS_PER_PAGE, chapters.length)} من{" "}
+                  {chapters.length}
+                </span>
+                <div className="flex items-center gap-2">
+                  {chapterPage > 1 ? (
+                    <Link
+                      href={`/manga/${manga.id}?page=${chapterPage - 1}#chapters`}
+                      className="text-xs font-bold text-gray-200 bg-[#181d2e] hover:bg-[#232a40] border border-gray-700 px-3 py-1.5 rounded-lg transition"
+                    >
+                      السابق
+                    </Link>
+                  ) : null}
+                  <span className="text-[11px] text-gray-400">
+                    {chapterPage} / {chapterPageCount}
+                  </span>
+                  {chapterPage < chapterPageCount ? (
+                    <Link
+                      href={`/manga/${manga.id}?page=${chapterPage + 1}#chapters`}
+                      className="text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 px-3 py-1.5 rounded-lg transition"
+                    >
+                      التالي
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </div>
         )}
       </section>
