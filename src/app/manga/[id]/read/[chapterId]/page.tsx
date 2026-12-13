@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getMangaById } from "@/lib/mangaService";
 import { getChapterPages, getMangaChapters } from "@/lib/manga";
 import { ArrowRight, ChevronRight, ChevronLeft, BookOpen, Home } from "lucide-react";
+import { MangaPageTranslation } from "@/components/MangaPageTranslation";
+import { translationConfigured } from "@/lib/pageTranslate";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,11 @@ export default async function MangaReaderPage({
   }
 
   const chapterLabel = current ? `الفصل ${current.chapter}` : "فصل";
+  // Arabic chapters already carry their translation; only offer page
+  // translation for chapters that are still in another language, and only when
+  // a provider key is configured.
+  const translationEnabled = translationConfigured();
+  const showTranslation = translationEnabled && (current ? current.language !== "ar" : true);
 
   return (
     <div className="py-4">
@@ -120,14 +127,16 @@ export default async function MangaReaderPage({
 
       <div className="max-w-3xl mx-auto bg-[#0b0d14] border border-gray-800/60 rounded-xl overflow-hidden">
         {pages.map((page, pageIndex) => (
-          <img
-            key={`${page.url}-${pageIndex}`}
-            src={`/api/manga/image?url=${encodeURIComponent(page.url)}`}
-            alt={`${manga.title} - ${chapterLabel} - صفحة ${pageIndex + 1}`}
-            loading={pageIndex < 2 ? "eager" : "lazy"}
-            className="block w-full h-auto select-none"
-            draggable={false}
-          />
+          <div key={`${page.url}-${pageIndex}`} className="border-b border-gray-900 last:border-b-0">
+            <img
+              src={`/api/manga/image?url=${encodeURIComponent(page.url)}`}
+              alt={`${manga.title} - ${chapterLabel} - صفحة ${pageIndex + 1}`}
+              loading={pageIndex < 2 ? "eager" : "lazy"}
+              className="block w-full h-auto select-none"
+              draggable={false}
+            />
+            {showTranslation ? <MangaPageTranslation url={page.url} /> : null}
+          </div>
         ))}
       </div>
 

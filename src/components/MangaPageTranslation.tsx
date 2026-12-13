@@ -1,0 +1,97 @@
+"use client";
+
+import { useState } from "react";
+import { Languages, Loader2, Sparkles } from "lucide-react";
+
+type State = "idle" | "loading" | "done" | "error" | "off";
+
+export const MangaPageTranslation = ({ url }: { url: string }) => {
+  const [state, setState] = useState<State>("idle");
+  const [lines, setLines] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+
+  const translate = async () => {
+    setState("loading");
+    setMessage("");
+    try {
+      const res = await fetch("/api/manga/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = (await res.json()) as { lines?: string[]; error?: string };
+      if (!res.ok) {
+        setState(res.status === 501 ? "off" : "error");
+        setMessage(data.error || "تعذّرت الترجمة");
+        return;
+      }
+      setLines(Array.isArray(data.lines) ? data.lines : []);
+      setState("done");
+    } catch {
+      setState("error");
+      setMessage("تعذّر الاتصال بخدمة الترجمة");
+    }
+  };
+
+  return (
+    <div className="border-t border-gray-800/70 bg-[#0d1018]">
+      <div className="flex items-center justify-between gap-3 px-3 py-2">
+        <p className="text-[11px] text-gray-500">
+          {state === "done"
+            ? lines.length
+              ? "ترجمة عربية لهذه الصفحة"
+              : "لا يوجد نص في هذه الصفحة"
+            : "ترجمة عربية بمساعدة الذكاء الاصطناعي"}
+        </p>
+
+        <div className="flex items-center gap-2">
+          {state === "done" ? (
+            <button
+              type="button"
+              onClick={() => setState("idle")}
+              className="text-[11px] font-bold text-gray-400 hover:text-white transition"
+            >
+              إخفاء
+            </button>
+          ) : null}
+
+          {state !== "off" ? (
+            <button
+              type="button"
+              onClick={translate}
+              disabled={state === "loading"}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#181d2e] border border-gray-700 text-gray-200 hover:bg-[#232a40] disabled:opacity-60 transition"
+            >
+              {state === "loading" ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Languages className="w-3.5 h-3.5" />
+              )}
+              {state === "loading" ? "جارٍ الترجمة…" : "ترجم الصفحة"}
+            </button>
+          ) : (
+            <span className="text-[11px] text-amber-400/80">خدمة الترجمة غير مهيّأة</span>
+          )}
+        </div>
+      </div>
+
+      {state === "error" && message ? <p className="px-3 pb-2 text-[11px] text-rose-400">{message}</p> : null}
+
+      {state === "done" && lines.length ? (
+        <div className="px-3 pb-3 space-y-1.5">
+          <div className="flex items-center gap-1 text-[10px] text-rose-300/80">
+            <Sparkles className="w-3 h-3" />
+            النص العربي
+          </div>
+          <ul className="space-y-1 text-sm leading-relaxed text-gray-200">
+            {lines.map((line, index) => (
+              <li key={`${index}-${line.slice(0, 12)}`} className="bg-[#151a26] border border-gray-800 rounded-lg px-3 py-1.5">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+};

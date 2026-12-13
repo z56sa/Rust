@@ -1,0 +1,174 @@
+import { createHash } from "crypto";
+import { isAllowedMangaImage, mangaImageHeaders } from "@/lib/manga";
+
+// Translates a manga page image to Arabic with a vision model. The key is read
+// from GEMINI_API_KEY (or GOOGLE_API_KEY) so the feature stays off until the
+// owner connects a provider. Results are cached per page URL.
+
+const MODEL = process.env.GEMINI_MODEL || "gemini-3-flash-preview";
+// Backup models used when the primary one reports high demand or rate limits.
+const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODELS || "gemini-3.1-flash-lite,gemini-3.5-flash-lite")
+  .split(",")
+  .map((model) => model.trim())
+  .filter(Boolean);
+const CACHE_TTL = 1000 * 60 * 60 * 24 * 30;
+
+const PROMPT = [
+  "أنت مترجم مانجا محترف إلى العربية. الصورة صفحة مانجا.",
+  "١) اقرأ كل نص مرئي بترتيب القراءة الياباني: من اليمين إلى اليسار ثم من الأعلى إلى الأسفل.",
+  "٢) ترجم الحوار إلى عربية فصحى بسيطة تحفظ نبرة الشخصيات وأسماء الشخصيات.",
+  "٣) حوّل المؤثرات الصوتية إلى محاكاة عربية طبيعية، مثل: FLOOP ← فلوووب، KLACK ← كلاك، LUB-DUB ← دقّ… دقّ، SHFF ← ششش.",
+  "٤) أبقِ الأرقام والرموز واللوحات كما هي (مثل 3-E أو 45°) دون ترجمة.",
+  "٥) سطر واحد لكل فقاعة أو مؤثر، بلا شرح ولا تعليق ولا أرقام صفحات.",
+  '٦) إن لم يوجد نص مرئي أعد {"lines":[]}.',
+  'أعد JSON فقط بهذا الشكل: {"lines":["...","..."]}',
+].join(" ");
+
+type CacheEntry = { value: string[]; exp: number };
+
+const globalCache = globalThis as unknown as { __rustPageTranslation?: Map<string, CacheEntry> };
+const cache = globalCache.__rustPageTranslation || (globalCache.__rustPageTranslation = new Map());
+
+export function translationConfigured() {
+  return Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
+}
+
+function apiKey() {
+  return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+}
+
+function pageKey(url: string) {
+  return createHash("sha1").update(url).digest("hex");
+}
+
+export function cachedTranslation(url: string): string[] | null {
+  const hit = cache.get(pageKey(url));
+  if (!hit || hit.exp < Date.now()) return null;
+  return hit.value;
+}
+
+async function loadImage(url: string): Promise<{ mime: string; data: string } | null> {
+  try {
+    const res = await fetch(url, {
+      headers: mangaImageHeaders(url),
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) return null;
+    const type = res.headers.get("content-type") || "";
+    if (!/^image\//i.test(type)) return null;
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (!buffer.length || buffer.length > 6 * 1024 * 1024) return null;
+    return { mime: type.split(";")[0], data: buffer.toString("base64") };
+  } catch {
+    return null;
+  }
+}
+
+function parseLines(raw: string): string[] {
+  const text = raw.trim();
+  try {
+    const parsed = JSON.parse(text) as { lines?: unknown };
+    if (Array.isArray(parsed.lines)) {
+      return parsed.lines
+        .map((line) => String(line).replace(/\s+/g, " ").trim())
+        .filter((line) => line.length > 0 && line.length <= 300)
+        .slice(0, 40);
+    }
+  } catch {
+    // Some models answer with a plain list instead of JSON.
+  }
+  const jsonStart = text.indexOf("{");
+  const jsonEnd = text.lastIndexOf("}");
+  if (jsonStart >= 0 && jsonEnd > jsonStart) {
+    try {
+      const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1)) as { lines?: unknown };
+      if (Array.isArray(parsed.lines)) {
+        return parsed.lines
+          .map((line) => String(line).replace(/\s+/g, " ").trim())
+          .filter((line) => line.length > 0 && line.length <= 300)
+          .slice(0, 40);
+      }
+    } catch {
+      // fall through to raw splitting
+    }
+  }
+  return text
+    .split(/\n+/)
+    .map((line) => line.replace(/^[-*\d.\s)"]+/, "").replace(/["{}[\]]+$/g, "").trim())
+    .filter((line) => line.length > 0 && line.length <= 300)
+    .slice(0, 40);
+}
+
+export async function translatePage(url: string): Promise<string[]> {
+  if (!isAllowedMangaImage(url)) throw new Error("bad-image-source");
+  const hit = cachedTranslation(url);
+  if (hit) return hit;
+
+  const key = apiKey();
+  if (!key) throw new Error("not-configured");
+
+  const image = await loadImage(url);
+  if (!image) throw new Error("image-unavailable");
+
+  const requestBody = JSON.stringify({
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: PROMPT }, { inline_data: { mime_type: image.mime, data: image.data } }],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "object",
+        properties: { lines: { type: "array", items: { type: "string" } } },
+        required: ["lines"],
+      },
+    },
+  });
+
+  let lastError = "provider-unavailable";
+  for (const model of [MODEL, ...FALLBACK_MODELS]) {
+    let res: Response;
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestBody,
+          cache: "no-store",
+          signal: AbortSignal.timeout(90000),
+        }
+      );
+    } catch (error) {
+      lastError = `provider-timeout:${String(error instanceof Error ? error.message : error).slice(0, 80)}`;
+      continue;
+    }
+
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      lastError = `provider-${res.status}${detail ? `:${detail.slice(0, 160)}` : ""}`;
+      // Only overload and rate limits are worth retrying with a smaller model.
+      if (res.status === 429 || res.status === 500 || res.status === 503) continue;
+      throw new Error(lastError);
+    }
+
+    const payload = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const raw = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
+    if (!raw) {
+      lastError = "empty-answer";
+      continue;
+    }
+
+    const lines = parseLines(raw);
+    cache.set(pageKey(url), { value: lines, exp: Date.now() + CACHE_TTL });
+    return lines;
+  }
+
+  throw new Error(lastError);
+}
