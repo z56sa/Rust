@@ -3,6 +3,7 @@ import type { ChapterPage, MangaChapter } from "@/lib/mangaTypes";
 import { getMangaPillChapters, getMangaPillPages, isMangaPillImage } from "@/lib/mangapill";
 import { getMangaDexChapters, getMangaDexArabicChapters, getMangaDexPages, isMangaDexImage } from "@/lib/mangadex";
 import { getMangaHereChapters, getMangaHerePages, isMangaHereImage } from "@/lib/mangahere";
+import { getAsqChapters, getAsqPages, isAsqImage } from "@/lib/asq";
 
 // One entry point for the reader. Arabic scanlations are shown alone whenever a
 // title has them; otherwise the broad English catalogue is used, with MangaDex
@@ -17,15 +18,18 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
   const cached = chapterCache.get(key);
   if (cached && cached.exp > Date.now()) return cached.value;
 
-  const [arabicResult, pillResult] = await Promise.allSettled([
+  const [asqResult, arabicResult, pillResult] = await Promise.allSettled([
+    getAsqChapters(manga),
     getMangaDexArabicChapters(manga),
     getMangaPillChapters(manga),
   ]);
 
+  const asq = asqResult.status === "fulfilled" ? asqResult.value : [];
   const arabic = arabicResult.status === "fulfilled" ? arabicResult.value : [];
-  if (arabic.length >= MIN_ARABIC_CHAPTERS) {
-    chapterCache.set(key, { value: arabic, exp: Date.now() + CACHE_TTL });
-    return arabic;
+  const bestArabic = asq.length >= arabic.length ? asq : arabic;
+  if (bestArabic.length >= MIN_ARABIC_CHAPTERS) {
+    chapterCache.set(key, { value: bestArabic, exp: Date.now() + CACHE_TTL });
+    return bestArabic;
   }
 
   let chapters: MangaChapter[] = pillResult.status === "fulfilled" ? pillResult.value : [];
@@ -55,11 +59,17 @@ export async function getChapterPages(chapterId: string): Promise<ChapterPage[]>
   if (chapterId.startsWith("mp_")) return getMangaPillPages(chapterId);
   if (chapterId.startsWith("md_")) return getMangaDexPages(chapterId);
   if (chapterId.startsWith("mh_")) return getMangaHerePages(chapterId);
+  if (chapterId.startsWith("asq_")) return getAsqPages(chapterId);
   return [];
 }
 
 export function isAllowedMangaImage(rawUrl: string) {
-  return isMangaPillImage(rawUrl) || isMangaDexImage(rawUrl) || isMangaHereImage(rawUrl);
+  return (
+    isMangaPillImage(rawUrl) ||
+    isMangaDexImage(rawUrl) ||
+    isMangaHereImage(rawUrl) ||
+    isAsqImage(rawUrl)
+  );
 }
 
 export function mangaImageHeaders(rawUrl: string): Record<string, string> {
@@ -73,7 +83,9 @@ export function mangaImageHeaders(rawUrl: string): Record<string, string> {
     ? "https://mangadex.org/"
     : host.includes("mangahere")
       ? "https://www.mangahere.cc/"
-      : "https://mangapill.com/";
+      : host.includes("3asq.online")
+        ? "https://3asq.online/"
+        : "https://mangapill.com/";
   return {
     "User-Agent":
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
