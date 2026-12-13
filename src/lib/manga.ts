@@ -5,13 +5,40 @@ import { getMangaDexChapters, getMangaDexArabicChapters, getMangaDexPages, isMan
 import { getMangaHereChapters, getMangaHerePages, isMangaHereImage } from "@/lib/mangahere";
 import { getAsqChapters, getAsqPages, isAsqImage } from "@/lib/asq";
 
-// One entry point for the reader. Arabic scanlations are shown alone whenever a
-// title has them; otherwise the broad English catalogue is used, with MangaDex
-// and MangaHere as fallbacks. The visitor only ever sees routes on rust-anime.
+// One entry point for the reader. Arabic scanlations are preferred chapter by
+// chapter; when they cover only part of a title the remaining chapters come
+// from the English catalogue so the list stays complete. The visitor only ever
+// sees routes on rust-anime.
 
 const CACHE_TTL = 60 * 60 * 1000;
 const MIN_ARABIC_CHAPTERS = 5;
+// Arabic is used alone only when it covers most of the title; otherwise the
+// English chapters fill the gaps so no chapter is missing.
+const ARABIC_ONLY_RATIO = 0.7;
 const chapterCache = new Map<string, { value: MangaChapter[]; exp: number }>();
+
+const chapterNumber = (value: string) => {
+  const parsed = Number.parseFloat(String(value).replace(/[^0-9.]/g, ""));
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+function mergeChapters(english: MangaChapter[], arabic: MangaChapter[]): MangaChapter[] {
+  const byNumber = new Map<number, MangaChapter>();
+  const extras: MangaChapter[] = [];
+
+  for (const chapter of english) {
+    const number = chapterNumber(chapter.chapter);
+    if (number === null) extras.push(chapter);
+    else byNumber.set(number, chapter);
+  }
+  for (const chapter of arabic) {
+    const number = chapterNumber(chapter.chapter);
+    if (number === null) continue;
+    byNumber.set(number, chapter);
+  }
+
+  return [...byNumber.values()].sort((a, b) => (chapterNumber(a.chapter) ?? 0) - (chapterNumber(b.chapter) ?? 0));
+}
 
 export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[]> {
   const key = String(manga.id);
@@ -27,15 +54,9 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
   const asq = asqResult.status === "fulfilled" ? asqResult.value : [];
   const arabic = arabicResult.status === "fulfilled" ? arabicResult.value : [];
   const bestArabic = asq.length >= arabic.length ? asq : arabic;
-  if (bestArabic.length >= MIN_ARABIC_CHAPTERS) {
-    chapterCache.set(key, { value: bestArabic, exp: Date.now() + CACHE_TTL });
-    return bestArabic;
-  }
 
   let chapters: MangaChapter[] = pillResult.status === "fulfilled" ? pillResult.value : [];
 
-  // When the primary catalogue has nothing (or only a small preview), ask the
-  // other libraries in parallel and keep whichever offers more chapters.
   const expected = Number(manga.chapters || 0);
   const looksPartial = expected > 0 && chapters.length < expected * 0.5;
 
@@ -49,6 +70,17 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
         chapters = result.value;
       }
     }
+  }
+
+  if (bestArabic.length >= MIN_ARABIC_CHAPTERS) {
+    if (!chapters.length || bestArabic.length >= chapters.length * ARABIC_ONLY_RATIO) {
+      chapterCache.set(key, { value: bestArabic, exp: Date.now() + CACHE_TTL });
+      return bestArabic;
+    }
+    // Partial Arabic: keep every chapter, Arabic where it exists.
+    const merged = mergeChapters(chapters, bestArabic);
+    chapterCache.set(key, { value: merged, exp: Date.now() + CACHE_TTL });
+    return merged;
   }
 
   chapterCache.set(key, { value: chapters, exp: Date.now() + CACHE_TTL });

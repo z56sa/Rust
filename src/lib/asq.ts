@@ -241,6 +241,29 @@ function blockedByGenre(reference: MangaEntry) {
   );
 }
 
+async function imageWorks(url: string) {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": UA, Referer: `${BASE}/` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    return res.ok && /^image\//i.test(res.headers.get("content-type") || "");
+  } catch {
+    return false;
+  }
+}
+
+// Some series keep their chapter markup while the image files themselves were
+// removed (the source answers 404). Check real pages before trusting a title.
+async function chapterDrawable(path: string) {
+  const pages = await readChapter(path);
+  for (const page of pages.slice(0, 3)) {
+    if (await imageWorks(page.url)) return true;
+  }
+  return false;
+}
+
 export async function getAsqChapters(reference: MangaEntry): Promise<MangaChapter[]> {
   if (blockedByGenre(reference)) return [];
   const key = String(reference.id);
@@ -251,20 +274,21 @@ export async function getAsqChapters(reference: MangaEntry): Promise<MangaChapte
   for (const match of candidates) {
     const chapters = await loadChapters(match.path);
     if (!chapters.length) continue;
-    if (!chapters.length) continue;
 
-    // Present chapters only when the source can actually draw them. A few
-    // series start with an empty prologue, so check the first three.
-    let drawable = false;
-    for (const chapter of chapters.slice(0, 3)) {
+    // Sample the start, middle and end of the list: a title is only usable when
+    // at least one sampled chapter still serves real images.
+    const sampleIndexes = [...new Set([0, Math.floor(chapters.length / 2), chapters.length - 1])];
+    let healthy = 0;
+    for (const index of sampleIndexes) {
+      const chapter = chapters[index];
+      if (!chapter) continue;
       const path = Buffer.from(chapter.id.slice(4), "base64url").toString("utf8");
-      const probe = await readChapter(path);
-      if (probe.length) {
-        drawable = true;
-        break;
-      }
+      if (await chapterDrawable(path)) healthy += 1;
     }
-    if (!drawable) continue;
+    // Require at least one healthy sample; individual dead chapters are caught
+    // in the reader, which redirects them to the same chapter in another
+    // language instead of showing broken pages.
+    if (healthy < 1) continue;
 
     cache.chapters.set(key, { value: chapters, exp: Date.now() + CACHE_TTL });
     return chapters;

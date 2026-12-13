@@ -1,12 +1,28 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getMangaById } from "@/lib/mangaService";
-import { getChapterPages, getMangaChapters } from "@/lib/manga";
+import { getChapterPages, getMangaChapters, mangaImageHeaders } from "@/lib/manga";
 import { ArrowRight, ChevronRight, ChevronLeft, BookOpen, Home } from "lucide-react";
 import { MangaPageTranslation } from "@/components/MangaPageTranslation";
+import { MangaPageImage } from "@/components/MangaPageImage";
 import { translationConfigured } from "@/lib/pageTranslate";
 
 export const dynamic = "force-dynamic";
+
+// Dead scanlation pages are common; a single check on the first page is enough
+// to know whether a chapter still renders.
+async function firstPageAlive(url: string) {
+  try {
+    const res = await fetch(url, {
+      headers: mangaImageHeaders(url),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    return res.ok && /^image\//i.test(res.headers.get("content-type") || "");
+  } catch {
+    return false;
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -38,6 +54,37 @@ export default async function MangaReaderPage({
 
   const index = chapters.findIndex((chapter) => chapter.id === chapterId);
   const current = index >= 0 ? chapters[index] : null;
+
+  // Old or dead Arabic chapter links can point to a chapter that no longer
+  // exists in the list. Match it by its number and send the reader to the
+  // surviving copy.
+  if (!current && chapterId.startsWith("asq_")) {
+    let stalePath = "";
+    try {
+      stalePath = Buffer.from(chapterId.slice(4), "base64url").toString("utf8");
+    } catch {
+      stalePath = "";
+    }
+    const slug = stalePath.split("/").filter(Boolean).pop() || "";
+    const number = Number.parseFloat(slug.replace(/[^0-9.]/g, ""));
+    if (Number.isFinite(number)) {
+      const match = chapters.find(
+        (chapter) => chapter.id !== chapterId && Number.parseFloat(chapter.chapter) === number
+      );
+      if (match) redirect(`/manga/${manga.id}/read/${match.id}`);
+    }
+  }
+
+  // A chapter can lose its pages at the source (dead scanlation). When the same
+  // chapter exists in another language, send the reader there instead.
+  const deadArabic =
+    pages.length > 0 && chapterId.startsWith("asq_") && !(await firstPageAlive(pages[0].url));
+  if ((!pages.length || deadArabic) && current) {
+    const alternative = chapters.find(
+      (chapter) => chapter.id !== chapterId && chapter.chapter === current.chapter && !chapter.id.startsWith("asq_")
+    );
+    if (alternative) redirect(`/manga/${manga.id}/read/${alternative.id}`);
+  }
   const previous = index > 0 ? chapters[index - 1] : null;
   const next = index >= 0 && index < chapters.length - 1 ? chapters[index + 1] : null;
 
@@ -128,12 +175,10 @@ export default async function MangaReaderPage({
       <div className="max-w-3xl mx-auto bg-[#0b0d14] border border-gray-800/60 rounded-xl overflow-hidden">
         {pages.map((page, pageIndex) => (
           <div key={`${page.url}-${pageIndex}`} className="border-b border-gray-900 last:border-b-0">
-            <img
-              src={`/api/manga/image?url=${encodeURIComponent(page.url)}`}
+            <MangaPageImage
+              url={page.url}
               alt={`${manga.title} - ${chapterLabel} - صفحة ${pageIndex + 1}`}
-              loading={pageIndex < 2 ? "eager" : "lazy"}
-              className="block w-full h-auto select-none"
-              draggable={false}
+              eager={pageIndex < 2}
             />
             {showTranslation ? <MangaPageTranslation url={page.url} /> : null}
           </div>
