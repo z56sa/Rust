@@ -1,14 +1,15 @@
 import type { MangaEntry } from "@/lib/mangaService";
 import type { ChapterPage, MangaChapter } from "@/lib/mangaTypes";
 import { getMangaPillChapters, getMangaPillPages, isMangaPillImage } from "@/lib/mangapill";
-import { getMangaDexChapters, getMangaDexPages, isMangaDexImage } from "@/lib/mangadex";
+import { getMangaDexChapters, getMangaDexArabicChapters, getMangaDexPages, isMangaDexImage } from "@/lib/mangadex";
 import { getMangaHereChapters, getMangaHerePages, isMangaHereImage } from "@/lib/mangahere";
 
-// One entry point for the reader. The broad catalogue is tried first; when it
-// has no chapters for a title the safe MangaDex library is used instead. The
-// visitor only ever sees routes on rust-anime.
+// One entry point for the reader. Arabic scanlations are shown alone whenever a
+// title has them; otherwise the broad English catalogue is used, with MangaDex
+// and MangaHere as fallbacks. The visitor only ever sees routes on rust-anime.
 
 const CACHE_TTL = 60 * 60 * 1000;
+const MIN_ARABIC_CHAPTERS = 5;
 const chapterCache = new Map<string, { value: MangaChapter[]; exp: number }>();
 
 export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[]> {
@@ -16,12 +17,18 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
   const cached = chapterCache.get(key);
   if (cached && cached.exp > Date.now()) return cached.value;
 
-  let chapters: MangaChapter[] = [];
-  try {
-    chapters = await getMangaPillChapters(manga);
-  } catch {
-    chapters = [];
+  const [arabicResult, pillResult] = await Promise.allSettled([
+    getMangaDexArabicChapters(manga),
+    getMangaPillChapters(manga),
+  ]);
+
+  const arabic = arabicResult.status === "fulfilled" ? arabicResult.value : [];
+  if (arabic.length >= MIN_ARABIC_CHAPTERS) {
+    chapterCache.set(key, { value: arabic, exp: Date.now() + CACHE_TTL });
+    return arabic;
   }
+
+  let chapters: MangaChapter[] = pillResult.status === "fulfilled" ? pillResult.value : [];
 
   // When the primary catalogue has nothing (or only a small preview), ask the
   // other libraries in parallel and keep whichever offers more chapters.

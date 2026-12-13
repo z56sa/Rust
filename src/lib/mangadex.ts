@@ -13,6 +13,7 @@ const BLOCKED_TAGS = new Set(["ecchi", "hentai", "adult", "smut"]);
 type CacheBox = {
   matches: Map<string, { value: string | null; exp: number }>;
   chapters: Map<string, { value: MangaChapter[]; exp: number }>;
+  arabic: Map<string, { value: MangaChapter[]; exp: number }>;
   pages: Map<string, { value: ChapterPage[]; exp: number }>;
 };
 
@@ -22,8 +23,10 @@ const cache: CacheBox =
   (globalCache.__rustMangaDexCache = {
     matches: new Map(),
     chapters: new Map(),
+    arabic: new Map(),
     pages: new Map(),
   });
+cache.arabic ||= new Map();
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -140,7 +143,7 @@ async function resolveManga(reference: MangaEntry): Promise<string | null> {
 
   for (const query of [...new Set(queries)].slice(0, 3)) {
     const json = await mdFetch(
-      `/manga?title=${encodeURIComponent(query)}&limit=5&contentRating%5B%5D=safe&order%5Brelevance%5D=desc`
+      `/manga?title=${encodeURIComponent(query)}&limit=5&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&order%5Brelevance%5D=desc`
     );
     const list = (json?.data || []) as Array<{
       id: string;
@@ -186,7 +189,7 @@ export async function getMangaDexChapters(reference: MangaEntry): Promise<MangaC
   for (let page = 0; page < 6; page += 1) {
     const offset = page * 100;
     const json = await mdFetch(
-      `/chapter?manga=${mangaId}&translatedLanguage%5B%5D=ar&translatedLanguage%5B%5D=en&contentRating%5B%5D=safe&limit=100&offset=${offset}&order%5Bchapter%5D=asc&includeEmptyPages=0&includeExternalUrl=0`
+      `/chapter?manga=${mangaId}&translatedLanguage%5B%5D=ar&translatedLanguage%5B%5D=en&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&limit=100&offset=${offset}&order%5Bchapter%5D=asc&includeEmptyPages=0&includeExternalUrl=0`
     );
     const data = (json?.data || []) as Array<{ id: string; attributes: Record<string, unknown> }>;
     rows.push(...data);
@@ -228,8 +231,56 @@ export async function getMangaDexChapters(reference: MangaEntry): Promise<MangaC
   return chapters;
 }
 
-function allowedImageHost(host: string) {
-  return (
+export async function getMangaDexArabicChapters(reference: MangaEntry): Promise<MangaChapter[]> {
+  const key = `ar:${reference.id}`;
+  const cached = cache.arabic.get(key);
+  if (cached && cached.exp > Date.now()) return cached.value;
+
+  const mangaId = await resolveManga(reference);
+  if (!mangaId) {
+    cache.arabic.set(key, { value: [], exp: Date.now() + CACHE_TTL });
+    return [];
+  }
+
+  const rows: Array<{ id: string; attributes: Record<string, unknown> }> = [];
+  for (let page = 0; page < 8; page += 1) {
+    const offset = page * 100;
+    const json = await mdFetch(
+      `/chapter?manga=${mangaId}&translatedLanguage%5B%5D=ar&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&limit=100&offset=${offset}&order%5Bchapter%5D=asc&includeEmptyPages=0&includeExternalUrl=0`
+    );
+    const data = (json?.data || []) as Array<{ id: string; attributes: Record<string, unknown> }>;
+    rows.push(...data);
+    const total = Number(json?.total || 0);
+    if (!data.length || offset + data.length >= total) break;
+  }
+
+  // Arabic scanlation editions can overlap; keep one chapter per number.
+  const byNumber = new Map<string, MangaChapter>();
+  for (const row of rows) {
+    const attributes = row.attributes || {};
+    if (attributes.externalUrl) continue;
+    if (String(attributes.translatedLanguage || "") !== "ar") continue;
+    const number = String(attributes.chapter || "").trim();
+    if (!number) continue;
+    if (!Number(attributes.pages || 0)) continue;
+    const dedupe = String(chapterNumber(number));
+    if (byNumber.has(dedupe)) continue;
+    byNumber.set(dedupe, {
+      id: `md_${row.id}`,
+      chapter: number,
+      title: String(attributes.title || ""),
+      language: "ar",
+    });
+  }
+
+  const chapters = [...byNumber.values()].sort(
+    (a, b) => chapterNumber(a.chapter) - chapterNumber(b.chapter)
+  );
+  cache.arabic.set(key, { value: chapters, exp: Date.now() + CACHE_TTL });
+  return chapters;
+}
+
+function allowedImageHost(host: string) {  return (
     host === "uploads.mangadex.org" ||
     host.endsWith(".mangadex.network") ||
     host.endsWith(".mangadex.org")
