@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getMangaById } from "@/lib/mangaService";
 import { getChapterPages, getMangaChapters, mangaImageHeaders } from "@/lib/manga";
-import { ArrowRight, ChevronRight, ChevronLeft, BookOpen, Home } from "lucide-react";
+import { ArrowRight, ChevronRight, ChevronLeft, BookOpen, Home, Languages } from "lucide-react";
 import { MangaPageTranslation } from "@/components/MangaPageTranslation";
 import { MangaPageImage } from "@/components/MangaPageImage";
 import { translationConfigured } from "@/lib/pageTranslate";
@@ -115,7 +115,9 @@ export default async function MangaReaderPage({
   // translation for chapters that are still in another language, and only when
   // a provider key is configured.
   const translationEnabled = translationConfigured();
-  const showTranslation = translationEnabled && (current ? current.language !== "ar" : true);
+  const isEnglishChapter = current ? current.language !== "ar" : true;
+  const showTranslation = translationEnabled && isEnglishChapter;
+  const firstArabicChapter = chapters.find((chapter) => chapter.language === "ar") || null;
 
   return (
     <div className="py-4">
@@ -172,6 +174,28 @@ export default async function MangaReaderPage({
         </div>
       </div>
 
+      {isEnglishChapter ? (
+        <div className="max-w-3xl mx-auto mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+          <Languages className="w-5 h-5 text-amber-300 shrink-0" />
+          <div className="flex-1 min-w-[200px]">
+            <p className="text-sm font-bold text-amber-100">هذا الفصل بالإنجليزية</p>
+            <p className="text-xs text-amber-200/70 leading-relaxed">
+              {translationEnabled
+                ? "الترجمة العربية تظهر تلقائيًا أسفل كل صفحة أثناء القراءة."
+                : "لا تتوفر نسخة عربية منشورة من هذا الفصل حاليًا."}
+            </p>
+          </div>
+          {firstArabicChapter ? (
+            <Link
+              href={`/manga/${manga.id}/read/${firstArabicChapter.id}`}
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition shrink-0"
+            >
+              الفصل {firstArabicChapter.chapter} بالعربي
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="max-w-3xl mx-auto bg-[#0b0d14] border border-gray-800/60 rounded-xl overflow-hidden">
         {pages.map((page, pageIndex) => (
           <div key={`${page.url}-${pageIndex}`} className="border-b border-gray-900 last:border-b-0">
@@ -180,7 +204,7 @@ export default async function MangaReaderPage({
               alt={`${manga.title} - ${chapterLabel} - صفحة ${pageIndex + 1}`}
               eager={pageIndex < 2}
             />
-            {showTranslation ? <MangaPageTranslation url={page.url} /> : null}
+            {showTranslation ? <MangaPageTranslation url={page.url} auto /> : null}
           </div>
         ))}
       </div>
