@@ -2,6 +2,7 @@ import type { MangaEntry } from "@/lib/mangaService";
 import type { ChapterPage, MangaChapter } from "@/lib/mangaTypes";
 import { getMangaPillChapters, getMangaPillPages, isMangaPillImage } from "@/lib/mangapill";
 import { getMangaDexChapters, getMangaDexPages, isMangaDexImage } from "@/lib/mangadex";
+import { getMangaHereChapters, getMangaHerePages, isMangaHereImage } from "@/lib/mangahere";
 
 // One entry point for the reader. The broad catalogue is tried first; when it
 // has no chapters for a title the safe MangaDex library is used instead. The
@@ -22,18 +23,20 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
     chapters = [];
   }
 
-  // When the primary catalogue only carries a small part of the series (some
-  // publishers keep only a preview online), ask the secondary library and use
-  // whichever source offers more readable chapters.
+  // When the primary catalogue has nothing (or only a small preview), ask the
+  // other libraries in parallel and keep whichever offers more chapters.
   const expected = Number(manga.chapters || 0);
   const looksPartial = expected > 0 && chapters.length < expected * 0.5;
 
   if (!chapters.length || looksPartial) {
-    try {
-      const alternative = await getMangaDexChapters(manga);
-      if (alternative.length > chapters.length) chapters = alternative;
-    } catch {
-      // keep the primary result
+    const [dex, here] = await Promise.allSettled([
+      getMangaDexChapters(manga),
+      getMangaHereChapters(manga),
+    ]);
+    for (const result of [dex, here]) {
+      if (result.status === "fulfilled" && result.value.length > chapters.length) {
+        chapters = result.value;
+      }
     }
   }
 
@@ -44,11 +47,12 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
 export async function getChapterPages(chapterId: string): Promise<ChapterPage[]> {
   if (chapterId.startsWith("mp_")) return getMangaPillPages(chapterId);
   if (chapterId.startsWith("md_")) return getMangaDexPages(chapterId);
+  if (chapterId.startsWith("mh_")) return getMangaHerePages(chapterId);
   return [];
 }
 
 export function isAllowedMangaImage(rawUrl: string) {
-  return isMangaPillImage(rawUrl) || isMangaDexImage(rawUrl);
+  return isMangaPillImage(rawUrl) || isMangaDexImage(rawUrl) || isMangaHereImage(rawUrl);
 }
 
 export function mangaImageHeaders(rawUrl: string): Record<string, string> {
@@ -58,11 +62,15 @@ export function mangaImageHeaders(rawUrl: string): Record<string, string> {
   } catch {
     host = "";
   }
-  const isDex = host.includes("mangadex");
+  const referer = host.includes("mangadex")
+    ? "https://mangadex.org/"
+    : host.includes("mangahere")
+      ? "https://www.mangahere.cc/"
+      : "https://mangapill.com/";
   return {
     "User-Agent":
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    Referer: isDex ? "https://mangadex.org/" : "https://mangapill.com/",
+    Referer: referer,
     Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
   };
 }
