@@ -20,7 +20,7 @@ export const Navbar = () => {
               height={36}
               className="object-cover rounded-lg shadow border border-zinc-800"
             />
-            <span className="font-black text-lg tracking-wide text-white">RUSTANIME</span>
+            <span className="hidden sm:inline font-black text-lg tracking-wide text-white">RUSTANIME</span>
           </Link>
 
           {/* Navigation Links - Plain clean text without icons, exactly like WitAnime */}
@@ -45,7 +45,7 @@ export const Navbar = () => {
         </div>
 
         {/* Left side: Search Bar & Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <SearchBar />
           <AuthNavButton />
         </div>

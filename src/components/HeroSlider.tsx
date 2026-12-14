@@ -11,6 +11,7 @@ export interface HeroSlide {
   fullTitle?: string;
   slug: string;
   banner: string;
+  poster?: string;
   type: string;
   rating: number;
   year: number;
@@ -123,9 +124,10 @@ export function HeroSlider({ slides }: HeroSliderProps) {
         </div>
 
         {/* Left Half: Anime Artwork strictly confined to the Left */}
-        <div className="absolute inset-y-0 left-0 w-full md:w-[50%] h-full overflow-hidden pointer-events-none z-0">
+        <div className="absolute inset-y-0 left-0 w-full md:w-[48%] h-full overflow-hidden pointer-events-none z-0">
           {slides.map((slide, idx) => {
             const isActive = idx === current;
+            const art = slide.poster || slide.banner;
             return (
               <div
                 key={slide.slug + idx}
@@ -133,19 +135,64 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   isActive ? "opacity-100" : "opacity-0"
                 }`}
               >
+                {/* Phones: the cover fills the strip, darkened so the text on
+                    top stays readable. */}
                 <Image referrerPolicy="no-referrer"
-                  src={slide.banner}
+                  src={art}
                   alt={slide.title}
                   fill
-                  className="object-cover object-center"
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  className="object-cover object-center md:hidden"
                   priority={idx === 0}
                   loading={idx === 0 ? "eager" : "lazy"}
                 />
+
+                {/* Desktop: an ambient glow of the same art with the cover
+                    framed on top. Some AniList "banners" are just a plain sky
+                    or colour wash, so the real key art always stays visible
+                    instead of reading as an empty box. */}
+                <div className="absolute inset-0 hidden md:block">
+                  <Image referrerPolicy="no-referrer"
+                    src={art}
+                    alt=""
+                    aria-hidden
+                    fill
+                    sizes="(max-width: 767px) 100vw, 50vw"
+                    className="object-cover object-center scale-125 blur-3xl opacity-50"
+                    priority={idx === 0}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                  />
+                  <div className="absolute inset-0 bg-[#07080c]/45" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="relative h-[88%] aspect-[2/3] overflow-hidden rounded-xl ring-1 ring-white/15 shadow-[0_25px_60px_-12px_rgba(0,0,0,0.95)]">
+                      <Image referrerPolicy="no-referrer"
+                        src={art}
+                        alt={slide.title}
+                        fill
+                        sizes="(max-width: 767px) 100vw, 50vw"
+                        className="object-cover object-center"
+                        priority={idx === 0}
+                        loading={idx === 0 ? "eager" : "lazy"}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* On phones the text sits on top of the art, so it needs a
+                    darker wash to stay readable. */}
+                <div className="absolute inset-0 bg-[#07080c]/75 md:hidden" />
+
                 {/* 
-                  Gradients fading towards right (into the black text zone) 
-                  and softly towards top/bottom
+                  Fade only the side that meets the black text column so the
+                  artwork itself stays bright.
                 */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#07080c]/30 to-[#07080c]" />
+                <div
+                  className="absolute inset-0 hidden md:block"
+                  style={{
+                    background:
+                      "linear-gradient(to right, rgba(7,8,12,0.25) 0%, transparent 35%, transparent 55%, rgba(7,8,12,0.85) 82%, #07080c 100%)",
+                  }}
+                />
                 <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#07080c] to-transparent" />
                 <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#07080c] to-transparent" />
               </div>

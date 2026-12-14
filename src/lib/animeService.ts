@@ -245,6 +245,10 @@ export type HeroSlideData = {
   fullTitle?: string;
   slug: string;
   banner: string;
+  // Official cover art. Some AniList "banners" are just a flat sky or a plain
+  // colour, which looked like an empty box in the hero, so the slider always
+  // pairs the wide banner with the real key art.
+  poster?: string;
   type: string;
   rating: number;
   year: number;
@@ -273,19 +277,25 @@ export async function getHeroSlides(): Promise<HeroSlideData[]> {
             )
         ).filter((slide) => !isBlockedSlug(slide.slug));
         if (slides.length > 0) {
-          return slides.map((slide, index) => ({ ...slide, index: index + 1 }));
+          return decorateHeroSlides(slides);
         }
       }
     }
   } catch {
     // app_settings may not exist on a fresh database.
   }
-  return (fallbackHeroSlides as HeroSlideData[])
+  return decorateHeroSlides(fallbackHeroSlides as HeroSlideData[]);
+}
+
+function decorateHeroSlides(slides: HeroSlideData[]): HeroSlideData[] {
+  return slides
     .filter((slide) => !isBlockedSlug(slide.slug))
     .map((slide, index) => ({
-    ...slide,
-    index: index + 1,
-  }));
+      ...slide,
+      index: index + 1,
+      banner: sanitizeImageUrl(slide.banner),
+      poster: posterFor(slide.slug, slide.banner),
+    }));
 }
 
 // Pick a random catalogue entry that actually has at least one stored episode,
