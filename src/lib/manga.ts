@@ -34,7 +34,13 @@ function mergeChapters(english: MangaChapter[], arabic: MangaChapter[]): MangaCh
   for (const chapter of arabic) {
     const number = chapterNumber(chapter.chapter);
     if (number === null) continue;
-    byNumber.set(number, chapter);
+    const englishTwin = byNumber.get(number);
+    byNumber.set(
+      number,
+      englishTwin && englishTwin.id !== chapter.id
+        ? { ...chapter, fallbackId: englishTwin.id }
+        : chapter
+    );
   }
 
   return [...byNumber.values()].sort((a, b) => (chapterNumber(a.chapter) ?? 0) - (chapterNumber(b.chapter) ?? 0));

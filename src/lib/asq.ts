@@ -285,9 +285,8 @@ export async function getAsqChapters(reference: MangaEntry): Promise<MangaChapte
       const path = Buffer.from(chapter.id.slice(4), "base64url").toString("utf8");
       if (await chapterDrawable(path)) healthy += 1;
     }
-    // Require at least one healthy sample; individual dead chapters are caught
-    // in the reader, which redirects them to the same chapter in another
-    // language instead of showing broken pages.
+    // One healthy sample is enough to keep the Arabic list; individual dead
+    // chapters are detected in the reader and redirected to a working copy.
     if (healthy < 1) continue;
 
     cache.chapters.set(key, { value: chapters, exp: Date.now() + CACHE_TTL });

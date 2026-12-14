@@ -60,6 +60,7 @@ export async function POST(req: NextRequest) {
     }
     return Response.json({
       error: "تعذّر ترجمة هذه الصفحة حاليًا",
+      code: message.split(":")[0],
       ...(process.env.TRANSLATE_DEBUG ? { detail: message } : {}),
     }, { status: 502 });
   }

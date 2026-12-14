@@ -9,8 +9,8 @@ import { translationConfigured } from "@/lib/pageTranslate";
 
 export const dynamic = "force-dynamic";
 
-// Dead scanlation pages are common; a single check on the first page is enough
-// to know whether a chapter still renders.
+// Dead scanlation pages are common. Check a few of the first pages: a chapter
+// that can barely draw its opening is treated as dead.
 async function firstPageAlive(url: string) {
   try {
     const res = await fetch(url, {
@@ -22,6 +22,15 @@ async function firstPageAlive(url: string) {
   } catch {
     return false;
   }
+}
+
+async function chapterHealthy(urls: string[]) {
+  const sample = urls.slice(0, 3);
+  let alive = 0;
+  for (const url of sample) {
+    if (await firstPageAlive(url)) alive += 1;
+  }
+  return alive >= Math.min(2, sample.length);
 }
 
 export async function generateMetadata({
@@ -78,8 +87,13 @@ export default async function MangaReaderPage({
   // A chapter can lose its pages at the source (dead scanlation). When the same
   // chapter exists in another language, send the reader there instead.
   const deadArabic =
-    pages.length > 0 && chapterId.startsWith("asq_") && !(await firstPageAlive(pages[0].url));
+    pages.length > 0 &&
+    (current?.language === "ar" || chapterId.startsWith("asq_")) &&
+    !(await chapterHealthy(pages.map((page) => page.url)));
   if ((!pages.length || deadArabic) && current) {
+    if (current.fallbackId && current.fallbackId !== chapterId) {
+      redirect(`/manga/${manga.id}/read/${current.fallbackId}`);
+    }
     const alternative = chapters.find(
       (chapter) => chapter.id !== chapterId && chapter.chapter === current.chapter && !chapter.id.startsWith("asq_")
     );
@@ -90,14 +104,15 @@ export default async function MangaReaderPage({
 
   const backHref = `/manga/${manga.id}`;
 
-  if (!pages.length) {
+  if (!pages.length || deadArabic) {
     return (
       <div className="max-w-2xl mx-auto py-16 text-center space-y-5">
         <BookOpen className="w-10 h-10 text-rose-400 mx-auto" />
         <h1 className="text-xl font-bold text-white">هذا الفصل غير متوفر للقراءة حاليًا</h1>
         <p className="text-sm text-gray-400 leading-relaxed">
-          قد يكون الفصل قيد الرفع أو غير متاح من المصدر. عد إلى صفحة المانجا واختر فصلًا
-          آخر متوفرًا.
+          {deadArabic
+            ? "نسخة هذا الفصل محذوفة من المصدر ولم نجد بديلًا مطابقًا. جرّب فصلًا آخر من القائمة."
+            : "قد يكون الفصل قيد الرفع أو غير متاح من المصدر. عد إلى صفحة المانجا واختر فصلًا آخر متوفرًا."}
         </p>
         <Link
           href={backHref}
@@ -117,7 +132,11 @@ export default async function MangaReaderPage({
   const translationEnabled = translationConfigured();
   const isEnglishChapter = current ? current.language !== "ar" : true;
   const showTranslation = translationEnabled && isEnglishChapter;
-  const firstArabicChapter = chapters.find((chapter) => chapter.language === "ar") || null;
+  const currentNumber = current ? Number.parseFloat(current.chapter) : null;
+  const firstArabicChapter =
+    chapters.find(
+      (chapter) => chapter.language === "ar" && Number.parseFloat(chapter.chapter) !== currentNumber
+    ) || null;
 
   return (
     <div className="py-4">
