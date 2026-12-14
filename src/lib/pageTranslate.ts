@@ -32,6 +32,8 @@ const cache = globalCache.__rustPageTranslation || (globalCache.__rustPageTransl
 // Per-model cool-down after a timeout or an exhausted quota.
 const globalBlocked = globalThis as unknown as { __rustTranslateBlocked?: Map<string, number> };
 const blocked = globalBlocked.__rustTranslateBlocked || (globalBlocked.__rustTranslateBlocked = new Map());
+const globalTimeouts = globalThis as unknown as { __rustTranslateTimeouts?: Map<string, number> };
+const timeouts = globalTimeouts.__rustTranslateTimeouts || (globalTimeouts.__rustTranslateTimeouts = new Map());
 const BLOCK_TIMEOUT = 5 * 60 * 1000;
 const BLOCK_QUOTA = 30 * 60 * 1000;
 
@@ -156,15 +158,15 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
   const models = [MODEL, ...FALLBACK_MODELS];
   const attempts: string[] = [];
   for (const [index, model] of models.entries()) {
-    // A model that just timed out or reported an exhausted quota is skipped for
-    // a while; otherwise every page would wait for the same slow model again.
+    // A model that reported an exhausted quota, or timed out twice in a row, is
+    // skipped for a while so every page does not wait for it again.
     if ((blocked.get(model) || 0) > Date.now()) {
       attempts.push(`${model}:skipped`);
       continue;
     }
-    // The provider occasionally queues one model for minutes; don't make the
-    // reader wait that long before trying the next one.
-    const timeoutMs = index === 0 ? 25000 : 20000;
+    // The preview model answers in a few seconds when it is healthy, but it can
+    // also sit idle for minutes; cut it early and use a backup model instead.
+    const timeoutMs = index === 0 ? 10000 : 25000;
     const started = Date.now();
     let res: Response;
     try {
@@ -174,7 +176,10 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
       // Older models reject the thinking option; retry that model plainly.
       if (res.status === 400) res = await ask(model, false, timeoutMs);
     } catch (error) {
-      blocked.set(model, Date.now() + BLOCK_TIMEOUT);
+      const strikes = (timeouts.get(model) || 0) + 1;
+      timeouts.set(model, strikes);
+      // One slow answer may be a heavy page; two in a row means a stuck model.
+      if (strikes >= 2) blocked.set(model, Date.now() + BLOCK_TIMEOUT);
       attempts.push(`${model}:timeout@${Date.now() - started}`);
       lastError = `provider-timeout:${String(error instanceof Error ? error.message : error).slice(0, 80)}`;
       continue;
@@ -182,6 +187,7 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
 
     if (!res.ok) {
       attempts.push(`${model}:${res.status}@${Date.now() - started}`);
+      timeouts.delete(model);
       const detail = await res.text().catch(() => "");
       lastError = `provider-${res.status}${detail ? `:${detail.slice(0, 160)}` : ""}`;
       if (res.status === 429 || res.status === 503) blocked.set(model, Date.now() + BLOCK_QUOTA);
@@ -201,6 +207,7 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
     }
 
     blocked.delete(model);
+    timeouts.delete(model);
     attempts.push(`${model}:ok@${Date.now() - started}`);
     const lines = parseLines(raw);
     cache.set(pageKey(url), { value: lines, exp: Date.now() + CACHE_TTL });
