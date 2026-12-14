@@ -12,6 +12,8 @@ export interface HeroSlide {
   slug: string;
   banner: string;
   poster?: string;
+  wideArt?: string;
+  wideArtIsCover?: boolean;
   type: string;
   rating: number;
   year: number;
@@ -127,7 +129,10 @@ export function HeroSlider({ slides }: HeroSliderProps) {
         <div className="absolute inset-y-0 left-0 w-full md:w-[48%] h-full overflow-hidden pointer-events-none z-0">
           {slides.map((slide, idx) => {
             const isActive = idx === current;
+            // Phones get the portrait cover; desktop gets a wide key visual
+            // (the banner, or the cover cropped wide for plain banners).
             const art = slide.poster || slide.banner;
+            const wideArt = slide.wideArt || slide.banner || art;
             return (
               <div
                 key={slide.slug + idx}
@@ -147,50 +152,33 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   loading={idx === 0 ? "eager" : "lazy"}
                 />
 
-                {/* Desktop: an ambient glow of the same art with the cover
-                    framed on top. Some AniList "banners" are just a plain sky
-                    or colour wash, so the real key art always stays visible
-                    instead of reading as an empty box. */}
-                <div className="absolute inset-0 hidden md:block">
-                  <Image referrerPolicy="no-referrer"
-                    src={art}
-                    alt=""
-                    aria-hidden
-                    fill
-                    sizes="(max-width: 767px) 100vw, 50vw"
-                    className="object-cover object-center scale-125 blur-3xl opacity-50"
-                    priority={idx === 0}
-                    loading={idx === 0 ? "eager" : "lazy"}
-                  />
-                  <div className="absolute inset-0 bg-[#07080c]/45" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="relative h-[88%] aspect-[2/3] overflow-hidden rounded-xl ring-1 ring-white/15 shadow-[0_25px_60px_-12px_rgba(0,0,0,0.95)]">
-                      <Image referrerPolicy="no-referrer"
-                        src={art}
-                        alt={slide.title}
-                        fill
-                        sizes="(max-width: 767px) 100vw, 50vw"
-                        className="object-cover object-center"
-                        priority={idx === 0}
-                        loading={idx === 0 ? "eager" : "lazy"}
-                      />
-                    </div>
-                  </div>
-                </div>
+                {/* Desktop: the wide visual fills the whole left half, so the
+                    hero never shows a small mobile-style poster in a void. */}
+                <Image referrerPolicy="no-referrer"
+                  src={wideArt}
+                  alt={slide.title}
+                  fill
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  className={`hidden md:block object-cover ${
+                    slide.wideArtIsCover ? "object-[50%_32%]" : "object-center"
+                  }`}
+                  priority={idx === 0}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                />
 
                 {/* On phones the text sits on top of the art, so it needs a
                     darker wash to stay readable. */}
                 <div className="absolute inset-0 bg-[#07080c]/75 md:hidden" />
 
                 {/* 
-                  Fade only the side that meets the black text column so the
-                  artwork itself stays bright.
+                  Soften only the seam where the art meets the black text
+                  column so the whole illustration stays visible.
                 */}
                 <div
                   className="absolute inset-0 hidden md:block"
                   style={{
                     background:
-                      "linear-gradient(to right, rgba(7,8,12,0.25) 0%, transparent 35%, transparent 55%, rgba(7,8,12,0.85) 82%, #07080c 100%)",
+                      "linear-gradient(to right, transparent 0%, transparent 70%, rgba(7,8,12,0.65) 90%, #07080c 100%)",
                   }}
                 />
                 <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#07080c] to-transparent" />

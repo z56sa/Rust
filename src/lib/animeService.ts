@@ -246,9 +246,13 @@ export type HeroSlideData = {
   slug: string;
   banner: string;
   // Official cover art. Some AniList "banners" are just a flat sky or a plain
-  // colour, which looked like an empty box in the hero, so the slider always
-  // pairs the wide banner with the real key art.
+  // colour, which looked like an empty box in the hero, so the slider can fall
+  // back to the real key art for those titles.
   poster?: string;
+  // Wide visual used by the desktop slider (the banner, or the cover when the
+  // banner carries no artwork).
+  wideArt?: string;
+  wideArtIsCover?: boolean;
   type: string;
   rating: number;
   year: number;
@@ -287,15 +291,29 @@ export async function getHeroSlides(): Promise<HeroSlideData[]> {
   return decorateHeroSlides(fallbackHeroSlides as HeroSlideData[]);
 }
 
+// AniList gives these titles a banner that is only sky, grass or a colour wash,
+// so the desktop slider uses their cover art (cropped wide) instead.
+const PLAIN_BANNER_SLUGS = new Set([
+  "tensei-shitara-ken-deshita",
+  "tensei-shitara-ken-deshita-ii",
+]);
+
 function decorateHeroSlides(slides: HeroSlideData[]): HeroSlideData[] {
   return slides
     .filter((slide) => !isBlockedSlug(slide.slug))
-    .map((slide, index) => ({
-      ...slide,
-      index: index + 1,
-      banner: sanitizeImageUrl(slide.banner),
-      poster: posterFor(slide.slug, slide.banner),
-    }));
+    .map((slide, index) => {
+      const poster = posterFor(slide.slug, slide.banner);
+      const banner = sanitizeImageUrl(slide.banner, poster);
+      const wideArtIsCover = PLAIN_BANNER_SLUGS.has(slide.slug);
+      return {
+        ...slide,
+        index: index + 1,
+        banner,
+        poster,
+        wideArt: wideArtIsCover ? poster : banner,
+        wideArtIsCover,
+      };
+    });
 }
 
 // Pick a random catalogue entry that actually has at least one stored episode,
