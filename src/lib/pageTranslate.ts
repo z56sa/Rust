@@ -111,38 +111,54 @@ export async function translatePage(url: string): Promise<string[]> {
   const image = await loadImage(url);
   if (!image) throw new Error("image-unavailable");
 
-  const requestBody = JSON.stringify({
-    contents: [
-      {
-        role: "user",
-        parts: [{ text: PROMPT }, { inline_data: { mime_type: image.mime, data: image.data } }],
-      },
-    ],
-    generationConfig: {
-      temperature: 0.2,
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: "object",
-        properties: { lines: { type: "array", items: { type: "string" } } },
-        required: ["lines"],
-      },
+  // Reading text off a page needs no long reasoning; the smaller backup models
+  // answer faster with light thinking and keep the same translation.
+  const generationConfig = (thinking: boolean) => ({
+    temperature: 0.2,
+    responseMimeType: "application/json",
+    responseSchema: {
+      type: "object",
+      properties: { lines: { type: "array", items: { type: "string" } } },
+      required: ["lines"],
     },
+    ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
   });
+  const requestBody = (thinking: boolean) =>
+    JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: PROMPT }, { inline_data: { mime_type: image.mime, data: image.data } }],
+        },
+      ],
+      generationConfig: generationConfig(thinking),
+    });
+
+  const ask = (model: string, thinking: boolean, timeoutMs: number) =>
+    fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody(thinking),
+        cache: "no-store",
+        signal: AbortSignal.timeout(timeoutMs),
+      }
+    );
 
   let lastError = "provider-unavailable";
-  for (const model of [MODEL, ...FALLBACK_MODELS]) {
+  const models = [MODEL, ...FALLBACK_MODELS];
+  for (const [index, model] of models.entries()) {
+    // The provider occasionally queues one model for minutes; don't make the
+    // reader wait that long before trying the next one.
+    const timeoutMs = index === 0 ? 25000 : 20000;
     let res: Response;
     try {
-      res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: requestBody,
-          cache: "no-store",
-          signal: AbortSignal.timeout(90000),
-        }
-      );
+      // Flash preview hangs when asked for light thinking, so only the smaller
+      // backup models get that option.
+      res = await ask(model, index > 0, timeoutMs);
+      // Older models reject the thinking option; retry that model plainly.
+      if (res.status === 400) res = await ask(model, false, timeoutMs);
     } catch (error) {
       lastError = `provider-timeout:${String(error instanceof Error ? error.message : error).slice(0, 80)}`;
       continue;
