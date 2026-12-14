@@ -73,16 +73,43 @@ async function loadImage(url: string): Promise<{ mime: string; data: string } | 
   }
 }
 
+// Zero-width marks and bidi controls make an "empty" line that still looks
+// clickable in the reader; strip them before deciding a line has no text.
+const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+// Scanlation credit pages (names, links, "like us on facebook") are not story
+// text; translating them only fills the reader with noise.
+const CREDIT_PAGE =
+  /https?:\/\/|www\.|facebook|discord|patreon|twitter|scanlat|proofread|redraw|typeset|cleaner|translat|jaimini|mangadex|mangapill|kissmanga|support the (author|mangaka|official)|official (release|edition)/i;
+
+function cleanLines(input: string[]): string[] {
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  for (const raw of input) {
+    const text = raw.replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
+    if (text.length > 300) continue;
+    if (!/[\p{L}\p{N}]/u.test(text)) continue;
+    if (seen.has(text)) continue;
+    seen.add(text);
+    lines.push(text);
+  }
+  return lines;
+}
+
 function parseLines(raw: string): string[] {
   const text = raw.trim();
+  const asLines = (value: unknown) =>
+    Array.isArray(value) ? value.map((line) => String(line)) : null;
+  const finish = (input: string[] | null) => {
+    if (!input) return null;
+    const lines = cleanLines(input);
+    if (lines.some((line) => CREDIT_PAGE.test(line))) return [];
+    return lines.slice(0, 40);
+  };
+
   try {
     const parsed = JSON.parse(text) as { lines?: unknown };
-    if (Array.isArray(parsed.lines)) {
-      return parsed.lines
-        .map((line) => String(line).replace(/\s+/g, " ").trim())
-        .filter((line) => line.length > 0 && line.length <= 300)
-        .slice(0, 40);
-    }
+    const lines = finish(asLines(parsed.lines));
+    if (lines) return lines;
   } catch {
     // Some models answer with a plain list instead of JSON.
   }
@@ -91,21 +118,19 @@ function parseLines(raw: string): string[] {
   if (jsonStart >= 0 && jsonEnd > jsonStart) {
     try {
       const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1)) as { lines?: unknown };
-      if (Array.isArray(parsed.lines)) {
-        return parsed.lines
-          .map((line) => String(line).replace(/\s+/g, " ").trim())
-          .filter((line) => line.length > 0 && line.length <= 300)
-          .slice(0, 40);
-      }
+      const lines = finish(asLines(parsed.lines));
+      if (lines) return lines;
     } catch {
       // fall through to raw splitting
     }
   }
-  return text
-    .split(/\n+/)
-    .map((line) => line.replace(/^[-*\d.\s)"]+/, "").replace(/["{}[\]]+$/g, "").trim())
-    .filter((line) => line.length > 0 && line.length <= 300)
-    .slice(0, 40);
+  return (
+    finish(
+      text
+        .split(/\n+/)
+        .map((line) => line.replace(/^[-*\d.\s)"]+/, "").replace(/["{}[\]]+$/g, ""))
+    ) || []
+  );
 }
 
 export async function translatePage(url: string): Promise<{ lines: string[]; via: string }> {
