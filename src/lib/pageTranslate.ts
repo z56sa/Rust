@@ -100,10 +100,10 @@ function parseLines(raw: string): string[] {
     .slice(0, 40);
 }
 
-export async function translatePage(url: string): Promise<string[]> {
+export async function translatePage(url: string): Promise<{ lines: string[]; via: string }> {
   if (!isAllowedMangaImage(url)) throw new Error("bad-image-source");
   const hit = cachedTranslation(url);
-  if (hit) return hit;
+  if (hit) return { lines: hit, via: "cache" };
 
   const key = apiKey();
   if (!key) throw new Error("not-configured");
@@ -148,10 +148,12 @@ export async function translatePage(url: string): Promise<string[]> {
 
   let lastError = "provider-unavailable";
   const models = [MODEL, ...FALLBACK_MODELS];
+  const attempts: string[] = [];
   for (const [index, model] of models.entries()) {
     // The provider occasionally queues one model for minutes; don't make the
     // reader wait that long before trying the next one.
     const timeoutMs = index === 0 ? 25000 : 20000;
+    const started = Date.now();
     let res: Response;
     try {
       // Flash preview hangs when asked for light thinking, so only the smaller
@@ -160,11 +162,13 @@ export async function translatePage(url: string): Promise<string[]> {
       // Older models reject the thinking option; retry that model plainly.
       if (res.status === 400) res = await ask(model, false, timeoutMs);
     } catch (error) {
+      attempts.push(`${model}:timeout@${Date.now() - started}`);
       lastError = `provider-timeout:${String(error instanceof Error ? error.message : error).slice(0, 80)}`;
       continue;
     }
 
     if (!res.ok) {
+      attempts.push(`${model}:${res.status}@${Date.now() - started}`);
       const detail = await res.text().catch(() => "");
       lastError = `provider-${res.status}${detail ? `:${detail.slice(0, 160)}` : ""}`;
       // Only overload and rate limits are worth retrying with a smaller model.
@@ -177,13 +181,15 @@ export async function translatePage(url: string): Promise<string[]> {
     };
     const raw = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
     if (!raw) {
+      attempts.push(`${model}:empty@${Date.now() - started}`);
       lastError = "empty-answer";
       continue;
     }
 
+    attempts.push(`${model}:ok@${Date.now() - started}`);
     const lines = parseLines(raw);
     cache.set(pageKey(url), { value: lines, exp: Date.now() + CACHE_TTL });
-    return lines;
+    return { lines, via: attempts.join(",") };
   }
 
   throw new Error(lastError);

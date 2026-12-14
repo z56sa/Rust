@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   }
 
   const cached = cachedTranslation(url);
-  if (cached) return Response.json({ lines: cached, cached: true });
+  if (cached) return Response.json({ lines: cached, cached: true, via: "cache" });
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!allow(ip)) {
@@ -50,8 +50,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const lines = await translatePage(url);
-    return Response.json({ lines, cached: false });
+    const { lines, via } = await translatePage(url);
+    return Response.json({ lines, cached: false, via });
   } catch (error) {
     const message = String(error instanceof Error ? error.message : error);
     console.error("[manga-translate]", message);
