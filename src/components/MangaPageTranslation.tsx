@@ -66,6 +66,9 @@ export const MangaPageTranslation = ({ url, auto = false }: { url: string; auto?
     );
   }
 
+  // Pages without dialogue (covers, credits, silent panels) need no block at all.
+  if (state === "done" && !lines.length) return null;
+
   return (
     <div ref={holder} className="border-t border-gray-800/70 bg-[#0d1018]">
       <div className="flex items-center justify-between gap-3 px-3 py-2">
