@@ -46,6 +46,26 @@ function mergeChapters(english: MangaChapter[], arabic: MangaChapter[]): MangaCh
   return [...byNumber.values()].sort((a, b) => (chapterNumber(a.chapter) ?? 0) - (chapterNumber(b.chapter) ?? 0));
 }
 
+// Some sources upload a scanlation credit/announcement sheet as "chapter 0".
+// Keep it when it carries real pages, hide it when it is only a couple of
+// credit pages.
+async function dropCreditChapterZero(chapters: MangaChapter[]): Promise<MangaChapter[]> {
+  const zeros = chapters.filter((chapter) => chapterNumber(chapter.chapter) === 0);
+  if (!zeros.length) return chapters;
+  const hidden = new Set<string>();
+  await Promise.all(
+    zeros.map(async (chapter) => {
+      try {
+        const pages = await getChapterPages(chapter.id);
+        if (pages.length > 0 && pages.length <= 3) hidden.add(chapter.id);
+      } catch {
+        // Keep the chapter when the source did not answer.
+      }
+    })
+  );
+  return hidden.size ? chapters.filter((chapter) => !hidden.has(chapter.id)) : chapters;
+}
+
 export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[]> {
   const key = String(manga.id);
   const cached = chapterCache.get(key);
@@ -80,17 +100,19 @@ export async function getMangaChapters(manga: MangaEntry): Promise<MangaChapter[
 
   if (bestArabic.length >= MIN_ARABIC_CHAPTERS) {
     if (!chapters.length || bestArabic.length >= chapters.length * ARABIC_ONLY_RATIO) {
-      chapterCache.set(key, { value: bestArabic, exp: Date.now() + CACHE_TTL });
-      return bestArabic;
+      const ready = await dropCreditChapterZero(bestArabic);
+      chapterCache.set(key, { value: ready, exp: Date.now() + CACHE_TTL });
+      return ready;
     }
     // Partial Arabic: keep every chapter, Arabic where it exists.
-    const merged = mergeChapters(chapters, bestArabic);
+    const merged = await dropCreditChapterZero(mergeChapters(chapters, bestArabic));
     chapterCache.set(key, { value: merged, exp: Date.now() + CACHE_TTL });
     return merged;
   }
 
-  chapterCache.set(key, { value: chapters, exp: Date.now() + CACHE_TTL });
-  return chapters;
+  const ready = await dropCreditChapterZero(chapters);
+  chapterCache.set(key, { value: ready, exp: Date.now() + CACHE_TTL });
+  return ready;
 }
 
 export async function getChapterPages(chapterId: string): Promise<ChapterPage[]> {
