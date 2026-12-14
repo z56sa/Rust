@@ -29,6 +29,12 @@ type CacheEntry = { value: string[]; exp: number };
 const globalCache = globalThis as unknown as { __rustPageTranslation?: Map<string, CacheEntry> };
 const cache = globalCache.__rustPageTranslation || (globalCache.__rustPageTranslation = new Map());
 
+// Per-model cool-down after a timeout or an exhausted quota.
+const globalBlocked = globalThis as unknown as { __rustTranslateBlocked?: Map<string, number> };
+const blocked = globalBlocked.__rustTranslateBlocked || (globalBlocked.__rustTranslateBlocked = new Map());
+const BLOCK_TIMEOUT = 5 * 60 * 1000;
+const BLOCK_QUOTA = 30 * 60 * 1000;
+
 export function translationConfigured() {
   return Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
 }
@@ -150,6 +156,12 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
   const models = [MODEL, ...FALLBACK_MODELS];
   const attempts: string[] = [];
   for (const [index, model] of models.entries()) {
+    // A model that just timed out or reported an exhausted quota is skipped for
+    // a while; otherwise every page would wait for the same slow model again.
+    if ((blocked.get(model) || 0) > Date.now()) {
+      attempts.push(`${model}:skipped`);
+      continue;
+    }
     // The provider occasionally queues one model for minutes; don't make the
     // reader wait that long before trying the next one.
     const timeoutMs = index === 0 ? 25000 : 20000;
@@ -162,6 +174,7 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
       // Older models reject the thinking option; retry that model plainly.
       if (res.status === 400) res = await ask(model, false, timeoutMs);
     } catch (error) {
+      blocked.set(model, Date.now() + BLOCK_TIMEOUT);
       attempts.push(`${model}:timeout@${Date.now() - started}`);
       lastError = `provider-timeout:${String(error instanceof Error ? error.message : error).slice(0, 80)}`;
       continue;
@@ -171,6 +184,7 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
       attempts.push(`${model}:${res.status}@${Date.now() - started}`);
       const detail = await res.text().catch(() => "");
       lastError = `provider-${res.status}${detail ? `:${detail.slice(0, 160)}` : ""}`;
+      if (res.status === 429 || res.status === 503) blocked.set(model, Date.now() + BLOCK_QUOTA);
       // Only overload and rate limits are worth retrying with a smaller model.
       if (res.status === 429 || res.status === 500 || res.status === 503) continue;
       throw new Error(lastError);
@@ -186,6 +200,7 @@ export async function translatePage(url: string): Promise<{ lines: string[]; via
       continue;
     }
 
+    blocked.delete(model);
     attempts.push(`${model}:ok@${Date.now() - started}`);
     const lines = parseLines(raw);
     cache.set(pageKey(url), { value: lines, exp: Date.now() + CACHE_TTL });
