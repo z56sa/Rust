@@ -2,17 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getAnimeBySlug } from "@/lib/animeService";
-import { getMangaByAnimeSlug } from "@/lib/mangaService";
 import { isEpisodeNumberOnly } from "@/lib/episodeNumber";
-import { Star, BookOpen } from "lucide-react";
-
-const MANGA_STATUS_AR: Record<string, string> = {
-  FINISHED: "مكتملة",
-  RELEASING: "مستمرة",
-  NOT_YET_RELEASED: "لم تصدر بعد",
-  HIATUS: "متوقفة مؤقتًا",
-  CANCELLED: "ملغاة",
-};
+import { Star } from "lucide-react";
 import { AnimeActionButtons } from "@/components/AnimeActionButtons";
 import { EpisodeThumbnail } from "@/components/EpisodeThumbnail";
 
@@ -29,8 +20,6 @@ export default async function AnimeDetailPage({
   if (!anime) {
     notFound();
   }
-
-  const mangaSource = getMangaByAnimeSlug(anime.slug);
 
   // Episodes are sorted newest-first; the first episode is the last regular
   // (number >= 1) entry. This keeps "شاهد الآن" on episode 1 instead of the
@@ -144,86 +133,6 @@ export default async function AnimeDetailPage({
           </div>
         </div>
       </div>
-
-      {/* Original Manga */}
-      {mangaSource && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-gray-800 pb-3">
-            <span className="w-2.5 h-6 bg-rose-600 rounded-full" />
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-rose-400" />
-              المانجا الأصلية
-            </h2>
-          </div>
-
-          <div className="bg-[#121520] border border-gray-800 rounded-2xl p-4 flex flex-col sm:flex-row gap-5 items-start">
-            <div className="relative w-32 sm:w-36 aspect-[3/4] rounded-xl overflow-hidden border border-gray-700/60 bg-gray-900 shrink-0">
-              <Image
-                src={mangaSource.cover}
-                alt={`غلاف مانجا ${mangaSource.title}`}
-                fill
-                sizes="144px"
-                referrerPolicy="no-referrer"
-                className="object-cover"
-              />
-            </div>
-
-            <div className="flex-1 min-w-0 space-y-3 text-right">
-              <div>
-                <h3 className="text-base sm:text-lg font-bold text-white">
-                  {mangaSource.title}
-                </h3>
-                {mangaSource.nativeTitle ? (
-                  <p className="text-xs text-gray-500 mt-0.5 font-mono">
-                    {mangaSource.nativeTitle}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex flex-wrap gap-2 text-[11px]">
-                {mangaSource.chapters ? (
-                  <span className="bg-gray-800/80 text-gray-200 px-2.5 py-1 rounded-full border border-gray-700/60">
-                    {mangaSource.chapters} فصل
-                  </span>
-                ) : null}
-                {mangaSource.volumes ? (
-                  <span className="bg-gray-800/80 text-gray-200 px-2.5 py-1 rounded-full border border-gray-700/60">
-                    {mangaSource.volumes} مجلد
-                  </span>
-                ) : null}
-                {mangaSource.status ? (
-                  <span className="bg-rose-600/20 text-rose-300 px-2.5 py-1 rounded-full border border-rose-600/30">
-                    {MANGA_STATUS_AR[mangaSource.status] || mangaSource.status}
-                  </span>
-                ) : null}
-                {mangaSource.year ? (
-                  <span className="bg-gray-800/80 text-gray-200 px-2.5 py-1 rounded-full border border-gray-700/60">
-                    {mangaSource.year}
-                  </span>
-                ) : null}
-              </div>
-
-              <p className="text-xs text-gray-400 leading-relaxed">
-                هذا الأنمي مقتبس من المانجا أعلاه. الصفحة تعرض بيانات العمل الأصلي فقط،
-                ومشاهدة الأنمي متاحة من قائمة الحلقات في الأسفل.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  href={`/manga/${mangaSource.id}`}
-                  className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  صفحة المانجا
-                </Link>
-                <span className="text-[11px] text-gray-500">
-                  القراءة متاحة داخل الموقع عند توفر الفصول.
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Episodes List */}
       <section className="space-y-4">
